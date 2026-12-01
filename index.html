@@ -505,7 +505,7 @@ a.aitem:hover{background:color-mix(in srgb,var(--orange) 8%,var(--surface2))}
 .letter a{color:inherit}
 .nkop{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:6px}
 .nnood{text-align:right;font-size:12px}.nbig{font-size:18px;font-weight:800;color:#da002f}
-.nall{color:#a8002a}.dbreg{margin:4px 0 8px;padding-left:20px;font-size:12px}.dbscen ol{margin:2px 0 6px;padding-left:20px;font-size:12px}.dbscen li{margin:2px 0}.dbscen{break-inside:avoid}.bafspr{margin:4px 0 10px;padding-left:18px;font-size:12px}.bafspr li{margin:2px 0}.doc{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.doc .x{flex:1;min-width:160px}.dkaarten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.dkaart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0;cursor:pointer;font:inherit;color:inherit}.dkaart:hover{border-color:var(--muted)}.dkaart.sel{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange) inset}.dico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--glow);color:var(--orange);font-weight:800;font-size:17px}.dt{font-family:var(--display);font-weight:800;font-size:16px;margin-top:4px}.ds{font-size:12.5px;color:var(--muted)}.dstat{font-size:13px;margin-top:4px}.dbar{display:block;height:6px;border-radius:9px;background:var(--surface2);overflow:hidden;margin-top:4px}.dbar i{display:block;height:100%;background:var(--teal)}.doc.mist .x b{color:var(--muted)}.docico.ok{background:var(--tealglow);color:var(--teal)}.docico.app{background:var(--glow);color:var(--orange)}.docico{flex:none;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font-size:10px;font-weight:800;background:var(--surface2);color:var(--muted)}.nfoto{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}.pfoto{width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--line)}.nehbo{font-size:10px;font-weight:800;color:#0b7a6f;border:1px solid #0b7a6f;border-radius:4px;padding:0 3px;margin-left:4px;white-space:nowrap}
+.nall{color:#a8002a}.dbreg{margin:4px 0 8px;padding-left:20px;font-size:12px}.dbscen ol{margin:2px 0 6px;padding-left:20px;font-size:12px}.dbscen li{margin:2px 0}.dbscen{break-inside:avoid}.idtab{background:var(--surface)}.scanbox img{width:auto;max-width:150px;height:96px}.bafspr{margin:4px 0 10px;padding-left:18px;font-size:12px}.bafspr li{margin:2px 0}.doc{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.doc .x{flex:1;min-width:160px}.dkaarten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.dkaart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0;cursor:pointer;font:inherit;color:inherit}.dkaart:hover{border-color:var(--muted)}.dkaart.sel{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange) inset}.dico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--glow);color:var(--orange);font-weight:800;font-size:17px}.dt{font-family:var(--display);font-weight:800;font-size:16px;margin-top:4px}.ds{font-size:12.5px;color:var(--muted)}.dstat{font-size:13px;margin-top:4px}.dbar{display:block;height:6px;border-radius:9px;background:var(--surface2);overflow:hidden;margin-top:4px}.dbar i{display:block;height:100%;background:var(--teal)}.doc.mist .x b{color:var(--muted)}.docico.ok{background:var(--tealglow);color:var(--teal)}.docico.app{background:var(--glow);color:var(--orange)}.docico{flex:none;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font-size:10px;font-weight:800;background:var(--surface2);color:var(--muted)}.nfoto{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}.pfoto{width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--line)}.nehbo{font-size:10px;font-weight:800;color:#0b7a6f;border:1px solid #0b7a6f;border-radius:4px;padding:0 3px;margin-left:4px;white-space:nowrap}
 .ntab{table-layout:auto}.ntab td,.ntab th{vertical-align:top;height:auto}
 .ncon th{width:30%}
 .nvoet{font-size:10.5px;color:#777;margin-top:10px}
@@ -737,6 +737,8 @@ const SCHEMA={
   leden:{one:'persoon',global:1,fields:[
     {k:'naam',l:'Naam (voornaam en achternaam)',req:1,w:1},
     {k:'foto',l:'Foto',t:'photo',w:1},
+    {k:'idvoor',l:'Identiteitskaart voorkant (foto of pdf, vertrouwelijk)',t:'scan'},
+    {k:'idachter',l:'Identiteitskaart achterkant',t:'scan'},
     {k:'gsm',l:'Gsm',t:'tel'},
     {k:'email',l:'E-mail (deelnemer of ouders)',t:'email'},
     {k:'geboortedatum',l:'Geboortedatum',t:'date'},
@@ -747,6 +749,8 @@ const SCHEMA={
   deelnemers:{one:'deelnemer',fields:[
     {k:'naam',l:'Naam',req:1,w:1},
     {k:'foto',l:'Foto',t:'photo',w:1},
+    {k:'idvoor',l:'Identiteitskaart voorkant (foto of pdf, vertrouwelijk)',t:'scan'},
+    {k:'idachter',l:'Identiteitskaart achterkant',t:'scan'},
     {k:'gsm',l:'Gsm',t:'tel'},
     {k:'email',l:'E-mail (deelnemer of ouders)',t:'email'},
     {k:'geboortedatum',l:'Geboortedatum',t:'date'},
@@ -951,7 +955,7 @@ const MENU=[
   ['boekhouding','Boekhouding',[['boekhouding','Balans'],['rekeningen','Rekeningen'],['herinnering','Betalingsherinnering']]],
   ['monbank','Algemene monitorenlijst',[['monbank','Algemene monitorenlijst'],['monitoren','Monitorenlijst dit kamp'],['bezetting','Bezetting per dag'],['activiteiten','Activiteitenverdeling'],['taken','Takenlijst'],['materiaal','Materiaallijst'],['vergaderingen','Vergaderingen'],['evaluaties','Evaluatie']],'Monitoren'],
   ['algvergaderingen','Algemene vergadering',[],'Vergader.']];
-const DOCS_GRP=['documenten','Documenten',[['documenten','Alle documenten'],['medicatie','Medische fiches'],['noodfiche','Noodfiche'],['aanwezig','Aanwezigheden'],['attesten','Mutualiteitsattesten'],['beeld','Toestemming beeld'],['draaiboek','Draaiboek nood']]];
+const DOCS_GRP=['documenten','Documenten',[['documenten','Alle documenten'],['medicatie','Medische fiches'],['noodfiche','Noodfiche'],['aanwezig','Aanwezigheden'],['attesten','Mutualiteitsattesten'],['beeld','Toestemming beeld'],['draaiboek','Draaiboek nood'],['idkaarten','Identiteitskaarten']]];
 const TABS=[['overzicht','Start'],['kamp','Kamppagina'],...DOCS_GRP[2],...MENU.flatMap(g=>g[2].length?g[2]:[[g[0],g[1]]])];
 let actFilter='';
 const MEAL_TIME={Ontbijt:'08:00',Middagmaal:'12:30',Lunch:'12:30',Picknick:'12:30',Tussendoortje:'16:00',Vieruurtje:'16:00',Avondmaal:'19:00',Diner:'19:00'};
@@ -1130,6 +1134,7 @@ async function delRec(col,id){
   if(mode==='db') await db.collection(col).doc(id).delete();
   else {data[col]=data[col].filter(x=>x.id!==id);noteerWeg(col,id);lsSet();syncPlan();render()}
   if(r&&pk&&r[pk]) delMedia(r[pk],r);
+  if(r)(SCHEMA[col]?.fields||[]).filter(f=>f.t==='scan'&&r[f.k]).forEach(f=>delMedia(r[f.k],r));
   if(r&&Array.isArray(r.media)) r.media.forEach(m=>delMedia(m,r));
 }
 
@@ -1280,11 +1285,12 @@ const pKleur=p=>{const g=ploegVan(p);return g?kleurHex(g.kleur):''};
 const pTag=p=>{const g=ploegVan(p);return g?`<span class="pdot" style="--pc:${kleurHex(g.kleur)||'var(--muted)'}" title="Groep ${esc(g.naam)}" aria-label="Groep ${esc(g.naam)}"></span>`:''};
 /* algemene deelnemerslijst (los van de kampen) */
 const normN=x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
-const LID_KEYS=['naam','foto','gsm','email','geboortedatum','noodcontact','dieet','notities'];
+const LID_KEYS=['naam','foto','idvoor','idachter','gsm','email','geboortedatum','noodcontact','dieet','notities'];
 const lidIn=(l,kid)=>data.deelnemers.find(r=>r.kamp===kid&&(r.lid===l.id||normN(r.naam)===normN(l.naam)));
+const mediaVoorLid=(l,vals)=>{const o={};if(l)['foto','idvoor','idachter'].forEach(x=>{if(vals[x]&&!l[x])o[x]=vals[x]});return o};
 async function lidVanDeelnemer(did,vals){try{
-  const r=get('deelnemers',did)||{id:did,...vals};if(!vals.naam)return;if(r.lid){const l0=get('leden',r.lid);if(l0&&vals.foto&&!l0.foto)await patchRec('leden',l0.id,{foto:vals.foto});return}const l=data.leden.find(x=>normN(x.naam)===normN(vals.naam));
-  if(l){await patchRec('deelnemers',did,{lid:l.id});if(vals.foto&&!l.foto)await patchRec('leden',l.id,{foto:vals.foto});return}
+  const r=get('deelnemers',did)||{id:did,...vals};if(!vals.naam)return;if(r.lid){const l0=get('leden',r.lid);const pv=mediaVoorLid(l0,vals);if(l0&&Object.keys(pv).length)await patchRec('leden',l0.id,pv);return}const l=data.leden.find(x=>normN(x.naam)===normN(vals.naam));
+  if(l){await patchRec('deelnemers',did,{lid:l.id});const pv=mediaVoorLid(l,vals);if(Object.keys(pv).length)await patchRec('leden',l.id,pv);return}
   const v={};LID_KEYS.forEach(x=>{if(vals[x])v[x]=vals[x]});if(vals.fietstype)v.fietstype=vals.fietstype;
   const md=data.medicatie.filter(m=>m.deelnemer===did);if(md.length)v.medicatie=md.map(m=>{const o={};MED_F.forEach(([x])=>o[x]=m[x]||'');return o});
   const lid=await saveRec('leden',null,v);await patchRec('deelnemers',did,{lid})}catch(e){}}
@@ -1984,6 +1990,16 @@ function dbView(){
    <div class="row lacts" style="margin-bottom:10px"><button class="btn primary" data-dbdocx="1">Download als Word</button><button class="btn" data-briefprint="1">Afdrukken / PDF</button></div>
    <div class="letters">${dbHTML(dbModel())}</div>
   </div></div>`;
+}
+
+
+/* ---------- kopieën identiteitskaarten ---------- */
+function idView(){
+  const ps=cur('deelnemers').filter(actief).sort(byName);const ok=ps.filter(p=>p.idvoor&&p.idachter).length;
+  const cel=ph=>ph&&phSrc(ph)?`<a class="btn small" href="${esc(phSrc(ph))}" target="_blank" rel="noopener">Open</a>`:'<mark>ontbreekt</mark>';
+  return header('Kopieën identiteitskaarten <em>'+ok+' / '+ps.length+'</em>','')+
+  `<p class="hint">Nodig bij een ziekenhuisbezoek of spoedinterventie. Voeg ze toe in het formulier van de deelnemer (foto of pdf van voor- en achterkant). Strikt vertrouwelijk: alleen voor de begeleiding, verwijder ze na het kamp als je ze niet meer nodig hebt.</p>
+  ${ps.length?`<table class="ftab ntab idtab"><thead><tr><th>Naam</th><th>Voorkant</th><th>Achterkant</th><th></th></tr></thead><tbody>${ps.map(p=>`<tr><td data-l="Naam"><b>${esc(p.naam)}</b></td><td data-l="Voorkant">${cel(p.idvoor)}</td><td data-l="Achterkant">${cel(p.idachter)}</td><td data-l=""><button class="btn small" data-edit="deelnemers" data-id="${esc(p.id)}">${p.idvoor&&p.idachter?'Wijzig':'+ Toevoegen'}</button></td></tr>`).join('')}</tbody></table>`:empty('Nog geen deelnemers','Schrijf eerst deelnemers in voor dit kamp.')}`;
 }
 
 /* ---------- 5. betalingsherinnering ---------- */
@@ -2741,6 +2757,7 @@ materiaal(){return materiaalView()},
 ongevallen(){return logboekView()},
 beeld(){return beeldView()},
 draaiboek(){return dbView()},
+idkaarten(){return idView()},
 documenten(){return docsPagina()},
 evaluaties(){return evalView()},
 ploegen(){
@@ -2888,7 +2905,7 @@ const DOC_GROEPEN=['Medisch & persoonlijk','Administratie & groep','Verzekering 
 const DOC_STD=[
  ['Medisch & persoonlijk','Medische fiches','Allergieën, medicatie en ziektes van de deelnemers. Strikt vertrouwelijk.','medicatie'],
  ['Medisch & persoonlijk','Doktersattesten en toestemming medicatie','Attest van de arts + handtekening ouders voor voorschriftplichtige medicatie.',''],
- ['Medisch & persoonlijk','Kopieën identiteitskaarten (e-ID / Kids-ID)','Nodig bij een ziekenhuisbezoek of spoedinterventie. Vertrouwelijk.',''],
+ ['Medisch & persoonlijk','Kopieën identiteitskaarten (e-ID / Kids-ID)','Nodig bij een ziekenhuisbezoek of spoedinterventie. Per deelnemer in het formulier. Vertrouwelijk.','idkaarten'],
  ['Medisch & persoonlijk','Noodfiche','Alle noodnummers, deelnemers en monitoren op één blad om af te drukken.','noodfiche'],
  ['Medisch & persoonlijk','Noodnummers & contacten','Huisarts, spoed, brandweer, politie en eigen noodnummers.','contacten'],
  ['Medisch & persoonlijk','Draaiboek noodsituaties','Wat doe je bij een ongeval, vermist kind, brand of noodweer. Ingevuld voor dit kamp.','draaiboek'],
@@ -3014,6 +3031,7 @@ function fieldHTML(f,v){
     return `<div class="fld wide" id="fld_dagen"><span class="lbl">${esc(f.l)}</span>${dg.length?`<div class="row"><button type="button" class="btn small" data-selall="" data-for="${id}">Alle dagen aan/uit</button></div><div class="multi" id="${id}">${dg.map(d=>`<label class="mchip"><input type="checkbox" value="${d}" ${sel.includes(d)?'checked':''}>${esc(fd(d))}</label>`).join('')}</div>`:`<span class="hint">Vul eerst de eerste en laatste dag van het kamp in bij Kamp aanpassen; daarna kun je hier de dagen aanklikken.</span>`}</div>`}
   else if(f.t==='media') return `<div class="fld wide"><span class="lbl">${esc(f.l)}</span><div class="mediabox" id="mediaBox"></div></div>`;
   else if(f.t==='area') inp=`<textarea id="${id}" ${f.big?'style="min-height:220px"':''}>${esc(v)}</textarea>`;
+  else if(f.t==='scan') return `<div class="fld"><span class="lbl">${esc(f.l)}</span><div class="photo scanbox" data-scanbox="${f.k}"></div></div>`;
   else if(f.t==='photo') return `<div class="fld wide"><span class="lbl">${esc(f.l)}</span><div class="photo" id="photoBox"></div></div>`;
   else inp=`<input id="${id}" type="${{date:'date',time:'time',num:'text',url:'url',tel:'tel',email:'email'}[f.t]||'text'}" ${f.t==='num'?'inputmode="decimal"':''} value="${esc(v)}" ${f.list?`list="${id}_l"`:''}>${f.list?`<datalist id="${id}_l">${f.list.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}`;
   return `<div class="fld ${f.w?'wide':''}">${lab}${inp}</div>`;
@@ -3028,6 +3046,13 @@ function medsBox(){
 async function saveMeds(pid){
   for(const id of form.medDel)await delRec('medicatie',id).catch(()=>{});
   for(const m of form.meds){if(!String(m.middel||'').trim())continue;const v={deelnemer:pid};MED_F.forEach(([k])=>v[k]=String(m[k]||'').trim());await saveRec('medicatie',m.id||null,v)}
+}
+function scanBoxes(){
+  if(!form)return;const canUp=mode==='lokaal'||!!assets;
+  document.querySelectorAll('[data-scanbox]').forEach(b=>{const k=b.dataset.scanbox,ph=form.scan[k];
+    b.innerHTML=(ph?(isPdf(ph)?`<a class="pdf" href="${esc(phSrc(ph))}" target="_blank" rel="noopener">PDF ↗</a>`:`<a href="${esc(phSrc(ph))}" target="_blank" rel="noopener"><img src="${esc(phSrc(ph))}" alt="Scan"></a>`):'')+
+    `<div style="display:flex;flex-direction:column;gap:6px">${canUp?`<label class="btn small">📷 ${ph?'Vervang':'Foto of scan'}<input type="file" data-scanin="${k}" accept="image/*,application/pdf" hidden></label>`:'<span class="hint">Toevoegen vraagt bewerkrechten.</span>'}
+    ${ph?`<button class="btn small danger" type="button" data-scandel="${k}">Verwijder</button>`:''}<span class="ai" data-scanmsg="${k}"></span></div>`})
 }
 function photoBox(){
   const b=$('#photoBox');if(!b||!form)return;const ph=form.ph;const canUp=mode==='lokaal'||!!assets;const bon=form.col==='boekhouding';
@@ -3056,7 +3081,8 @@ function openForm(col,id,preset={}){
    ${col==='kampen'?'<p class="hint" style="margin:0">Bij "Automatisch" verschijnen Fietsritten en Fietsen enkel bij een fietsvakantie.</p>':''}
    ${col==='mails'&&sampleFn?'<div class="row" style="align-items:center"><button type="button" class="btn small" id="mailAI">Laat Claude de mail schrijven</button><span class="hint">Vul eerst onderwerp en eventueel een paar steekwoorden in het tekstvak in.</span></div>':''}
    <div class="actions"><div>${id?`<button type="button" class="btn danger" id="shDel">${col==='kampen'?'Verwijder kamp':'Verwijder'}</button>`:''}</div><div style="display:flex;gap:8px"><button type="button" class="btn" id="shC">Annuleer</button><button class="btn primary" id="shS">Bewaar</button></div></div></form></div>`;
-  photoBox();mediaBox();syncDagen();medsBox();
+  form.scan={};form.newScans=[];SCHEMA[col].fields.filter(f=>f.t==='scan').forEach(f=>form.scan[f.k]=vals[f.k]||null);
+  photoBox();scanBoxes();mediaBox();syncDagen();medsBox();
   document.querySelectorAll('.sheet.groot textarea').forEach(groei);
   if(preset._blob&&sampleFn&&col==='boekhouding')readBon(preset._blob);
   const first=$('#sheet input,#sheet select,#sheet textarea');if(first&&!id)first.focus();
@@ -3066,7 +3092,7 @@ function capNote(id){const c=capInfo();const prev=id?get('deelnemers',id):null;c
   if(c.max)parts.push(c.vol&&!(prev&&actief(prev))?`<b class="neg">Volzet</b> (${c.n} / ${c.max}): nieuwe inschrijvingen komen op de wachtlijst.`:`Nog <b>${c.vrij}</b> van ${c.max} plaatsen vrij.`);
   if(showFiets()&&c.maxT)parts.push(`Tandems: <b>${c.t} / ${c.maxT}</b>${c.tVol?' (alle tandems toegekend)':''}.`);
   return parts.length?`<p class="hint capnote" style="margin:0">${parts.join(' ')}</p>`:''}
-function closeForm(){if(form&&form.uploadedNew&&!form.saved&&form.ph)delMedia(form.ph);if(form&&!form.saved)(form.newMedia||[]).forEach(m=>delMedia(m));form=null;$('#layer').innerHTML=''}
+function closeForm(){if(form&&form.uploadedNew&&!form.saved&&form.ph)delMedia(form.ph);if(form&&!form.saved)[...(form.newMedia||[]),...(form.newScans||[])].forEach(m=>delMedia(m));form=null;$('#layer').innerHTML=''}
 function mediaBox(){
   const b=$('#mediaBox');if(!b||!form)return;const canUp=mode==='lokaal'||!!assets;
   b.innerHTML=`<div class="mthumbs">${form.media.map((m,i)=>`<div class="mthumb">${(m.type||'').startsWith('video/')?`<video src="${esc(phSrc(m))}" muted playsinline preload="metadata"></video><span class="vtag">Video</span>`:`<img src="${esc(phSrc(m))}" alt="">`}<button type="button" class="mrm" data-mrm="${i}" aria-label="Verwijder">×</button></div>`).join('')}</div>
@@ -3074,7 +3100,7 @@ function mediaBox(){
 }
 function readForm(){
   const out={};
-  for(const f of SCHEMA[form.col].fields){if(f.fiets&&!showFiets())continue;if(f.t==='photo'){out[f.k]=form.ph||null;continue}
+  for(const f of SCHEMA[form.col].fields){if(f.fiets&&!showFiets())continue;if(f.t==='photo'){out[f.k]=form.ph||null;continue}if(f.t==='scan'){out[f.k]=(form.scan||{})[f.k]||null;continue}
     if(f.t==='days'){out[f.k]=$('#f_aanwezig')?.value==='Enkele dagen'?[...document.querySelectorAll('#f_'+f.k+' input:checked')].map(i=>i.value).sort():[];continue}
     if(f.t==='multi'){out[f.k]=[...document.querySelectorAll('#f_'+f.k+' input:checked')].map(i=>i.value);continue}
     if(f.t==='media'){out[f.k]=form.media||[];continue}
@@ -3229,6 +3255,7 @@ Geef alleen de tekst van de mail zelf (zonder onderwerpregel), met aanhef en afs
       if(col==='groepen')for(const r of data.berichten.filter(x=>x.groep===id))await delRec('berichten',r.id);
       if(col==='kampen'){for(const r of data.contacten.filter(x=>x.kamp===id))await delRec('contacten',r.id);for(const c of SCOPED)for(const r of data[c].filter(x=>x.kamp===id))await delRec(c,r.id);for(const r of data.kalender.filter(x=>x.kamp===id))await patchRec('kalender',r.id,{kamp:''});if(curKamp===id)setKamp('')}
       await delRec(col,id);toast('Verwijderd')}catch(err){toast('Verwijderen lukte niet')}return}
+  if(t.dataset&&t.dataset.scandel&&form){const k=t.dataset.scandel;if(form.scan[k])form.removed.push(form.scan[k]);form.scan[k]=null;scanBoxes();return}
   if(t.id==='phDel'){if(form.ph)form.removed.push(form.ph);form.ph=null;form.blob=null;photoBox();return}
   if(t.id==='bonRead'){let blob=form.blob;if(!blob){try{blob=await (await fetch(phSrc(form.ph))).blob()}catch(err){}}readBon(blob);return}
 });
@@ -3285,6 +3312,8 @@ document.addEventListener('change',async e=>{
     for(let i=0;i<files.length;i++){say(`Opladen ${i+1} van ${files.length}…`);try{const {ph}=await upload(files[i]);if(!form)return;form.media.push(ph);form.newMedia.push(ph);mediaBox()}catch(err){say(err&&err.message?err.message:'Opladen lukte niet');return}}
     say('');return}
   if(t.id==='chatMedia'&&t.files[0]){const f=t.files[0];t.value='';toast('Opladen…');try{const {ph}=await upload(f);await sendChat(ph)}catch(err){toast(err&&err.message?err.message:'Opladen lukte niet')}return}
+  if(t.dataset&&t.dataset.scanin&&t.files[0]&&form){const k=t.dataset.scanin,f=t.files[0];t.value='';const m=document.querySelector(`[data-scanmsg="${k}"]`);if(m)m.textContent='Opladen…';
+    try{const {ph}=await upload(f);if(!form)return;if(form.scan[k])form.removed.push(form.scan[k]);form.scan[k]=ph;form.newScans.push(ph);scanBoxes()}catch(err){const m2=document.querySelector(`[data-scanmsg="${k}"]`);if(m2)m2.textContent=err&&err.message?err.message:'Opladen lukte niet'}return}
   if(t.id==='phIn'&&t.files[0]){
     const f=t.files[0];t.value='';const m=$('#aiMsg');if(m)m.textContent='Opladen…';
     try{const {ph,blob}=await upload(f);if(form.ph)form.removed.push(form.ph);form.ph=ph;form.blob=blob;form.uploadedNew=true;photoBox();if(form.col==='boekhouding')readBon(blob)}catch(err){const m2=$('#aiMsg');if(m2)m2.textContent=err&&err.message?err.message:'Opladen lukte niet'}}
@@ -3312,6 +3341,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-1954 -->
+<!-- versie 20261201-1959 -->
 </body>
 </html>
