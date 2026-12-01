@@ -505,7 +505,7 @@ a.aitem:hover{background:color-mix(in srgb,var(--orange) 8%,var(--surface2))}
 .letter a{color:inherit}
 .nkop{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:6px}
 .nnood{text-align:right;font-size:12px}.nbig{font-size:18px;font-weight:800;color:#da002f}
-.nall{color:#a8002a}.nehbo{font-size:10px;font-weight:800;color:#0b7a6f;border:1px solid #0b7a6f;border-radius:4px;padding:0 3px;margin-left:4px;white-space:nowrap}
+.nall{color:#a8002a}.nfoto{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}.pfoto{width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--line)}.nehbo{font-size:10px;font-weight:800;color:#0b7a6f;border:1px solid #0b7a6f;border-radius:4px;padding:0 3px;margin-left:4px;white-space:nowrap}
 .ntab{table-layout:auto}.ntab td,.ntab th{vertical-align:top;height:auto}
 .ncon th{width:30%}
 .nvoet{font-size:10.5px;color:#777;margin-top:10px}
@@ -744,6 +744,7 @@ const SCHEMA={
     {k:'notities',l:'Notities',t:'area',w:1}]},
   deelnemers:{one:'deelnemer',fields:[
     {k:'naam',l:'Naam',req:1,w:1},
+    {k:'foto',l:'Foto',t:'photo',w:1},
     {k:'gsm',l:'Gsm',t:'tel'},
     {k:'email',l:'E-mail (deelnemer of ouders)',t:'email'},
     {k:'geboortedatum',l:'Geboortedatum',t:'date'},
@@ -757,6 +758,7 @@ const SCHEMA={
     {k:'notities',l:'Notities',t:'area',w:1}]},
   monitoren:{one:'monitor',fields:[
     {k:'naam',l:'Naam',req:1,w:1},
+    {k:'foto',l:'Foto',t:'photo',w:1},
     {k:'functie',l:'Functie',t:'select',o:['Hoofdmonitor','Monitor','Fietsbegeleider','Sportinstructeur','Kok / keuken','EHBO','Chauffeur','Stagiair']},
     {k:'gsm',l:'Gsm',t:'tel'},
     {k:'email',l:'E-mail',t:'email'},
@@ -977,7 +979,9 @@ const STANDALONE=!window.claude;const MEDIA={};let idbP=null;
 function idb(){if(!idbP)idbP=new Promise((res,rej)=>{try{const r=indexedDB.open('recreas-kampen',1);r.onupgradeneeded=()=>{r.result.createObjectStore('media');r.result.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return idbP}
 async function idbDo(store,mode,fn){const d=await idb();return new Promise((res,rej)=>{const tx=d.transaction(store,mode);const r=fn(tx.objectStore(store));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
 async function idbAll(store){const d=await idb();return new Promise((res,rej)=>{const out=[];const tx=d.transaction(store,'readonly');const c=tx.objectStore(store).openCursor();c.onsuccess=()=>{const cu=c.result;if(cu){out.push([cu.key,cu.value]);cu.continue()}};tx.oncomplete=()=>res(out);tx.onerror=()=>rej(tx.error)})}
-function delMedia(x){if(!x)return;if(x.id&&assets)assets.delete(x.id).catch(()=>{});if(x.idb){idbDo('media','readwrite',st=>st.delete(x.idb)).catch(()=>{});if(MEDIA[x.idb]){URL.revokeObjectURL(MEDIA[x.idb]);delete MEDIA[x.idb]}}}
+const mediaGelijk=(a,b)=>!!a&&!!b&&typeof a==='object'&&((a.id&&a.id===b.id)||(a.idb&&a.idb===b.idb));
+const mediaInGebruik=(x,zonder)=>COLS.some(c=>(data[c]||[]).some(r=>r!==zonder&&(!zonder||r.id!==zonder.id)&&Object.values(r).some(v=>Array.isArray(v)?v.some(m=>mediaGelijk(m,x)):mediaGelijk(v,x))));
+function delMedia(x,zonder){if(!x||mediaInGebruik(x,zonder))return;if(x.id&&assets)assets.delete(x.id).catch(()=>{});if(x.idb){idbDo('media','readwrite',st=>st.delete(x.idb)).catch(()=>{});if(MEDIA[x.idb]){URL.revokeObjectURL(MEDIA[x.idb]);delete MEDIA[x.idb]}}}
 const isPdf=b=>!!b&&(b.type||'').includes('pdf');
 const cur=col=>data[col].filter(r=>r.kamp===curKamp);
 const K=()=>get('kampen',curKamp)||{};
@@ -1114,8 +1118,8 @@ async function delRec(col,id){
   const r=get(col,id);const pk=phKey(col);
   if(mode==='db') await db.collection(col).doc(id).delete();
   else {data[col]=data[col].filter(x=>x.id!==id);noteerWeg(col,id);lsSet();syncPlan();render()}
-  if(r&&pk&&r[pk]) delMedia(r[pk]);
-  if(r&&Array.isArray(r.media)) r.media.forEach(delMedia);
+  if(r&&pk&&r[pk]) delMedia(r[pk],r);
+  if(r&&Array.isArray(r.media)) r.media.forEach(m=>delMedia(m,r));
 }
 
 function setSync(cls,txt){const s=$('#sync');s.className='sync '+cls;s.querySelector('span').textContent=txt}
@@ -1764,10 +1768,10 @@ function noodView(){
     <div class="nnood">${k.noodnummer?`<div>Noodnummer begeleiding</div><div class="nbig">${telLink(k.noodnummer)}</div>`:''}<div>Hulpdiensten <b><a href="tel:112">112</a></b> · Antigif <b><a href="tel:070245245">070 245 245</a></b></div></div></div>
    ${cs.length?`<div class="fsub">Belangrijke nummers</div><table class="ftab ncon"><tbody>${cs.map(c=>`<tr><th>${esc(c.rol)}</th><td>${esc(c.naam||'')}</td><td>${telLink(c.telefoon||'')}</td></tr>`).join('')}</tbody></table>`:''}
    <div class="fsub">Monitoren mee op dit kamp (${mons.length})</div>
-   ${mons.length?`<table class="ftab ntab"><thead><tr><th>Naam</th><th>Functie</th><th>Gsm</th><th>Noodcontact</th><th>Allergieën / dieet</th><th>Gaat mee</th></tr></thead><tbody>${mons.map(m=>`<tr><td data-l="Naam"><b>${esc(m.naam)}</b>${m.ehbo==='Ja'?' <span class="nehbo">EHBO</span>':''}</td><td data-l="Functie">${esc(m.functie||'Monitor')}</td><td data-l="Gsm">${m.gsm?telLink(m.gsm):'–'}</td><td data-l="Noodcontact">${m.noodcontact?telLink(m.noodcontact):'<mark>ontbreekt</mark>'}</td><td data-l="Allergieën / dieet">${m.dieet?`<b class="nall">${esc(m.dieet)}</b>`:'–'}</td><td data-l="Gaat mee">${deelsMee(m)?esc((m.dagen||[]).map(d=>{const x=pd(d);return x?x.getDate()+'/'+(x.getMonth()+1):d}).join(', ')||'Enkele dagen'):'Hele kamp'}</td></tr>`).join('')}</tbody></table>`:'<p>Nog geen monitoren in dit kamp. Kies ze bij Monitorenlijst dit kamp.</p>'}
+   ${mons.length?`<table class="ftab ntab"><thead><tr><th>Naam</th><th>Functie</th><th>Gsm</th><th>Noodcontact</th><th>Allergieën / dieet</th><th>Gaat mee</th></tr></thead><tbody>${mons.map(m=>`<tr><td data-l="Naam">${m.foto&&phSrc(m.foto)?`<img class="nfoto" src="${esc(phSrc(m.foto))}" alt="">`:''}<b>${esc(m.naam)}</b>${m.ehbo==='Ja'?' <span class="nehbo">EHBO</span>':''}</td><td data-l="Functie">${esc(m.functie||'Monitor')}</td><td data-l="Gsm">${m.gsm?telLink(m.gsm):'–'}</td><td data-l="Noodcontact">${m.noodcontact?telLink(m.noodcontact):'<mark>ontbreekt</mark>'}</td><td data-l="Allergieën / dieet">${m.dieet?`<b class="nall">${esc(m.dieet)}</b>`:'–'}</td><td data-l="Gaat mee">${deelsMee(m)?esc((m.dagen||[]).map(d=>{const x=pd(d);return x?x.getDate()+'/'+(x.getMonth()+1):d}).join(', ')||'Enkele dagen'):'Hele kamp'}</td></tr>`).join('')}</tbody></table>`:'<p>Nog geen monitoren in dit kamp. Kies ze bij Monitorenlijst dit kamp.</p>'}
    <div class="fsub">Deelnemers (${ps.length})</div>
    ${ps.length?`<table class="ftab ntab"><thead><tr><th>Naam</th><th>Leeftijd</th><th>Noodcontact</th><th>Allergieën / dieet</th><th>Medicatie</th><th>Groep · kamer</th></tr></thead><tbody>${ps.map(p=>{const g=ploegVan(p);
-    return `<tr><td data-l="Naam"><b>${esc(p.naam)}</b></td><td data-l="Leeftijd">${esc(leeftijd(p.geboortedatum,k.start))||'–'}</td><td data-l="Noodcontact">${p.noodcontact?telLink(p.noodcontact):'<mark>ontbreekt</mark>'}</td><td data-l="Allergieën / dieet">${p.dieet?`<b class="nall">${esc(p.dieet)}</b>`:'–'}</td><td data-l="Medicatie">${(meds[p.id]||[]).map(r=>esc([r.middel,r.dosis,r.momenten].filter(Boolean).join(' · '))).join('<br>')||'–'}</td><td data-l="Groep · kamer">${esc([g?g.naam:'',p.kamer?nameOf('kamers',p.kamer):''].filter(Boolean).join(' · '))||'–'}</td></tr>`}).join('')}</tbody></table>`:'<p>Nog geen deelnemers.</p>'}
+    return `<tr><td data-l="Naam">${p.foto&&phSrc(p.foto)?`<img class="nfoto" src="${esc(phSrc(p.foto))}" alt="">`:''}<b>${esc(p.naam)}</b></td><td data-l="Leeftijd">${esc(leeftijd(p.geboortedatum,k.start))||'–'}</td><td data-l="Noodcontact">${p.noodcontact?telLink(p.noodcontact):'<mark>ontbreekt</mark>'}</td><td data-l="Allergieën / dieet">${p.dieet?`<b class="nall">${esc(p.dieet)}</b>`:'–'}</td><td data-l="Medicatie">${(meds[p.id]||[]).map(r=>esc([r.middel,r.dosis,r.momenten].filter(Boolean).join(' · '))).join('<br>')||'–'}</td><td data-l="Groep · kamer">${esc([g?g.naam:'',p.kamer?nameOf('kamers',p.kamer):''].filter(Boolean).join(' · '))||'–'}</td></tr>`}).join('')}</tbody></table>`:'<p>Nog geen deelnemers.</p>'}
    <p class="nvoet">Gemaakt op ${esc(fdJaar(iso(new Date())))} · S-Sport//Recreas</p>
   </article></div>`;
 }
@@ -2480,7 +2484,7 @@ deelnemers(){
   const ql=q.toLowerCase();const all=cur('deelnemers');const m=money();const k=K();const fiets=showFiets();const c=capInfo();
   const match=r=>!ql||JSON.stringify(r).toLowerCase().includes(ql);
   const card=r=>{const meds=data.medicatie.filter(x=>x.deelnemer===r.id).length;const kamer=nameOf('kamers',r.kamer);const fs=fiets?data.fietsen.filter(f=>f.deelnemer===r.id):[];const open=k.bijdrage?num(k.bijdrage)-num(r.betaald):0;
-    return `<button class="card ${actief(r)?'':'inactief'}" data-edit="deelnemers" data-id="${esc(r.id)}" ${pKleur(r)?`style="border-left:5px solid ${pKleur(r)}"`:''}><div class="t">${pTag(r)}${esc(r.naam)}${ploegVan(r)?` <span class="ptxt">${esc(ploegVan(r).naam)}</span>`:''}</div>
+    return `<button class="card ${actief(r)?'':'inactief'}" data-edit="deelnemers" data-id="${esc(r.id)}" ${pKleur(r)?`style="border-left:5px solid ${pKleur(r)}"`:''}><div class="t">${r.foto&&phSrc(r.foto)?`<img class="pfoto" src="${esc(phSrc(r.foto))}" alt="">`:''}${pTag(r)}${esc(r.naam)}${ploegVan(r)?` <span class="ptxt">${esc(ploegVan(r).naam)}</span>`:''}</div>
     <div class="row">${r.status&&r.status!=='Ingeschreven'?`<span class="chip ${r.status==='Wachtlijst'?'g':'r'}">${esc(r.status)}</span>`:''}${fiets&&r.fietstype?`<span class="chip o">🚲 ${esc(r.fietstype)}</span>`:''}<span class="chip">${kamer?'Kamer '+esc(kamer):'Geen kamer'}</span>${fiets?fs.filter(f=>f.staat&&f.staat!=='In orde').map(f=>`<span class="chip ${f.staat==='Herstel nodig'?'r':'g'}">Fiets: ${esc(f.staat)}</span>`).join(''):''}${meds?`<span class="chip r">${meds} medicatie</span>`:''}${r.dieet?`<span class="chip g">Dieet</span>`:''}${k.bijdrage&&actief(r)?(open>0?`<span class="chip g">Nog ${esc(eur(open))}</span>`:'<span class="chip k">Betaald</span>'):''}</div>
     <div class="m">${esc([r.gsm,r.noodcontact?'Nood: '+r.noodcontact:''].filter(Boolean).join(' · '))}</div>${r.dieet?`<div class="m">${esc(r.dieet)}</div>`:''}</button>`};
   const typeChips=fiets?FIETSTYPES.map(tp=>{const n=all.filter(r=>actief(r)&&r.fietstype===tp).length;const isT=tp==='Tandem'&&c.maxT;return n||isT?`<span class="chip ${isT&&c.tVol?'r':''}">${esc(tp)}: ${n}${isT?' / '+c.maxT:''}</span>`:''}).join('')+(all.some(r=>actief(r)&&!r.fietstype)?`<span class="chip g">Fiets nog kiezen: ${all.filter(r=>actief(r)&&!r.fietstype).length}</span>`:''):'';
@@ -2499,7 +2503,7 @@ monitoren(){
   return header('Monitorenlijst dit kamp <em>'+list.length+'</em>','monitoren')+bankKiesPaneel()+(list.length?'':copyBar('monitoren'))+
   (list.length?`<p class="hint num">${ehbo} met EHBO · ${rij} met rijbewijs${verg?' · vergoedingen samen '+esc(eur(verg)):''} · ${cur('deelnemers').length?'1 monitor per '+(cur('deelnemers').length/list.length).toFixed(1).replace('.',',')+' deelnemers':''}</p>
   ${kampDagen().length&&list.some(deelsMee)?`<div class="panel"><h3>Monitoren per dag</h3><div class="mdagen">${kampDagen().map(d=>{const n=list.filter(r=>monMee(r,d));return `<div class="mdag" title="${esc(n.map(r=>r.naam).join(', '))}"><span class="lbl">${esc(fd(d))}</span><b class="num">${n.length}</b><small>${esc(n.map(r=>r.naam.split(' ')[0]).join(', ')||'niemand')}</small></div>`}).join('')}</div></div>`:''}
-  <div class="grid">${list.map(r=>`<button class="card" data-edit="monitoren" data-id="${esc(r.id)}"><div class="t">${esc(r.naam)}</div>
+  <div class="grid">${list.map(r=>`<button class="card" data-edit="monitoren" data-id="${esc(r.id)}"><div class="t">${r.foto&&phSrc(r.foto)?`<img class="pfoto" src="${esc(phSrc(r.foto))}" alt="">`:''}${esc(r.naam)}</div>
    <div class="row">${r.functie?`<span class="chip o">${esc(r.functie)}</span>`:''}${r.brevet&&r.brevet!=='Geen'?`<span class="chip">${esc(r.brevet)}</span>`:''}${r.ehbo==='Ja'?'<span class="chip k">EHBO</span>':''}${r.rijbewijs&&r.rijbewijs!=='Nee'?`<span class="chip">Rijbewijs ${esc(r.rijbewijs)}</span>`:''}<span class="chip">${r.kamer&&get('kamers',r.kamer)?'Kamer '+esc(nameOf('kamers',r.kamer)):'Geen kamer'}</span>${deelsMee(r)?`<span class="chip g">${(r.dagen||[]).length} van ${kampDagen().length||'?'} dagen</span>`:r.aanwezig==='Hele kamp'?'<span class="chip k">Hele kamp</span>':''}</div>
    <div class="m">${esc([r.gsm,deelsMee(r)?'Mee op: '+monAanw(r):r.aanwezig?'':r.beschikbaar].filter(Boolean).join(' · '))}</div>${r.taken?`<div class="m">${esc(r.taken)}</div>`:''}${r.dieet?`<div class="m">Dieet: ${esc(r.dieet)}</div>`:''}</button>`).join('')}</div>`
   :empty('Nog geen monitoren','Voeg de begeleiders toe met hun functie, brevet en taken.'));
@@ -2866,7 +2870,7 @@ function capNote(id){const c=capInfo();const prev=id?get('deelnemers',id):null;c
   if(c.max)parts.push(c.vol&&!(prev&&actief(prev))?`<b class="neg">Volzet</b> (${c.n} / ${c.max}): nieuwe inschrijvingen komen op de wachtlijst.`:`Nog <b>${c.vrij}</b> van ${c.max} plaatsen vrij.`);
   if(showFiets()&&c.maxT)parts.push(`Tandems: <b>${c.t} / ${c.maxT}</b>${c.tVol?' (alle tandems toegekend)':''}.`);
   return parts.length?`<p class="hint capnote" style="margin:0">${parts.join(' ')}</p>`:''}
-function closeForm(){if(form&&form.uploadedNew&&!form.saved&&form.ph)delMedia(form.ph);if(form&&!form.saved)(form.newMedia||[]).forEach(delMedia);form=null;$('#layer').innerHTML=''}
+function closeForm(){if(form&&form.uploadedNew&&!form.saved&&form.ph)delMedia(form.ph);if(form&&!form.saved)(form.newMedia||[]).forEach(m=>delMedia(m));form=null;$('#layer').innerHTML=''}
 function mediaBox(){
   const b=$('#mediaBox');if(!b||!form)return;const canUp=mode==='lokaal'||!!assets;
   b.innerHTML=`<div class="mthumbs">${form.media.map((m,i)=>`<div class="mthumb">${(m.type||'').startsWith('video/')?`<video src="${esc(phSrc(m))}" muted playsinline preload="metadata"></video><span class="vtag">Video</span>`:`<img src="${esc(phSrc(m))}" alt="">`}<button type="button" class="mrm" data-mrm="${i}" aria-label="Verwijder">×</button></div>`).join('')}</div>
@@ -3051,7 +3055,7 @@ document.addEventListener('submit',async e=>{
     if(form.col==='monbank'&&form.id)await bankNaarKampen(form.id,vals);
     if(isNewKamp){pendingKamp=nid;setKamp(nid);if(vals.start)calM=vals.start.slice(0,7);if(view==='overzicht')location.hash='#kamp'}
     form.saved=true;
-    form.removed.forEach(delMedia);
+    {const oud=form.id?get(form.col,form.id):null;form.removed.forEach(m=>delMedia(m,oud))}
     closeForm();render();toast(isNewKamp?'Kamp aangemaakt en gekozen':'Bewaard');
   }catch(err){btn.disabled=false;btn.textContent='Bewaar';toast(err&&err.code==='not_granted'?'Je hebt geen schrijfrechten op deze app':'Bewaren lukte niet, probeer opnieuw')}
 });
@@ -3110,6 +3114,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-1805 -->
+<!-- versie 20261201-1814 -->
 </body>
 </html>
