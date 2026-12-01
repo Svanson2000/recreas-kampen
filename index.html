@@ -270,6 +270,7 @@ button.card:hover{border-color:var(--muted)}
 @media (max-width:560px){.jaar{grid-template-columns:1fr 1fr;gap:8px}.jm{padding:7px 5px;border-radius:12px}.jmkop b{font-size:14px}.jd{font-size:10.5px;border-radius:4px}.jgrid{gap:1px}.jwd{font-size:9px}}
 .legend button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 10px;font-size:13px}
 .legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.kstrook{margin:0 0 10px}.legend small{color:var(--muted);font-size:12px}.legend button.hier{border-color:var(--kc);box-shadow:0 0 0 1px var(--kc) inset}
 @media (max-width:560px){.kb{height:7px;font-size:0;padding:0}.cd{min-height:58px;padding:4px}.cd .dn{font-size:15px}.ev{font-size:0;height:4px;padding:0;background:var(--muted)}}
 .tli.cal .bx{border-left-color:var(--red)}
 /* welkom */
@@ -981,6 +982,13 @@ const isPdf=b=>!!b&&(b.type||'').includes('pdf');
 const cur=col=>data[col].filter(r=>r.kamp===curKamp);
 const K=()=>get('kampen',curKamp)||{};
 const showFiets=()=>{const k=K();return !!k.id&&(k.fietsonderdelen==='Ja'||(k.fietsonderdelen!=='Nee'&&k.type==='Fietsvakantie'))};
+function kampPeriode(k){return fd(k.start)+(k.eind&&k.eind!==k.start?' – '+fd(k.eind):'')+' '+k.start.slice(0,4)}
+function kampStrook(ym){
+  const ks=data.kampen.filter(k=>k.start).sort((a,b)=>a.start.localeCompare(b.start));const zonder=data.kampen.filter(k=>!k.start);
+  if(!ks.length&&!zonder.length)return '';
+  const hier=ks.filter(k=>k.start.slice(0,7)<=ym&&(k.eind||k.start).slice(0,7)>=ym);
+  return `<div class="kstrook">${hier.length?'':`<p class="hint" style="margin:0 0 6px">Geen kamp in ${MONL[Number(ym.slice(5))-1]}. Tik op een kamp om naar die maand te gaan:</p>`}
+  <div class="legend" style="margin:0">${ks.map(k=>`<button data-maand="${esc(k.start.slice(0,7))}" class="${hier.includes(k)?'hier':''}" style="--kc:${kampColor(k.id)}"><i style="background:${kampColor(k.id)}"></i><b>${esc(k.naam)}</b> <small>${esc(kampPeriode(k))}</small></button>`).join('')}${zonder.map(k=>`<button data-edit="kampen" data-id="${esc(k.id)}"><i style="background:${kampColor(k.id)}"></i><b>${esc(k.naam)}</b> <small>datum invullen</small></button>`).join('')}</div></div>`}
 function calSchakel(){return `<div class="calmodus" role="group" aria-label="Weergave"><button class="btn small ${calModus==='jaar'?'primary':''}" data-calmodus="jaar" aria-pressed="${calModus==='jaar'}">Jaar</button><button class="btn small ${calModus==='maand'?'primary':''}" data-calmodus="maand" aria-pressed="${calModus==='maand'}">Maand</button></div>`}
 function kampDuur(k){if(!k.start)return 0;return Math.round((pd(k.eind&&k.eind>=k.start?k.eind:k.start)-pd(k.start))/864e5)+1}
 function standaardJaar(){const today=iso(new Date());const ty=Number(today.slice(0,4));const ks=data.kampen.filter(k=>k.start);
@@ -2433,7 +2441,7 @@ dash(days){
 kalender(){
   if(calModus==='jaar')return jaarView();
   const today=iso(new Date());
-  if(!calM){const s=K().start;calM=(s&&s>today?s:today).slice(0,7)}
+  if(!calM){const s=K().start;const nx=data.kampen.filter(k=>k.start&&(k.eind||k.start)>=today).sort((a,b)=>a.start.localeCompare(b.start))[0];calM=(s&&(K().eind||s)>=today?(s>today?s:today):nx?(nx.start>today?nx.start:today):today).slice(0,7)}
   const [y,mo]=calM.split('-').map(Number);const first=new Date(y,mo-1,1);const off=(first.getDay()+6)%7;
   const kampen=data.kampen.filter(k=>k.start);
   let cells='';
@@ -2450,9 +2458,9 @@ kalender(){
     ...kampen.filter(k=>(k.eind||k.start)>=today).map(k=>({d:k.start,t:'Start '+k.naam,s:(k.type||'')+(k.eind?' · t/m '+fd(k.eind):''),col:'kampen',id:k.id}))].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,12);
   return header('Kalender','kalender')+calSchakel()+
   `<div class="calnav"><button class="btn small" data-mon="-1" aria-label="Vorige maand">‹</button><h3>${MONL[mo-1]} ${y}</h3><button class="btn small" data-mon="0">Vandaag</button><button class="btn small" data-mon="1" aria-label="Volgende maand">›</button></div>
+  ${kampStrook(calM)}
   <div class="cal">${['ma','di','wo','do','vr','za','zo'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div>
-  ${kampen.length?`<div class="legend">${[...kampen].sort((a,b)=>a.start.localeCompare(b.start)).map(k=>`<button data-gokamp="${esc(k.id)}" data-start="${esc(k.start)}"><i style="background:${kampColor(k.id)}"></i>${esc(k.naam)}</button>`).join('')}</div>`:''}
-  <p class="hint">Tik op een dag om er een datum, planning of nieuw kamp aan toe te voegen. Gekleurde balken tonen de kampen.</p>
+  <p class="hint">Tik op een dag om er een datum, planning of nieuw kamp aan toe te voegen. Elk kamp staat in zijn eigen kleur met zijn naam in de kalender.</p>
   <div class="panel" style="margin-top:14px"><h3>Komende datums</h3>${up.length?`<div class="list">${up.map(u=>`<button class="li" style="background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;width:100%" data-edit="${u.col}" data-id="${esc(u.id)}"><span class="tm" style="width:70px">${esc(fd(u.d))}</span><div class="x">${esc(u.t)}<small>${esc(u.s)}</small></div></button>`).join('')}</div>`:`<p class="hint">Nog geen komende datums.</p>`}</div>`;
 },
 deelnemers(){
@@ -3088,6 +3096,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-1635 -->
+<!-- versie 20261201-1638 -->
 </body>
 </html>
