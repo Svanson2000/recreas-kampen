@@ -427,6 +427,28 @@ a.aitem:hover{background:color-mix(in srgb,var(--orange) 8%,var(--surface2))}
 .bznorm{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px;padding:12px 14px}
 .bznorm input{width:64px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;text-align:center}
 .bed select{max-width:55%}
+.bzwrap{overflow-x:auto;margin:0 -2px;padding:2px 2px 8px;-webkit-overflow-scrolling:touch}
+.bzgrid{display:grid;grid-template-columns:minmax(120px,170px) repeat(var(--dagen),minmax(132px,1fr));gap:6px;min-width:max-content}
+@media (min-width:1000px){.bzgrid{min-width:0}}
+@media (max-width:720px){.bzgrid{grid-template-columns:96px repeat(var(--dagen),minmax(126px,1fr));gap:5px}.bzrij{padding:6px 7px;font-size:13.5px;border-left-width:4px}.bzrij .pdot{display:none}.bzrij small{font-size:11px}}
+.bzhoek{position:sticky;left:0;z-index:2;background:var(--bg)}
+.bzkop{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:1px;border-top:4px solid var(--line)}
+.bzkop.ok{border-top-color:var(--ok)}.bzkop.tekort{border-top-color:var(--red)}
+.bzdag{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:.04em}
+.bztel{font-size:18px;font-weight:700}.bzkop small{color:var(--red);font-size:12px;font-weight:600}
+.bzrij{position:sticky;left:0;z-index:1;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--pc,var(--line));border-radius:10px;padding:8px 10px;display:flex;gap:6px;align-items:flex-start}
+.bzrij small,.bzm small{display:block;color:var(--muted);font-size:12px;font-weight:400;line-height:1.3}
+.bzrij .pdot{margin-top:4px}
+.bzcel{background:var(--surface2);border-radius:10px;padding:5px;display:flex;flex-direction:column;gap:4px;min-height:52px}
+.bzcel.tekort{background:color-mix(in srgb,var(--red) 7%,var(--surface2))}
+.bzm{display:flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 4px 5px 8px;font-size:14px;line-height:1.25}
+.bzm>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.bzx{flex:none;width:30px;height:30px;border:0;background:none;color:var(--muted);font-size:20px;line-height:1;border-radius:6px;cursor:pointer}.bzx:hover{background:var(--surface2);color:var(--red)}
+.bzleeg{position:relative;display:flex;align-items:center;justify-content:center;min-height:38px;border:2px dashed color-mix(in srgb,var(--muted) 45%,transparent);border-radius:8px;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;text-align:center;padding:4px}
+.bzcel.tekort .bzleeg{border-color:color-mix(in srgb,var(--red) 55%,transparent);color:var(--red);background:color-mix(in srgb,var(--red) 6%,var(--surface))}
+.bzcel:not(.tekort) .bzleeg{min-height:30px;opacity:.75}
+.bzleeg:hover,.bzleeg:focus-within{border-style:solid;opacity:1}
+.bzleeg select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .xchips .chip{border:1px solid transparent;cursor:pointer;font-size:13px;padding:6px 12px}
 .xnieuw{display:inline-flex;gap:6px;align-items:center}
 .xnieuw input{width:200px;max-width:52vw;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:13px}
@@ -1492,35 +1514,55 @@ async function bezZet(mid,d,groep){
   if(rs.length){await patchRec('bezetting',rs[0].id,{groep});for(const r of rs.slice(1))await delRec('bezetting',r.id)}
   else await saveRec('bezetting',null,{dag:d,monitor:mid,groep});
 }
-function bezettingView(){
-  const k=K(),ds=kampDagen(),d=kampDagOf(),nm=bezNorm();
-  if(!ds.length)return header('Bezetting per dag','')+empty('Nog geen kampdata','Vul eerst de start- en einddatum van het kamp in.',`<button class="btn primary" data-edit="kampen" data-id="${esc(k.id)}">Vul de data in</button>`);
-  const b=bezDag(d),gs=cur('ploegen').sort(byName);
-  const weg=cur('monitoren').filter(r=>!monMee(r,d)).sort(byName);
-  const sel=m=>`<select data-xbez="${esc(m.id)}" aria-label="Groep van ${esc(m.naam)} op ${esc(fd(d))}"><option value="">Algemeen (geen groep)</option>${gs.map(g=>`<option value="${esc(g.id)}" ${bezGroep(m.id,d)===g.id?'selected':''}>${esc(g.naam)}</option>`).join('')}</select>`;
-  const mrij=m=>`<div class="bed"><span>${esc(m.naam)}${m.functie||m.ehbo==='Ja'?` <small class="hint" style="margin:0">${esc([m.functie,m.ehbo==='Ja'?'EHBO':''].filter(Boolean).join(' · '))}</small>`:''}</span>${gs.length?sel(m):''}</div>`;
-  const staat=(heeft,nodig)=>nodig?heeft>=nodig?`<span class="chip k">${heeft} / ${nodig} ✓</span>`:`<span class="chip r">${heeft} / ${nodig} · nog ${nodig-heeft} nodig</span>`:`<span class="chip">${heeft} monitor${heeft===1?'':'en'}</span>`;
-  const chips=`<div class="row xchips" role="group" aria-label="Dag">${ds.map(x=>{const o=bezDag(x);return `<button class="chip${x===d?' o':''}" data-xdag="${x}" aria-pressed="${x===d}">${esc(fd(x))} · ${o.ms.length}${o.ps.length?(o.ok?' ✓':' ⚠'):''}</button>`}).join('')}</div>`;
-  const algemeen=b.ms.filter(m=>!bezGroep(m.id,d));
-  return header('Bezetting per dag','')+
-  `<p class="hint">Per dag zie je welke monitoren er zijn en in welke groep ze staan. Wie meegaat, duid je aan bij de monitor zelf (<b>Gaat mee</b>: hele kamp of enkele dagen). De groep kan per dag anders zijn.</p>
-  <div class="panel bznorm"><span>Norm voor ${esc(k.type||'dit kamp')}: <b>${nm.m}</b> monitoren per <b>${nm.d}</b> deelnemers${nm.eigen?'':' <span class="hint" style="margin:0">(standaard)</span>'}</span>
-   <span class="row" style="gap:6px;align-items:center"><input id="bzM" type="number" min="1" value="${nm.m}" aria-label="Aantal monitoren"> per <input id="bzD" type="number" min="1" value="${nm.d}" aria-label="Aantal deelnemers"> <button class="btn small" data-xbznorm="1">Bewaar</button></span></div>`+chips+
-  `<div class="panel xteller${b.ok?' vol':''}"><div><b class="num">${b.ms.length} / ${b.nodig}</b> monitoren op ${esc(fdl(d))} · nodig voor ${b.ps.length} deelnemer${b.ps.length===1?'':'s'}</div>
-   <div class="xprog"><i style="width:${b.nodig?Math.min(100,Math.round(b.ms.length/b.nodig*100)):100}%"></i></div>
-   <div class="xmist">${!b.ps.length?'Nog geen deelnemers ingeschreven.':b.tekort?`<b>Er ${b.tekort===1?'is':'zijn'} nog ${b.tekort} monitor${b.tekort===1?'':'en'} te weinig</b> op deze dag.`:b.groepTekort?`Genoeg monitoren, maar <b>${b.groepTekort} groep${b.groepTekort===1?' heeft':'en hebben'} er te weinig</b>. Schuif monitoren door.`:'<b>Genoeg monitoren op deze dag ✓</b>'}</div>
-   ${gs.length&&ds.length>1?`<div class="row"><button class="btn small" data-xbzalle="1">Zelfde groepen voor alle dagen</button></div>`:''}</div>`+
-  (gs.length?`<div class="grid">${b.groepen.map(x=>{const c=kleurHex(x.g.kleur)||'var(--muted)';
-    return `<div class="card room ploeg" style="--pc:${c}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><div class="t"><span class="pdot big"></span>${esc(x.g.naam)}</div>${staat(x.mon.length,x.nodig)}</div>
-    <div class="m">${x.n} deelnemer${x.n===1?'':'s'}</div><div class="beds">${x.mon.map(mrij).join('')||'<div class="bed free"><span>Nog geen monitor</span></div>'}</div></div>`}).join('')}
-    <div class="card room"><div class="t">Algemeen</div><div class="m">Monitoren zonder vaste groep, bv. keuken, chauffeur of volgwagen</div><div class="beds">${algemeen.map(mrij).join('')||'<div class="bed free"><span>Niemand</span></div>'}</div></div></div>`
-  :`<div class="panel"><h3>Aanwezig op deze dag <span class="lbl">${b.ms.length}</span></h3><div class="beds">${b.ms.map(mrij).join('')||'<div class="bed free"><span>Niemand</span></div>'}</div>
-    <p class="hint">Maak groepen bij <a href="#ploegen">Groepsverdeling</a> om ook per groep te zien of er genoeg monitoren zijn.</p></div>`)+
-  (weg.length?`<div class="panel" style="margin-top:14px"><h3>Niet aanwezig op deze dag <span class="lbl">${weg.length}</span></h3><div class="row" style="gap:6px">${weg.map(m=>`<span class="chip">${esc(m.naam)}</span>`).join('')}</div></div>`:'')+
-  (!cur('monitoren').length?empty('Nog geen monitoren','Voeg eerst monitoren toe.',`<button class="btn primary" data-new="monitoren">+ Eerste monitor</button>`):'');
+let bzWeek=0;
+async function bezMee(mid,d,mee){const m=get('monitoren',mid);if(!m)return;const alle=kampDagen();
+  if(mee){if(monMee(m,d))return;await patchRec('monitoren',mid,{dagen:[...new Set([...(m.dagen||[]),d])].sort()});return}
+  const dagen=(deelsMee(m)?(m.dagen||[]):alle).filter(x=>x!==d);await patchRec('monitoren',mid,{aanwezig:'Enkele dagen',dagen});
 }
-document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.xbez)return;
-  try{await bezZet(t.dataset.xbez,kampDagOf(),t.value)}catch(err){toast('Bewaren lukte niet')}});
+function bezettingView(){
+  const k=K(),ds=kampDagen(),nm=bezNorm();
+  if(!ds.length)return header('Bezetting per dag','')+empty('Nog geen kampdata','Vul eerst de start- en einddatum van het kamp in.',`<button class="btn primary" data-edit="kampen" data-id="${esc(k.id)}">Vul de data in</button>`);
+  if(!cur('monitoren').length)return header('Bezetting per dag','')+empty('Nog geen monitoren','Voeg eerst monitoren toe aan de Monitorenlijst.',`<button class="btn primary" data-new="monitoren">+ Eerste monitor</button>`);
+  const weken=Math.ceil(ds.length/7);bzWeek=Math.min(Math.max(0,bzWeek),weken-1);const wd=ds.slice(bzWeek*7,bzWeek*7+7);
+  const gs=cur('ploegen').sort(byName),alleM=cur('monitoren').sort(byName),info=Object.fromEntries(wd.map(d=>[d,bezDag(d)]));
+  const DAG=['zo','ma','di','wo','do','vr','za'];
+  const kies=(d,groep,label)=>{const b=info[d];const vrij=[],ander=[],weg=[];
+    for(const m of alleM){const g=monMee(m,d)?bezGroep(m.id,d):null;if(g===groep&&g!==null)continue;
+      if(g===null)weg.push(m);else if(g==='')vrij.push(m);else ander.push(m)}
+    const opt=(m,x)=>`<option value="${esc(m.id)}">${esc(m.naam)}${x?' – '+esc(x):m.functie?' – '+esc(m.functie):''}</option>`;
+    return `<label class="bzleeg"><span>+ ${label}</span><select data-xbzkies="${d}" data-groep="${esc(groep)}" aria-label="Kies een monitor voor ${esc(fd(d))}">
+      <option value="">Kies een monitor…</option>
+      ${vrij.length?`<optgroup label="Beschikbaar">${vrij.map(m=>opt(m)).join('')}</optgroup>`:''}
+      ${ander.length?`<optgroup label="Zit al in een andere groep (verplaatsen)">${ander.map(m=>opt(m,nameOf('ploegen',bezGroep(m.id,d)))).join('')}</optgroup>`:''}
+      ${weg.length?`<optgroup label="Gaat die dag niet mee (toevoegen)">${weg.map(m=>opt(m)).join('')}</optgroup>`:''}
+    </select></label>`};
+  const naamKaart=(m,d,groep)=>`<div class="bzm"><span><b>${esc(m.naam)}</b>${m.functie||m.ehbo==='Ja'?`<small>${esc([m.functie,m.ehbo==='Ja'?'EHBO':''].filter(Boolean).join(' · '))}</small>`:''}</span><button class="bzx" data-xbzweg="${esc(m.id)}" data-dag="${d}" data-groep="${esc(groep)}" aria-label="${esc(m.naam)} ${groep?'uit deze groep halen':'niet aanwezig op '+fd(d)}" title="${groep?'Uit deze groep (naar Algemeen)':'Gaat deze dag niet mee'}">×</button></div>`;
+  const cel=(d,groep,nodig)=>{const b=info[d];const mon=b.ms.filter(m=>bezGroep(m.id,d)===groep);const open=Math.max(0,nodig-mon.length);
+    return `<div class="bzcel${nodig&&open?' tekort':nodig?' ok':''}">${mon.map(m=>naamKaart(m,d,groep)).join('')}${Array.from({length:open},()=>kies(d,groep,'Nodig: kies monitor')).join('')}${open?'':kies(d,groep,groep||!gs.length?'Monitor':'Monitor')}</div>`};
+  const rijen=gs.length?[...gs.map(g=>{const n=cur('deelnemers').filter(p=>actief(p)&&p.ploeg===g.id).length;return {id:g.id,naam:g.naam,kleur:kleurHex(g.kleur)||'var(--muted)',sub:n+' deelnemer'+(n===1?'':'s')+' · '+bezNodig(n)+' monitoren nodig',nodig:bezNodig(n)}}),
+      {id:'',naam:'Algemeen',kleur:'',sub:'Keuken, chauffeur, volgwagen…',nodig:0}]
+    :[{id:'',naam:'Monitoren',kleur:'',sub:'',nodig:-1}];
+  const kop=d=>{const b=info[d],dt=pd(d);return `<div class="bzkop${b.ps.length?(b.ok?' ok':' tekort'):''}"><span class="bzdag">${DAG[dt.getDay()]} ${dt.getDate()}/${dt.getMonth()+1}</span><span class="bztel">${b.ms.length}${b.nodig?' / '+b.nodig:''} ${b.ps.length?(b.ok?'✓':'⚠'):''}</span>${b.tekort?`<small>nog ${b.tekort} nodig</small>`:b.groepTekort?'<small>verdeling klopt niet</small>':''}</div>`};
+  const tekortDagen=bezTekortDagen();
+  return header('Bezetting per dag','')+
+  `<p class="hint">Elke kolom is een kampdag. Een <b>rood vakje</b> betekent dat er nog iemand nodig is: tik erop en kies een monitor uit de lijst. Met × haal je iemand weg.</p>
+  <div class="panel bznorm"><span>Norm voor ${esc(k.type||'dit kamp')}: <b>${nm.m}</b> monitoren per <b>${nm.d}</b> deelnemers${nm.eigen?'':' <span class="hint" style="margin:0">(standaard)</span>'}${cur('deelnemers').filter(actief).length?` · ${tekortDagen.length?`<b style="color:var(--red)">${tekortDagen.length} dag${tekortDagen.length===1?'':'en'} met te weinig</b>`:'<b style="color:var(--ok)">alle dagen in orde ✓</b>'}`:''}</span>
+   <span class="row" style="gap:6px;align-items:center"><input id="bzM" type="number" min="1" value="${nm.m}" aria-label="Aantal monitoren"> per <input id="bzD" type="number" min="1" value="${nm.d}" aria-label="Aantal deelnemers"> <button class="btn small" data-xbznorm="1">Bewaar</button></span></div>
+  ${weken>1?`<div class="row xchips">${Array.from({length:weken},(_,i)=>`<button class="chip${i===bzWeek?' o':''}" data-xbzweek="${i}">Week ${i+1}: ${esc(fd(ds[i*7]))} – ${esc(fd(ds[Math.min(ds.length-1,i*7+6)]))}</button>`).join('')}</div>`:''}
+  <div class="bzwrap"><div class="bzgrid" style="--dagen:${wd.length}">
+   <div class="bzhoek"></div>${wd.map(kop).join('')}
+   ${rijen.map(r=>`<div class="bzrij"${r.kleur?` style="--pc:${r.kleur}"`:''}>${r.kleur?'<span class="pdot"></span>':''}<span><b>${esc(r.naam)}</b>${r.sub?`<small>${esc(r.sub)}</small>`:''}</span></div>${wd.map(d=>cel(d,r.id,r.nodig<0?info[d].nodig:r.nodig)).join('')}`).join('')}
+  </div></div>
+  ${gs.length&&ds.length>1?`<div class="row" style="margin-top:12px"><button class="btn small" data-xbzalle="1">Groepen van ${esc(fd(kampDagOf()))} overnemen voor alle dagen</button></div>`:''}
+  ${gs.length?'':`<p class="hint">Tip: maak groepen bij <a href="#ploegen">Groepsverdeling</a>, dan zie je per groep hoeveel monitoren er nodig zijn.</p>`}`;
+}
+document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.xbzkies||!t.value)return;
+  const d=t.dataset.xbzkies,groep=t.dataset.groep||'',mid=t.value;t.disabled=true;
+  try{await bezMee(mid,d,true);await bezZet(mid,d,groep);toast(nameOf('monitoren',mid)+' staat op '+fd(d))}catch(err){toast('Bewaren lukte niet')}});
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
+  if(ds.xbzweek){bzWeek=+ds.xbzweek;render();return}
+  if(ds.xbzweg){try{if(ds.groep)await bezZet(ds.xbzweg,ds.dag,'');else await bezMee(ds.xbzweg,ds.dag,false)}catch(err){toast('Bewaren lukte niet')}return}
+});
 document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
   if(ds.xbznorm){const m=Math.round(num($('#bzM').value)),d=Math.round(num($('#bzD').value));if(m<1||d<1){toast('Vul twee getallen groter dan 0 in');return}
     await patchRec('kampen',K().id,{norm:{m,d}});toast('Norm bewaard');return}
@@ -2926,6 +2968,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-1417 -->
+<!-- versie 20261201-1440 -->
 </body>
 </html>
