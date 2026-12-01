@@ -2029,7 +2029,14 @@ let blogOpmaakOpen=false,blogBestand=null;
 function blogCfg(){const k=K(),b=k.blogstijl||{};return {titel:b.titel||k.naam||'Ons kamp',intro:b.intro!=null&&b.intro!==''?b.intro:`Welkom op de blog van ${k.naam||'ons kamp'}! Hier volg je elke dag mee wat we beleven, met foto's en filmpjes.`,
   kleur:b.kleur||'Rood',opmaak:b.opmaak||'Plakboek',letter:b.letter||'Modern',volgorde:b.volgorde||'Nieuwste eerst',auteur:b.auteur||'Ja',videos:b.videos||'Ja',slot:b.slot||'',kopfoto:b.kopfoto||null}}
 const blogMedia=r=>[...(Array.isArray(r.media)?r.media:[]),...(r.foto&&!isPdf(r.foto)?[r.foto]:[])].filter(x=>x&&phSrc(x));
-function blogPosts(c){const l=cur('blog').sort((a,b)=>(a.datum||'').localeCompare(b.datum||'')||(a.aangemaakt||0)-(b.aangemaakt||0));return c.volgorde==='Oudste eerst'?l:l.reverse()}
+let blogDemoCache=null;
+function blogDemo(){if(blogDemoCache)return blogDemoCache;const k=K();const d0=k.start||iso(new Date());const dag=n=>{const d=pd(d0);d.setDate(d.getDate()+n);return iso(d)};
+  const foto=(a,b,tekst)=>{const c=document.createElement('canvas');c.width=1200;c.height=800;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,1200,800);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(0,0,1200,800);
+    g.fillStyle='rgba(255,255,255,.9)';g.font='bold 64px system-ui,sans-serif';g.textAlign='center';g.fillText(tekst,600,380);g.font='32px system-ui,sans-serif';g.fillText('voorbeeldfoto',600,440);return {data:c.toDataURL('image/jpeg',.7),type:'image/jpeg'}};
+  blogDemoCache=[{id:'demo1',titel:'Dag 1: we zijn er!',datum:dag(0),auteur:'De monitoren',tekst:'Iedereen is veilig aangekomen. We hebben de kamers verdeeld, kennisgemaakt met een spel en lekker gegeten.\n\nMorgen staat er een grote tocht op het programma!',media:[foto('#14a396','#5fb7e8','Aankomst'),foto('#f5b400','#f76b15','Kennismaking')]},
+    {id:'demo2',titel:'Dag 2: op avontuur',datum:dag(1),auteur:'De monitoren',tekst:'Wat een dag! In de voormiddag gingen we op tocht, in de namiddag was er een groot spel in het bos. Iedereen sliep die avond als een roosje.',media:[foto('#30a46c','#a0d468','Op tocht'),foto('#8e4ec6','#e93d82','Groot spel'),foto('#0090ff','#5fb7e8','Avondspel')]}];
+  return blogDemoCache}
+function blogPosts(c){if(!cur('blog').length)return c.volgorde==='Oudste eerst'?blogDemo():[...blogDemo()].reverse();const l=cur('blog').sort((a,b)=>(a.datum||'').localeCompare(b.datum||'')||(a.aangemaakt||0)-(b.aangemaakt||0));return c.volgorde==='Oudste eerst'?l:l.reverse()}
 function blogPlakboek(src,c,kl,posts,per,alinea){
   const SCR='"Snell Roundhand","Segoe Script","Brush Script MT","Apple Chancery","Lucida Handwriting",cursive',TW='"American Typewriter","Courier New",Courier,monospace';
   const kop=c.kopfoto&&src(c.kopfoto);
@@ -2121,7 +2128,7 @@ async function blogMaak(){
     try{let b=await (await fetch(phSrc(m))).blob();const vid=(m.type||b.type||'').startsWith('video/');
       if(vid){if(c.videos!=='Ja'||b.size>10*1024*1024){map.set(key,'');continue}}else b=await verklein(b,1400,.74);
       map.set(key,await naarDataUrl(b))}catch(e){map.set(key,'')}}
-  const html=blogDoc(m=>map.get(sleutel(m))||'');const naam=('Blog '+(K().naam||'kamp')).replace(/[\\/:*?"<>|]/g,'')+'.html';
+  const html=blogDoc(m=>map.get(sleutel(m))||'');const naam=((cur('blog').length?'Blog ':'Testblog ')+(K().naam||'kamp')).replace(/[\\/:*?"<>|]/g,'')+'.html';
   blogBestand=new File([html],naam,{type:'text/html'});if(msg)msg.textContent='';render();
 }
 function blogDeelPaneel(){
@@ -2130,6 +2137,7 @@ function blogDeelPaneel(){
   const sel=(key,opts,val)=>`<select data-xblog="${key}">${opts.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
   const mb=blogBestand?(blogBestand.size/1024/1024).toFixed(1).replace('.',','):'';
   return `<section class="panel blogdeel"><div class="head" style="margin:0 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">Blog delen met de ouders</h3><button class="btn small" data-blogopmaak="1" aria-expanded="${blogOpmaakOpen}">${blogOpmaakOpen?'Sluit opmaak':'✎ Opmaak aanpassen'}</button></div>
+  ${posts.length?'':'<div class="banner" style="margin:0 0 8px"><p>Er staan nog geen berichten in de blog van dit kamp. Het testbestand toont daarom twee <b>voorbeeldberichten</b>, zodat je de opmaak kunt bekijken. Schrijf je eerste bericht met de rode knop + bovenaan.</p></div>'}
   <p class="hint" style="margin:0 0 8px">De app maakt één blogbestand met alle berichten, foto's en filmpjes erin. Stuur het via WhatsApp of mail naar de ouders: zij openen het met één tik, op gsm of computer, ook zonder app. Nieuw bericht geschreven? Maak het bestand opnieuw en stuur het nog eens.</p>
   ${nee.length?`<div class="banner" style="margin:0 0 8px;border-color:var(--orange)"><p><b>Let op:</b> ${esc(nee.join(', '))} ${nee.length===1?'mag':'mogen'} niet op foto's. Kijk de foto's na voor je de blog deelt.</p></div>`:''}
   ${blogOpmaakOpen?`<div class="fields blogopm">
@@ -2144,7 +2152,7 @@ function blogDeelPaneel(){
    <label class="fld wide"><span class="lbl">Afsluittekst onderaan (optioneel)</span><textarea data-xblog="slot" rows="2" placeholder="bv. Tot zondag aan de bus!">${esc(b.slot||'')}</textarea></label>
    <div class="fld wide"><span class="lbl">Grote foto bovenaan</span><div class="kopkies"><button type="button" class="kopopt${c.kopfoto?'':' sel'}" data-blogkop="-1">Geen</button>${imgs.map((m,i)=>`<button type="button" class="kopopt${c.kopfoto&&(c.kopfoto.id||c.kopfoto.idb)===(m.id||m.idb)?' sel':''}" data-blogkop="${i}"><img src="${esc(phSrc(m))}" alt=""></button>`).join('')}${imgs.length?'':'<span class="hint">Nog geen foto\'s in de blog.</span>'}</div></div>
   </div>`:''}
-  <div class="row" style="gap:8px;align-items:center;margin-top:8px"><button class="btn primary" data-blogmaak="1" ${posts.length?'':'disabled'}>${blogBestand?'↻ Maak opnieuw':'Maak blogbestand'}</button>
+  <div class="row" style="gap:8px;align-items:center;margin-top:8px"><button class="btn primary" data-blogmaak="1">${blogBestand?'↻ Maak opnieuw':posts.length?'Maak blogbestand':'Maak testbestand'}</button>
    ${blogBestand?`<button class="btn" data-blogdeel="1">Deel (WhatsApp, mail…)</button><button class="btn" data-blogdl="1">Download</button><span class="hint" style="margin:0">${esc(blogBestand.name)} · ${mb} MB</span>`:''}<span class="hint" id="blogMsg" style="margin:0"></span></div>
   <details class="blogvoorb" style="margin-top:10px"><summary>Voorbeeld bekijken</summary><iframe class="blogframe" title="Voorbeeld van de blog" srcdoc="${esc(blogDoc(m=>phSrc(m)))}"></iframe></details></section>`;
 }
@@ -2690,7 +2698,7 @@ document.addEventListener('click',async e=>{
   if(ds.kpkies!==undefined&&ds.kpkies!==''){kpKies(+ds.kpkies);return}
   if(ds.blogopmaak){blogOpmaakOpen=!blogOpmaakOpen;render();return}
   if(ds.blogkop!==undefined&&ds.blogkop!==''){const i=+ds.blogkop;const imgs=cur('blog').flatMap(blogMedia).filter(m=>!(m.type||'').startsWith('video/'));try{await patchRec('kampen',k.id,{blogstijl:{...(k.blogstijl||{}),kopfoto:i<0?null:imgs[i]||null}});blogBestand=null}catch(err){toast('Bewaren lukte niet')}render();return}
-  if(ds.blogmaak){t.disabled=true;try{await blogMaak()}catch(err){toast('Maken lukte niet');render()}return}
+  if(ds.blogmaak){t.disabled=true;try{await blogMaak()}catch(err){toast('Maken lukte niet: '+(err&&err.message||err));render()}return}
   if(ds.blogdeel){if(!blogBestand)return;try{if(navigator.canShare&&navigator.canShare({files:[blogBestand]})){await navigator.share({files:[blogBestand],title:blogCfg().titel});return}}catch(err){if(err&&err.name==='AbortError')return}
     if(await bewaarBestand(blogBestand.name,blogBestand))toast('Bewaard. Stuur het bestand door via WhatsApp of mail.');return}
   if(ds.blogdl){if(blogBestand&&await bewaarBestand(blogBestand.name,blogBestand))setTimeout(()=>toast(blogBestand.name+' staat in je map Downloads'),300);return}
@@ -3627,6 +3635,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-2132 -->
+<!-- versie 20261201-2137 -->
 </body>
 </html>
