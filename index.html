@@ -933,11 +933,10 @@ const phKey=col=>(SCHEMA[col]?.fields.find(f=>f.t==='photo')||{}).k;
 const MENU=[
   ['deelnemers','Deelnemers',[['deelnemers','Deelnemerslijst'],['aanwezig','Aanwezigheden'],['kamers','Kamerverdeling'],['ploegen','Groepsverdeling'],['fietsen','Fietsen',1],['leden','Algemene lijst']]],
   ['zorg','Zorg',[['medicatie','Medicatiefiches'],['medronde','Medicatie geven'],['ongevallen','EHBO-logboek'],['noodfiche','Noodfiche'],['contacten','Noodnummers & contacten']]],
-  ['monitoren','Monitoren',[['monitoren','Monitorenlijst dit kamp'],['bezetting','Bezetting per dag'],['activiteiten','Activiteitenverdeling'],['taken','Takenlijst'],['materiaal','Materiaallijst'],['vergaderingen','Vergaderingen'],['evaluaties','Evaluatie']]],
   ['kalender','Jaaroverzicht',[['kalender','Jaaroverzicht'],['planning','Dagplanning'],['maaltijden','Maaltijden'],['ritten','Fietsritten',1],['locaties','Locatie']]],
   ['socials','Communicatie',[['brief','Uitnodigingsbrief'],['mails','Mails'],['blog','Blog voor ouders'],['chat','WhatsApp']]],
   ['boekhouding','Boekhouding',[['boekhouding','Balans'],['rekeningen','Rekeningen'],['herinnering','Betalingsherinnering'],['attesten','Attesten']]],
-  ['monbank','Algemene monitorenlijst',[],'Alle mon.'],
+  ['monbank','Algemene monitorenlijst',[['monbank','Algemene monitorenlijst'],['monitoren','Monitorenlijst dit kamp'],['bezetting','Bezetting per dag'],['activiteiten','Activiteitenverdeling'],['taken','Takenlijst'],['materiaal','Materiaallijst'],['vergaderingen','Vergaderingen'],['evaluaties','Evaluatie']],'Monitoren'],
   ['algvergaderingen','Algemene vergadering',[],'Vergader.']];
 const TABS=[['overzicht','Start'],...MENU.flatMap(g=>g[2].length?g[2]:[[g[0],g[1]]])];
 let actFilter='';
@@ -2755,7 +2754,7 @@ function tiles(){
     contacten:[data.contacten.filter(c=>!c.kamp||c.kamp===curKamp).length,'contacten'],
     chat:[cur('berichten').length,cur('groepen').length+' groepen'],
   };
-  const ci=capInfo();const head={zorg:cur('medicatie').length+' medicatie · '+cur('ongevallen').length+' in het EHBO-logboek',algvergaderingen:data.algvergaderingen.length+' vergadering'+(data.algvergaderingen.length===1?'':'en')+' · '+data.algvergaderingen.filter(r=>r.datum>=today).length+' gepland',deelnemers:ci.n+(ci.max?' / '+ci.max:'')+' deelnemers'+(ci.vol?' · volzet':'')+(ci.wacht?' · '+ci.wacht+' op wachtlijst':''),monitoren:cur('monitoren').length+' monitoren in dit kamp',monbank:data.monbank.length+' monitor'+(data.monbank.length===1?'':'en')+' · kies ze per kamp',kalender:info.kalender[0]+' kamp'+(info.kalender[0]===1?'':'en')+' dit jaar',boekhouding:'Saldo '+eur(m.saldo),contacten:data.contacten.filter(c=>!c.kamp||c.kamp===curKamp).length+' contacten · noodnummers',socials:'Brief, mails en '+cur('blog').length+' blogbericht'+(cur('blog').length===1?'':'en')+' voor ouders'};
+  const ci=capInfo();const head={zorg:cur('medicatie').length+' medicatie · '+cur('ongevallen').length+' in het EHBO-logboek',algvergaderingen:data.algvergaderingen.length+' vergadering'+(data.algvergaderingen.length===1?'':'en')+' · '+data.algvergaderingen.filter(r=>r.datum>=today).length+' gepland',deelnemers:ci.n+(ci.max?' / '+ci.max:'')+' deelnemers'+(ci.vol?' · volzet':'')+(ci.wacht?' · '+ci.wacht+' op wachtlijst':''),monitoren:cur('monitoren').length+' monitoren in dit kamp',monbank:data.monbank.length+' in de algemene lijst · '+cur('monitoren').length+' in dit kamp',kalender:info.kalender[0]+' kamp'+(info.kalender[0]===1?'':'en')+' dit jaar',boekhouding:'Saldo '+eur(m.saldo),contacten:data.contacten.filter(c=>!c.kamp||c.kamp===curKamp).length+' contacten · noodnummers',socials:'Brief, mails en '+cur('blog').length+' blogbericht'+(cur('blog').length===1?'':'en')+' voor ouders'};
   return `<div class="mains" aria-label="Hoofdmenu">${MENU.map(g=>{const subs=g[2].filter(s=>!s[2]||showFiets());const first=(subs[0]||[g[0]])[0];
     return `<div class="main m-${g[0]}"><a class="mainhead" href="#${first}"><span class="micon">${ico(g[0])}</span><span class="n">${esc(g[1])}</span><span class="c">${esc(head[g[0]]||'')}</span><span class="arrow" aria-hidden="true">›</span></a>${subs.length>1?`<div class="mainsubs">${subs.map(([id,l])=>`<a href="#${id}"><span>${esc(l)}</span><b class="num">${esc(info[id]?.[0]??'')}</b></a>`).join('')}</div>`:''}</div>`}).join('')}</div>`;
 }
@@ -3096,6 +3095,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-1638 -->
+<!-- versie 20261201-1642 -->
 </body>
 </html>
