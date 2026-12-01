@@ -735,6 +735,7 @@ const SCHEMA={
     {k:'notities',l:'Notities',t:'area',w:1}]},
   leden:{one:'persoon',global:1,fields:[
     {k:'naam',l:'Naam (voornaam en achternaam)',req:1,w:1},
+    {k:'foto',l:'Foto',t:'photo',w:1},
     {k:'gsm',l:'Gsm',t:'tel'},
     {k:'email',l:'E-mail (deelnemer of ouders)',t:'email'},
     {k:'geboortedatum',l:'Geboortedatum',t:'date'},
@@ -900,7 +901,7 @@ SCHEMA.taken={one:'taak',fields:[
   {k:'notities',l:'Notities',t:'area',w:1}]};
 SCHEMA.afvink={one:'vinkje',hidden:1,fields:[]};
 SCHEMA.bezetting={one:'bezetting',hidden:1,fields:[]};
-const MB_VELDEN=['naam','functie','gsm','email','brevet','ehbo','rijbewijs','noodcontact','dieet'];
+const MB_VELDEN=['naam','foto','functie','gsm','email','brevet','ehbo','rijbewijs','noodcontact','dieet'];
 SCHEMA.monbank={one:'monitor',global:1,fields:[...SCHEMA.monitoren.fields.filter(f=>MB_VELDEN.includes(f.k)).map(f=>f.k==='functie'?{...f,l:'Gewone functie'}:f),{k:'notities',l:'Notities',t:'area',w:1}]};
 // EHBO- en ongevallenlogboek
 SCHEMA.ongevallen={one:'notitie',fields:[
@@ -1269,11 +1270,11 @@ const pKleur=p=>{const g=ploegVan(p);return g?kleurHex(g.kleur):''};
 const pTag=p=>{const g=ploegVan(p);return g?`<span class="pdot" style="--pc:${kleurHex(g.kleur)||'var(--muted)'}" title="Groep ${esc(g.naam)}" aria-label="Groep ${esc(g.naam)}"></span>`:''};
 /* algemene deelnemerslijst (los van de kampen) */
 const normN=x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
-const LID_KEYS=['naam','gsm','email','geboortedatum','noodcontact','dieet','notities'];
+const LID_KEYS=['naam','foto','gsm','email','geboortedatum','noodcontact','dieet','notities'];
 const lidIn=(l,kid)=>data.deelnemers.find(r=>r.kamp===kid&&(r.lid===l.id||normN(r.naam)===normN(l.naam)));
 async function lidVanDeelnemer(did,vals){try{
-  const r=get('deelnemers',did)||{id:did,...vals};if(!vals.naam||r.lid)return;const l=data.leden.find(x=>normN(x.naam)===normN(vals.naam));
-  if(l){await patchRec('deelnemers',did,{lid:l.id});return}
+  const r=get('deelnemers',did)||{id:did,...vals};if(!vals.naam)return;if(r.lid){const l0=get('leden',r.lid);if(l0&&vals.foto&&!l0.foto)await patchRec('leden',l0.id,{foto:vals.foto});return}const l=data.leden.find(x=>normN(x.naam)===normN(vals.naam));
+  if(l){await patchRec('deelnemers',did,{lid:l.id});if(vals.foto&&!l.foto)await patchRec('leden',l.id,{foto:vals.foto});return}
   const v={};LID_KEYS.forEach(x=>{if(vals[x])v[x]=vals[x]});if(vals.fietstype)v.fietstype=vals.fietstype;
   const md=data.medicatie.filter(m=>m.deelnemer===did);if(md.length)v.medicatie=md.map(m=>{const o={};MED_F.forEach(([x])=>o[x]=m[x]||'');return o});
   const lid=await saveRec('leden',null,v);await patchRec('deelnemers',did,{lid})}catch(e){}}
@@ -1590,7 +1591,7 @@ async function bankNaarKamp(bid,kid,extra={}){const b=get('monbank',bid);if(!b)t
   return await saveRec('monitoren',null,{...mbKies(b),aanwezig:'Hele kamp',...extra,bank:bid,kamp:kid})}
 async function bankVanMonitor(mid,vals){
   const m={...(get('monitoren',mid)||{}),...vals};const b=bankVan(m);const v=mbKies(m);
-  if(b){const nieuw=Object.entries(v).some(([k,x])=>b[k]!==x);if(nieuw)await patchRec('monbank',b.id,v);if(m.bank!==b.id&&get('monitoren',mid))await patchRec('monitoren',mid,{bank:b.id});return}
+  if(b){const nieuw=Object.entries(v).some(([k,x])=>JSON.stringify(b[k])!==JSON.stringify(x));if(nieuw)await patchRec('monbank',b.id,v);if(m.bank!==b.id&&get('monitoren',mid))await patchRec('monitoren',mid,{bank:b.id});return}
   const bid=await saveRec('monbank',null,v);if(get('monitoren',mid))await patchRec('monitoren',mid,{bank:bid});
 }
 async function bankNaarKampen(bid,vals){const today=iso(new Date());const v=mbKies(vals);
@@ -1611,7 +1612,7 @@ function bankKiesPaneel(){
 function monbankView(){
   const ql=normN(q);const all=[...data.monbank].sort(byName);const list=all.filter(b=>!ql||normN(Object.values(b).join(' ')).includes(ql));
   const ks=[...data.kampen].sort((a,b)=>(a.id===curKamp?-1:b.id===curKamp?1:0)||(b.start||'').localeCompare(a.start||''));const los=bankLos().length;
-  const card=b=>`<div class="card lid"><button class="lidnaam" data-edit="monbank" data-id="${esc(b.id)}"><span class="t">${esc(b.naam)}</span><span class="m">${esc([b.functie,b.gsm,b.ehbo==='Ja'?'EHBO':'',b.rijbewijs&&b.rijbewijs!=='Nee'?'Rijbewijs '+b.rijbewijs:'',b.brevet&&b.brevet!=='Geen'?b.brevet:''].filter(Boolean).join(' · ')||'Tik om gegevens in te vullen')}</span></button>
+  const card=b=>`<div class="card lid"><button class="lidnaam" data-edit="monbank" data-id="${esc(b.id)}"><span class="t">${b.foto&&phSrc(b.foto)?`<img class="pfoto" src="${esc(phSrc(b.foto))}" alt="">`:''}${esc(b.naam)}</span><span class="m">${esc([b.functie,b.gsm,b.ehbo==='Ja'?'EHBO':'',b.rijbewijs&&b.rijbewijs!=='Nee'?'Rijbewijs '+b.rijbewijs:'',b.brevet&&b.brevet!=='Geen'?b.brevet:''].filter(Boolean).join(' · ')||'Tik om gegevens in te vullen')}</span></button>
     <div class="row">${ks.length?ks.map(k=>monIn(b,k.id)?`<span class="chip k">✓ ${esc(k.naam)}</span>`:`<button class="btn small ${k.id===curKamp?'primary':''}" data-banknaar="${esc(k.id)}" data-bank="${esc(b.id)}">+ ${esc(k.naam)}</button>`).join(''):'<span class="hint">Maak eerst een kamp aan.</span>'}</div></div>`;
   return header('Algemene monitorenlijst <em>'+all.length+'</em>','monbank',`<input class="search" id="q" type="search" placeholder="Zoek een naam…" value="${esc(q)}">`)+
   `<p class="hint">Alle monitoren, los van een kamp. Voeg hier nieuwe monitoren toe en zet ze met één klik op <b>+ kampnaam</b> in een kamp. Wie je in een kamp toevoegt, komt hier ook vanzelf bij. Wijzig je hier een gsm-nummer of e-mailadres, dan verandert dat ook in de kampen die nog moeten komen.</p>`+
@@ -2615,7 +2616,7 @@ ploegen(){
 leden(){
   const ql=normN(q);const all=[...data.leden].sort(byName);const list=all.filter(l=>!ql||normN(Object.values(l).join(' ')).includes(ql));
   const ks=[...data.kampen].sort((a,b)=>(a.id===curKamp?-1:b.id===curKamp?1:0)||(b.start||'').localeCompare(a.start||''));
-  const card=l=>`<div class="card lid"><button class="lidnaam" data-edit="leden" data-id="${esc(l.id)}"><span class="t">${esc(l.naam)}</span><span class="m">${esc([l.gsm,l.fietstype,l.dieet?'Dieet: '+l.dieet:'',(l.medicatie||[]).length?(l.medicatie.length===1?'1 medicijn':l.medicatie.length+' medicijnen'):''].filter(Boolean).join(' · ')||'Tik om gegevens en medische fiche in te vullen')}</span></button>
+  const card=l=>`<div class="card lid"><button class="lidnaam" data-edit="leden" data-id="${esc(l.id)}"><span class="t">${l.foto&&phSrc(l.foto)?`<img class="pfoto" src="${esc(phSrc(l.foto))}" alt="">`:''}${esc(l.naam)}</span><span class="m">${esc([l.gsm,l.fietstype,l.dieet?'Dieet: '+l.dieet:'',(l.medicatie||[]).length?(l.medicatie.length===1?'1 medicijn':l.medicatie.length+' medicijnen'):''].filter(Boolean).join(' · ')||'Tik om gegevens en medische fiche in te vullen')}</span></button>
     <div class="row">${ks.length?ks.map(k=>{const d=lidIn(l,k.id);return d?`<span class="chip k" title="${esc(d.status||'Ingeschreven')}">✓ ${esc(k.naam)}${d.status&&d.status!=='Ingeschreven'?' · '+esc(d.status):''}</span>`:`<button class="btn small ${k.id===curKamp?'primary':''}" data-lidnaar="${esc(k.id)}" data-lid="${esc(l.id)}">+ ${esc(k.naam)}</button>`}).join(''):'<span class="hint">Maak eerst een kamp aan.</span>'}</div></div>`;
   return header('Algemene deelnemerslijst <em>'+all.length+'</em>','leden',`<input class="search" id="q" type="search" placeholder="Zoek een naam…" value="${esc(q)}">`)+
   `<p class="hint">Iedereen die ooit meeging, los van een kamp. Eén klik op <b>+ kampnaam</b> zet iemand in dat kamp (bij een volzet kamp op de wachtlijst). Wie je rechtstreeks in een kamp inschrijft, komt hier vanzelf bij.</p>`+(()=>{const have=new Set(data.leden.map(l=>normN(l.naam)));const los=new Set(data.deelnemers.filter(r=>r.naam&&!have.has(normN(r.naam))).map(r=>normN(r.naam))).size;return los?`<div class="banner"><p><b>${los} deelnemer${los===1?'':'s'}</b> uit je kampen ${los===1?'staat':'staan'} nog niet in deze lijst.</p><button class="btn small primary" data-ledenuitkamp="1">Neem ze over</button></div>`:''})()+(pendingImport&&pendingImport.length?`<div class="banner"><p><b>${pendingImport.length} namen</b> klaar om toe te voegen: ${esc(pendingImport.slice(0,4).join(', '))}${pendingImport.length>4?'…':''}</p><button class="btn small primary" data-importok="1">Voeg toe</button><button class="btn small" data-importno="1">Annuleer</button></div>`:'')+ledenTools()+
@@ -3114,6 +3115,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-1814 -->
+<!-- versie 20261201-1818 -->
 </body>
 </html>
