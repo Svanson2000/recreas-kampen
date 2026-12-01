@@ -505,7 +505,7 @@ a.aitem:hover{background:color-mix(in srgb,var(--orange) 8%,var(--surface2))}
 .letter a{color:inherit}
 .nkop{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:6px}
 .nnood{text-align:right;font-size:12px}.nbig{font-size:18px;font-weight:800;color:#da002f}
-.nall{color:#a8002a}.doc{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.doc .x{flex:1;min-width:160px}.dkaarten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.dkaart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0;cursor:pointer;font:inherit;color:inherit}.dkaart:hover{border-color:var(--muted)}.dkaart.sel{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange) inset}.dico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--glow);color:var(--orange);font-weight:800;font-size:17px}.dt{font-family:var(--display);font-weight:800;font-size:16px;margin-top:4px}.ds{font-size:12.5px;color:var(--muted)}.dstat{font-size:13px;margin-top:4px}.dbar{display:block;height:6px;border-radius:9px;background:var(--surface2);overflow:hidden;margin-top:4px}.dbar i{display:block;height:100%;background:var(--teal)}.doc.mist .x b{color:var(--muted)}.docico.ok{background:var(--tealglow);color:var(--teal)}.docico.app{background:var(--glow);color:var(--orange)}.docico{flex:none;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font-size:10px;font-weight:800;background:var(--surface2);color:var(--muted)}.nfoto{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}.pfoto{width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--line)}.nehbo{font-size:10px;font-weight:800;color:#0b7a6f;border:1px solid #0b7a6f;border-radius:4px;padding:0 3px;margin-left:4px;white-space:nowrap}
+.nall{color:#a8002a}.bafspr{margin:4px 0 10px;padding-left:18px;font-size:12px}.bafspr li{margin:2px 0}.doc{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.doc .x{flex:1;min-width:160px}.dkaarten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.dkaart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0;cursor:pointer;font:inherit;color:inherit}.dkaart:hover{border-color:var(--muted)}.dkaart.sel{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange) inset}.dico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--glow);color:var(--orange);font-weight:800;font-size:17px}.dt{font-family:var(--display);font-weight:800;font-size:16px;margin-top:4px}.ds{font-size:12.5px;color:var(--muted)}.dstat{font-size:13px;margin-top:4px}.dbar{display:block;height:6px;border-radius:9px;background:var(--surface2);overflow:hidden;margin-top:4px}.dbar i{display:block;height:100%;background:var(--teal)}.doc.mist .x b{color:var(--muted)}.docico.ok{background:var(--tealglow);color:var(--teal)}.docico.app{background:var(--glow);color:var(--orange)}.docico{flex:none;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font-size:10px;font-weight:800;background:var(--surface2);color:var(--muted)}.nfoto{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}.pfoto{width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--line)}.nehbo{font-size:10px;font-weight:800;color:#0b7a6f;border:1px solid #0b7a6f;border-radius:4px;padding:0 3px;margin-left:4px;white-space:nowrap}
 .ntab{table-layout:auto}.ntab td,.ntab th{vertical-align:top;height:auto}
 .ncon th{width:30%}
 .nvoet{font-size:10.5px;color:#777;margin-top:10px}
@@ -714,6 +714,7 @@ function showCat(g,n){const rs=cur('boekhouding').filter(r=>{const [gg,nn]=bkCat
   ${rs.length?`<div>${rs.map(txRow).join('')}</div>`:'<p class="hint">Nog geen boekingen in deze categorie.</p>'}
   <div class="actions"><span></span><button class="btn primary" data-new="boekhouding" data-cat="${esc(n)}">+ Boeking in ${esc(n)}</button></div></div></div>`}
 const expenseCats=()=>cats().filter(c=>c.soort!=='Opbrengsten').map(c=>c.naam);
+const BEELD_OPT=['Nog niet ontvangen','Ja, alles','Enkel blog/fotogroep ouders','Nee, geen beelden'];
 const SCHEMA={
   kampen:{one:'kamp',global:1,fields:[
     {k:'naam',l:'Naam van het kamp',req:1,w:1},
@@ -753,6 +754,7 @@ const SCHEMA={
     {k:'ploeg',l:'Groep',t:'ref',ref:'ploegen'},
     {k:'betaald',l:'Prijs kamp betaald (€)',t:'num'},
     {k:'status',l:'Inschrijving',t:'select',o:['Ingeschreven','Wachtlijst','Geannuleerd']},
+    {k:'beeld',l:'Toestemming foto\'s en video\'s',t:'select',o:BEELD_OPT},
     {k:'fietstype',l:'Fiets',t:'select',o:FIETSTYPES,fiets:1},
     {k:'noodcontact',l:'Noodcontact (naam + nummer)',w:1},
     {k:'dieet',l:'Dieet / allergieën',w:1},
@@ -949,7 +951,7 @@ const MENU=[
   ['boekhouding','Boekhouding',[['boekhouding','Balans'],['rekeningen','Rekeningen'],['herinnering','Betalingsherinnering']]],
   ['monbank','Algemene monitorenlijst',[['monbank','Algemene monitorenlijst'],['monitoren','Monitorenlijst dit kamp'],['bezetting','Bezetting per dag'],['activiteiten','Activiteitenverdeling'],['taken','Takenlijst'],['materiaal','Materiaallijst'],['vergaderingen','Vergaderingen'],['evaluaties','Evaluatie']],'Monitoren'],
   ['algvergaderingen','Algemene vergadering',[],'Vergader.']];
-const DOCS_GRP=['documenten','Documenten',[['documenten','Alle documenten'],['medicatie','Medische fiches'],['noodfiche','Noodfiche'],['aanwezig','Aanwezigheden'],['attesten','Mutualiteitsattesten']]];
+const DOCS_GRP=['documenten','Documenten',[['documenten','Alle documenten'],['medicatie','Medische fiches'],['noodfiche','Noodfiche'],['aanwezig','Aanwezigheden'],['attesten','Mutualiteitsattesten'],['beeld','Toestemming beeld']]];
 const TABS=[['overzicht','Start'],['kamp','Kamppagina'],...DOCS_GRP[2],...MENU.flatMap(g=>g[2].length?g[2]:[[g[0],g[1]]])];
 let actFilter='';
 const MEAL_TIME={Ontbijt:'08:00',Middagmaal:'12:30',Lunch:'12:30',Picknick:'12:30',Tussendoortje:'16:00',Vieruurtje:'16:00',Avondmaal:'19:00',Diner:'19:00'};
@@ -1435,7 +1437,7 @@ function docxBrief(m){
     m.delen.map(d=>d.t==='l'?d.r.map((x,i)=>docxPara(['•\t'+x],{ind:1,after:i===d.r.length-1?200:0})).join(''):docxPara(d.r,{jc:'both'})).join('');
 }
 function maakDocx(models){
-  docxPic=0;const body=models.map(m=>m.attest?docxAttest(m):m.fiche?docxFiche(m.fiche):docxBrief(m)).join('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
+  docxPic=0;const body=models.map(m=>m.beeld?docxBeeld(m):m.attest?docxAttest(m):m.fiche?docxFiche(m.fiche):docxBrief(m)).join('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
   const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1417" w:bottom="1134" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const png=Uint8Array.from(atob(BRIEF_LOGO.split(',')[1]),ch=>ch.charCodeAt(0));
   return maakZip([
@@ -1854,6 +1856,70 @@ function attView(){
   <div class="row lacts" style="margin-bottom:10px"><button class="btn primary" data-xattdocx="1" ${kies.length?'':'disabled'}>Download als Word (${kies.length})</button><button class="btn" data-briefprint="1" ${kies.length?'':'disabled'}>Afdrukken / PDF</button></div>
   ${met.length?`<div class="panel mailpanel" style="margin-bottom:14px"><div class="mailalles"><button class="btn primary" data-xattscript="1">Alle ${met.length} attesten mailen via Mail (met bijlage)</button>${macUitleg(1)}<p class="hint" style="margin:0">Werkt alleen op een Mac met het programma Mail.</p></div></div>`:''}
   <div class="letters">${kies.map(p=>attHTML(attModel(p))).join('')||empty('Geen attesten gekozen','Vink hiernaast aan voor wie je een attest maakt.')}</div>
+  </div></div>`;
+}
+
+
+/* ---------- toestemming beeldmateriaal (AVG/GDPR) ---------- */
+const BEELD_GEBRUIK=["Groepsfoto's en sfeerbeelden in de afgeschermde blog of fotogroep voor de ouders van dit kamp","Herkenbare foto's of video's van mijn kind (close-up) in die blog of fotogroep","Op de website van S-Sport//Recreas","Op de sociale media van S-Sport//Recreas (Facebook, Instagram)","In drukwerk en promotie (folders, affiches, nieuwsbrief)"];
+let beeldModus='blanco';
+function beeldModel(p){
+  const k=K(),c=briefCfg(),r=BRIEF_ADRES.split('\n');const org=r[0]||'S-Sport//Recreas';
+  const contact=[c.contact,c.email||c.tel].filter(Boolean).join(', ')||'de kampverantwoordelijke';
+  return {beeld:1,org,adres:r.slice(1).join(', '),kamp:k.naam||'het kamp',periode:k.start?[fdLang(k.start),fdLang(k.eind)].filter(Boolean).join(' – '):'',
+    naam:p?p.naam:'',geb:p&&p.geboortedatum?fdl(p.geboortedatum).replace(/^\w+ /,''):'',
+    intro:`Tijdens ${k.naam||'het kamp'}${k.start?' ('+[fdLang(k.start),fdLang(k.eind)].filter(Boolean).join(' – ')+')':''} maken de begeleiders foto's en video's van de activiteiten. Zo kunnen ouders meevolgen en laten we zien wat we doen. Volgens de privacywet (AVG/GDPR) hebben we daarvoor jouw toestemming nodig. Je kiest zelf waarvoor we beelden van je kind mogen gebruiken: kruis per regel ja of nee aan.`,
+    afspraken:["We zetten nooit de volledige naam, het adres of andere persoonsgegevens bij een foto of video.",
+      "We maken geen beelden in gevoelige situaties: bij het omkleden, slapen, verzorgen of in zwemkledij van dichtbij.",
+      "We gebruiken de beelden alleen waarvoor je hierboven ja aankruist en verkopen of geven ze nooit door aan anderen.",
+      "Begeleiders zetten geen kampbeelden op hun eigen sociale media.",
+      "We bewaren de beelden maximaal vijf jaar. Daarna verwijderen we ze, behalve als ze al in gedrukt materiaal staan.",
+      "Toestemming geven is vrijwillig. Nee zeggen heeft geen enkele invloed op de deelname aan het kamp.",
+      `Je kunt je keuze altijd wijzigen of intrekken bij ${contact}. We gebruiken dan geen nieuwe beelden meer en halen online beelden zo snel mogelijk weg.`,
+      "Je hebt het recht om de beelden in te kijken en te laten verwijderen. Heb je een klacht, dan kun je terecht bij de Gegevensbeschermingsautoriteit (www.gegevensbeschermingsautoriteit.be)."],
+    slot:'Is de deelnemer 12 jaar of ouder? Dan tekent hij of zij ook mee. Bezorg dit formulier ingevuld terug vóór het begin van het kamp.'};
+}
+function beeldHTML(m){
+  return `<article class="letter attest beeldf"><div class="lhead"><img src="${BRIEF_LOGO}" alt="S-Sport, iedereen in beweging"><div class="lkop"><div><b>${esc(m.org)}</b></div><div>${esc(m.adres)}</div><div>${esc(m.kamp)}${m.periode?' · '+esc(m.periode):''}</div></div></div>
+  <div class="ftitel">Toestemming voor foto's en video's</div><p>${esc(m.intro)}</p>
+  <table class="ftab"><tbody><tr><th style="width:34%">Naam deelnemer</th><td>${esc(m.naam)}</td></tr><tr><th>Geboortedatum</th><td>${esc(m.geb)}</td></tr></tbody></table>
+  <table class="ftab" style="margin-top:12px"><thead><tr><th>Mogen we beelden van je kind gebruiken…</th><th style="width:52px;text-align:center">Ja</th><th style="width:52px;text-align:center">Nee</th></tr></thead><tbody>${BEELD_GEBRUIK.map(g=>`<tr><td>${esc(g)}</td><td style="text-align:center">☐</td><td style="text-align:center">☐</td></tr>`).join('')}</tbody></table>
+  <div class="fsub">Onze afspraken</div><ul class="bafspr">${m.afspraken.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>
+  <p>${esc(m.slot)}</p>
+  <table class="ftab"><thead><tr><th>Naam ouder / voogd</th><th style="width:22%">Datum</th><th style="width:32%">Handtekening</th></tr></thead><tbody><tr><td style="height:44px"></td><td></td><td></td></tr></tbody></table>
+  <table class="ftab" style="margin-top:8px"><thead><tr><th>Handtekening deelnemer (vanaf 12 jaar)</th></tr></thead><tbody><tr><td style="height:44px"></td></tr></tbody></table></article>`;
+}
+function docxBeeld(m){
+  return docxLogo()+docxPara([m.org,m.adres,[m.kamp,m.periode].filter(Boolean).join(' · ')].filter(Boolean),{sz:18,jc:'right',after:300})+
+    `<w:p><w:pPr><w:spacing w:after="160"/></w:pPr>${docxRun("TOESTEMMING VOOR FOTO'S EN VIDEO'S",28,1)}</w:p>`+docxPara([m.intro],{sz:19,jc:'both',after:160})+
+    docxTbl([['Naam deelnemer',m.naam],['Geboortedatum',m.geb]],[3000,6072],{thCol:1,h:440})+docxPara([' '],{after:60})+
+    docxTbl([['Mogen we beelden van je kind gebruiken…','Ja','Nee'],...BEELD_GEBRUIK.map(g=>[g,'☐','☐'])],[7572,750,750],{head:1,h:420})+
+    `<w:p><w:pPr><w:spacing w:before="200" w:after="80"/></w:pPr>${docxRun('Onze afspraken',20,1)}</w:p>`+
+    m.afspraken.map(a=>docxPara(['•  '+a],{sz:17,after:40})).join('')+docxPara([m.slot],{sz:18,after:160})+
+    docxTbl([['Naam ouder / voogd','Datum','Handtekening'],['','','']],[3800,1900,3372],{head:1,h:620})+docxPara([' '],{after:60})+
+    docxTbl([['Handtekening deelnemer (vanaf 12 jaar)'],['']],[9072],{head:1,h:620});
+}
+async function beeldDownload(){
+  const ps=beeldModus==='ieder'?cur('deelnemers').filter(actief).sort(byName):[null];if(!ps.length){toast('Nog geen deelnemers in dit kamp');return}
+  const fn=('Toestemming beeld '+knaam()+(beeldModus==='ieder'?'':' (blanco)'))+'.docx';
+  if(await bewaarBestand(fn,maakDocx(ps.map(beeldModel))))setTimeout(()=>toast(fn+' staat in je map Downloads'),300);
+}
+function beeldView(){
+  const ps=cur('deelnemers').filter(actief).sort(byName);const st=p=>p.beeld||BEELD_OPT[0];
+  const tel=BEELD_OPT.map(o=>[o,ps.filter(p=>st(p)===o).length]);const nee=ps.filter(p=>st(p)==='Nee, geen beelden'),intern=ps.filter(p=>st(p)==='Enkel blog/fotogroep ouders');
+  const kl={'Nog niet ontvangen':'g','Ja, alles':'k','Enkel blog/fotogroep ouders':'o','Nee, geen beelden':'r'};
+  const lijst=beeldModus==='ieder'?ps:[null];
+  return header("Toestemming foto's en video's",'')+
+  `<p class="hint">Een toestemmingsformulier volgens de privacywet (AVG/GDPR): ouders kiezen per gebruik ja of nee. Druk het af of download het als Word, blanco of per deelnemer ingevuld. Duid daarna bij elke deelnemer aan wat ze toestaan, zodat iedereen weet wie niet op de foto mag.</p>
+  ${nee.length||intern.length?`<div class="banner" style="margin:0 0 12px;border-color:var(--orange)"><p>${nee.length?`<b>Niet fotograferen:</b> ${esc(nee.map(p=>p.naam).join(', '))}.`:''}${intern.length?` <b>Enkel in de blog/fotogroep voor ouders:</b> ${esc(intern.map(p=>p.naam).join(', '))}.`:''}</p></div>`:''}
+  <div class="briefgrid"><div>
+   <div class="panel"><div class="head" style="margin:0 0 8px"><h3 style="margin:0;flex:1">Wie geeft toestemming? <span class="lbl">${ps.length}</span></h3></div>
+    <div class="row" style="gap:6px;margin-bottom:8px">${tel.filter(([,n])=>n).map(([o,n])=>`<span class="chip ${kl[o]}">${esc(o)}: ${n}</span>`).join('')}</div>
+    ${ps.length?`<div class="list" style="gap:2px">${ps.map(p=>`<div class="bed"><span>${esc(p.naam)}</span><select data-beeldset="${esc(p.id)}" aria-label="Toestemming beeld voor ${esc(p.naam)}">${BEELD_OPT.map(o=>`<option ${st(p)===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`).join('')}</div>`:'<p class="hint">Nog geen deelnemers in dit kamp.</p>'}</div>
+  </div><div>
+   <div class="row lacts" style="margin-bottom:10px;align-items:center"><span class="lbl">Formulier</span><button class="btn small ${beeldModus==='blanco'?'primary':''}" data-beeldmodus="blanco">Blanco</button><button class="btn small ${beeldModus==='ieder'?'primary':''}" data-beeldmodus="ieder" ${ps.length?'':'disabled'}>Per deelnemer ingevuld (${ps.length})</button></div>
+   <div class="row lacts" style="margin-bottom:10px"><button class="btn primary" data-beelddocx="1">Download als Word</button><button class="btn" data-briefprint="1">Afdrukken / PDF</button></div>
+   <div class="letters">${lijst.map(p=>beeldHTML(beeldModel(p))).join('')}</div>
   </div></div>`;
 }
 
@@ -2393,6 +2459,8 @@ document.addEventListener('click',async e=>{
   if(ds.xtaak){const r=get('taken',ds.xtaak);if(r)try{await patchRec('taken',r.id,{klaar:r.klaar==='Klaar'?'Nog te doen':'Klaar'})}catch(err){toast('Bewaren lukte niet')}return}
   if(ds.xtaakstd){t.disabled=true;try{await taakStd()}catch(err){toast('Toevoegen lukte niet')}render();return}
   if(ds.xattall){kampDagOf();attSel=ds.xattall==='1'?null:new Set();render();return}
+  if(ds.beelddocx){t.disabled=true;try{await beeldDownload()}finally{t.disabled=false}return}
+  if(ds.beeldmodus){beeldModus=ds.beeldmodus;render();return}
   if(ds.xattdocx){t.disabled=true;try{await attDownload()}finally{t.disabled=false}return}
   if(ds.xattbijlage){const p=get('deelnemers',ds.xattbijlage);if(p){t.disabled=true;try{await attDownload([p])}finally{t.disabled=false}}return}
   if(ds.xattscript){t.disabled=true;try{await attMailAlles()}finally{t.disabled=false}return}
@@ -2606,6 +2674,7 @@ herinnering(){return herView()},
 taken(){return takenView()},
 materiaal(){return materiaalView()},
 ongevallen(){return logboekView()},
+beeld(){return beeldView()},
 documenten(){return docsPagina()},
 evaluaties(){return evalView()},
 ploegen(){
@@ -2759,7 +2828,7 @@ const DOC_STD=[
  ['Medisch & persoonlijk','Draaiboek noodprocedures','De noodprocedures van je organisatie.',''],
  ['Administratie & groep','Deelnemerslijst en aanwezigheden','Wie is er op elk moment van de dag.','aanwezig'],
  ['Administratie & groep','Contactlijst monitoren','Met noodcontact en kwalificaties (EHBO, redder…).','monitoren'],
- ['Administratie & groep','Toestemming beeldmateriaal (GDPR)','Wie wel of niet gefotografeerd mag worden.',''],
+ ['Administratie & groep','Toestemming beeldmateriaal (GDPR)','Formulier voor de ouders en overzicht van wie wel of niet gefotografeerd mag worden.','beeld'],
  ['Verzekering & juridisch','Verzekeringspolissen','Burgerlijke aansprakelijkheid en lichamelijke ongevallen.',''],
  ['Verzekering & juridisch','Blanco ongevalsaangifteformulieren','Zodat een arts ze meteen kan invullen.',''],
  ['Verzekering & juridisch','Uittreksels strafregister (model 596.2)','Verplicht voor alle meerderjarige begeleiders.',''],
@@ -3131,6 +3200,7 @@ document.addEventListener('change',async e=>{
   if(t.dataset.brieffiche){const k=K();if(!k.id)return;try{await patchRec('kampen',k.id,{brief:{...(k.brief||{}),fiche:t.checked?'':'nee'}})}catch(err){toast('Bewaren lukte niet')}return}
   if(t.dataset.briefalg){briefAlg=t.checked;render();return}
   if(t.dataset.ploegset){try{await patchRec('deelnemers',t.dataset.ploegset,{ploeg:t.value})}catch(err){toast('Groep wijzigen lukte niet')}return}
+  if(t.dataset&&t.dataset.beeldset){patchRec('deelnemers',t.dataset.beeldset,{beeld:t.value}).catch(()=>toast('Bewaren lukte niet'));return}
   if(t.id==='noodKamp'){setKamp(t.value);render();return}
   if(t.id==='kampSel'){if(t.value==='__new'){t.value=curKamp;openForm('kampen');return}setKamp(t.value);render();return}
   if(t.dataset.assign){try{await patchRec(t.dataset.pcol||'deelnemers',t.dataset.assign,{kamer:t.value})}catch(err){toast('Kamer wijzigen lukte niet')}return}
@@ -3176,6 +3246,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-1943 -->
+<!-- versie 20261201-1947 -->
 </body>
 </html>
