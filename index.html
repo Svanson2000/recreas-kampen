@@ -505,7 +505,7 @@ a.aitem:hover{background:color-mix(in srgb,var(--orange) 8%,var(--surface2))}
 .letter a{color:inherit}
 .nkop{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:6px}
 .nnood{text-align:right;font-size:12px}.nbig{font-size:18px;font-weight:800;color:#da002f}
-.nall{color:#a8002a}.bafspr{margin:4px 0 10px;padding-left:18px;font-size:12px}.bafspr li{margin:2px 0}.doc{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.doc .x{flex:1;min-width:160px}.dkaarten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.dkaart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0;cursor:pointer;font:inherit;color:inherit}.dkaart:hover{border-color:var(--muted)}.dkaart.sel{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange) inset}.dico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--glow);color:var(--orange);font-weight:800;font-size:17px}.dt{font-family:var(--display);font-weight:800;font-size:16px;margin-top:4px}.ds{font-size:12.5px;color:var(--muted)}.dstat{font-size:13px;margin-top:4px}.dbar{display:block;height:6px;border-radius:9px;background:var(--surface2);overflow:hidden;margin-top:4px}.dbar i{display:block;height:100%;background:var(--teal)}.doc.mist .x b{color:var(--muted)}.docico.ok{background:var(--tealglow);color:var(--teal)}.docico.app{background:var(--glow);color:var(--orange)}.docico{flex:none;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font-size:10px;font-weight:800;background:var(--surface2);color:var(--muted)}.nfoto{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}.pfoto{width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--line)}.nehbo{font-size:10px;font-weight:800;color:#0b7a6f;border:1px solid #0b7a6f;border-radius:4px;padding:0 3px;margin-left:4px;white-space:nowrap}
+.nall{color:#a8002a}.dbreg{margin:4px 0 8px;padding-left:20px;font-size:12px}.dbscen ol{margin:2px 0 6px;padding-left:20px;font-size:12px}.dbscen li{margin:2px 0}.dbscen{break-inside:avoid}.bafspr{margin:4px 0 10px;padding-left:18px;font-size:12px}.bafspr li{margin:2px 0}.doc{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.doc .x{flex:1;min-width:160px}.dkaarten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.dkaart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0;cursor:pointer;font:inherit;color:inherit}.dkaart:hover{border-color:var(--muted)}.dkaart.sel{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange) inset}.dico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--glow);color:var(--orange);font-weight:800;font-size:17px}.dt{font-family:var(--display);font-weight:800;font-size:16px;margin-top:4px}.ds{font-size:12.5px;color:var(--muted)}.dstat{font-size:13px;margin-top:4px}.dbar{display:block;height:6px;border-radius:9px;background:var(--surface2);overflow:hidden;margin-top:4px}.dbar i{display:block;height:100%;background:var(--teal)}.doc.mist .x b{color:var(--muted)}.docico.ok{background:var(--tealglow);color:var(--teal)}.docico.app{background:var(--glow);color:var(--orange)}.docico{flex:none;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font-size:10px;font-weight:800;background:var(--surface2);color:var(--muted)}.nfoto{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}.pfoto{width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--line)}.nehbo{font-size:10px;font-weight:800;color:#0b7a6f;border:1px solid #0b7a6f;border-radius:4px;padding:0 3px;margin-left:4px;white-space:nowrap}
 .ntab{table-layout:auto}.ntab td,.ntab th{vertical-align:top;height:auto}
 .ncon th{width:30%}
 .nvoet{font-size:10.5px;color:#777;margin-top:10px}
@@ -951,7 +951,7 @@ const MENU=[
   ['boekhouding','Boekhouding',[['boekhouding','Balans'],['rekeningen','Rekeningen'],['herinnering','Betalingsherinnering']]],
   ['monbank','Algemene monitorenlijst',[['monbank','Algemene monitorenlijst'],['monitoren','Monitorenlijst dit kamp'],['bezetting','Bezetting per dag'],['activiteiten','Activiteitenverdeling'],['taken','Takenlijst'],['materiaal','Materiaallijst'],['vergaderingen','Vergaderingen'],['evaluaties','Evaluatie']],'Monitoren'],
   ['algvergaderingen','Algemene vergadering',[],'Vergader.']];
-const DOCS_GRP=['documenten','Documenten',[['documenten','Alle documenten'],['medicatie','Medische fiches'],['noodfiche','Noodfiche'],['aanwezig','Aanwezigheden'],['attesten','Mutualiteitsattesten'],['beeld','Toestemming beeld']]];
+const DOCS_GRP=['documenten','Documenten',[['documenten','Alle documenten'],['medicatie','Medische fiches'],['noodfiche','Noodfiche'],['aanwezig','Aanwezigheden'],['attesten','Mutualiteitsattesten'],['beeld','Toestemming beeld'],['draaiboek','Draaiboek nood']]];
 const TABS=[['overzicht','Start'],['kamp','Kamppagina'],...DOCS_GRP[2],...MENU.flatMap(g=>g[2].length?g[2]:[[g[0],g[1]]])];
 let actFilter='';
 const MEAL_TIME={Ontbijt:'08:00',Middagmaal:'12:30',Lunch:'12:30',Picknick:'12:30',Tussendoortje:'16:00',Vieruurtje:'16:00',Avondmaal:'19:00',Diner:'19:00'};
@@ -1437,7 +1437,7 @@ function docxBrief(m){
     m.delen.map(d=>d.t==='l'?d.r.map((x,i)=>docxPara(['•\t'+x],{ind:1,after:i===d.r.length-1?200:0})).join(''):docxPara(d.r,{jc:'both'})).join('');
 }
 function maakDocx(models){
-  docxPic=0;const body=models.map(m=>m.beeld?docxBeeld(m):m.attest?docxAttest(m):m.fiche?docxFiche(m.fiche):docxBrief(m)).join('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
+  docxPic=0;const body=models.map(m=>m.draaiboek?docxDraaiboek(m):m.beeld?docxBeeld(m):m.attest?docxAttest(m):m.fiche?docxFiche(m.fiche):docxBrief(m)).join('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
   const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1417" w:bottom="1134" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const png=Uint8Array.from(atob(BRIEF_LOGO.split(',')[1]),ch=>ch.charCodeAt(0));
   return maakZip([
@@ -1920,6 +1920,69 @@ function beeldView(){
    <div class="row lacts" style="margin-bottom:10px;align-items:center"><span class="lbl">Formulier</span><button class="btn small ${beeldModus==='blanco'?'primary':''}" data-beeldmodus="blanco">Blanco</button><button class="btn small ${beeldModus==='ieder'?'primary':''}" data-beeldmodus="ieder" ${ps.length?'':'disabled'}>Per deelnemer ingevuld (${ps.length})</button></div>
    <div class="row lacts" style="margin-bottom:10px"><button class="btn primary" data-beelddocx="1">Download als Word</button><button class="btn" data-briefprint="1">Afdrukken / PDF</button></div>
    <div class="letters">${lijst.map(p=>beeldHTML(beeldModel(p))).join('')}</div>
+  </div></div>`;
+}
+
+
+/* ---------- draaiboek noodsituaties ---------- */
+const DB_VELDEN=[['coordinator','Coördinator bij een noodgeval'],['noodnummer','Noodnummer begeleiding'],['ouders','Wie belt de ouders'],['verzamelplaats','Verzamelplaats bij evacuatie'],['ziekenhuis','Dichtstbijzijnde spoed (naam, adres, nummer)'],['aed','Waar hangt de dichtstbijzijnde AED?'],['ehbokoffer','Waar staat de EHBO-koffer?'],['vertrouwen','Vertrouwenspersoon (naam + nummer)'],['verzekering','Verzekering (maatschappij, polisnummer, nummer)'],['extra','Eigen afspraken','area']];
+function dbStd(){const k=K(),cs=data.contacten.filter(c=>!c.kamp||c.kamp===curKamp);const zh=cs.find(c=>c.rol==='Ziekenhuis');
+  return {coordinator:k.verantwoordelijke||'',noodnummer:k.noodnummer||'',ouders:k.verantwoordelijke||'',verzamelplaats:'',ziekenhuis:zh?[zh.naam,zh.telefoon].filter(Boolean).join(' · '):'',aed:'',ehbokoffer:'',vertrouwen:'',verzekering:'',extra:''}}
+function dbCfg(){const s=dbStd(),b=K().draaiboek||{};const o={};for(const x of Object.keys(s))o[x]=(b[x]!==undefined&&b[x]!=='')?b[x]:s[x];return o}
+const DB_REGELS=['Blijf kalm. Zorg eerst voor je eigen veiligheid en die van de groep.','Twijfel je? Bel 112. Beter een keer te veel dan te laat.','Eén persoon coördineert (de coördinator hieronder). De anderen volgen zijn of haar afspraken.','Laat de groep nooit zonder begeleiding. Eén monitor blijft bij het slachtoffer, de anderen vangen de groep op.','Noteer alles meteen: uur, wat er gebeurde, wie erbij was en welke zorg je gaf (EHBO-logboek in de app).','Alleen de coördinator praat met ouders, pers en hulpdiensten over het incident. Niets op sociale media.'];
+const DB_SCEN=[
+ ['Ernstig letsel of ongeval',['Stop de activiteit en maak de plek veilig voor jezelf, het slachtoffer en de groep.','Eén monitor blijft bij het slachtoffer, een tweede verwittigt de coördinator, de anderen nemen de groep mee naar een rustige plek.','Controleer bewustzijn en ademhaling. Bel 112 bij twijfel: zeg wie je bent, wat er gebeurde, het exacte adres en hoeveel slachtoffers er zijn.','Verplaats het slachtoffer niet bij vermoeden van nek- of rugletsel, behalve bij direct gevaar.','Geef eerste hulp volgens je opleiding en laat de EHBO-koffer halen.','Laat iemand de hulpdiensten opwachten aan de straat en de weg wijzen.','Geef de medische fiche mee met de ambulance. Een monitor gaat mee als dat kan.']],
+ ['Bewusteloos of ademt niet normaal',['Spreek het slachtoffer luid aan en schud zacht aan de schouders. Geen reactie: roep om hulp.','Kantel het hoofd licht achterover, til de kin op en kijk, luister en voel maximaal 10 seconden of de ademhaling normaal is.','Ademt normaal: leg in stabiele zijligging, bel 112 en blijf de ademhaling controleren.','Ademt niet normaal: bel 112 met de luidspreker aan en laat een AED halen. Start meteen met 30 borstcompressies en 2 beademingen.','Zet de AED aan zodra hij er is en volg de gesproken instructies. Ga door tot de hulpdiensten het overnemen.']],
+ ['Ernstige allergische reactie',['Herken de signalen: zwelling van lippen, tong of keel, moeilijk ademen, piepen, uitslag over het hele lichaam, duizelig of bleek. Vaak na eten, een insectensteek of medicatie.','Bel 112 en zeg dat het om een ernstige allergische reactie (anafylaxie) gaat.','Heeft de deelnemer een adrenalinepen? Gebruik die meteen in de buitenkant van de dij, zoals op de medische fiche staat.','Moeilijk ademen: laat rechtop zitten. Duizelig of bleek: laten liggen met de benen omhoog.','Noteer het uur van de pen. Is er na 5 tot 15 minuten geen verbetering en is er een tweede pen, dan mag die ook.']],
+ ['Fiets- of verkeersongeval',['Beveilig de plek: fluohesjes aan, volgwagen met knipperlichten of gevarendriehoek, de groep van de rijbaan.','Verzorg volgens "Ernstig letsel of ongeval" en bel 112 bij letsel.','Is er een ander voertuig betrokken? Bel de politie (101), vul een aanrijdingsformulier in en neem foto\'s van de situatie.','Laat een kapotte fiets ophalen door de volgwagen of de pechdienst. Rijd niet verder met een beschadigde fiets.']],
+ ['Vermist kind',['Tel de groep na en vraag wie het kind het laatst zag: waar, wanneer en met wie.','Laat de rest van de groep onder toezicht samen op een vaste plek.','Zoek kort en systematisch op de logische plekken: toilet, kamer, vorige plek, water en straat. Maximaal 10 à 15 minuten.','Niet gevonden: bel de politie (101), of 112 bij direct gevaar zoals water of druk verkeer. Geef een beschrijving en de foto uit de app.','De coördinator verwittigt de ouders.']],
+ ['Brand en evacuatie',['Verwittig iedereen luid, druk op het brandalarm en bel 112.','Evacueer via de dichtstbijzijnde veilige uitgang naar de verzamelplaats. Neem de aanwezigheidslijst mee, geen spullen.','Bij rook: laag blijven. Open geen warme deuren en gebruik geen lift.','Tel iedereen op de verzamelplaats en meld wie ontbreekt meteen aan de brandweer. Niemand gaat terug naar binnen.','Een kleine beginnende brand blus je alleen als het veilig kan, met een blustoestel of branddeken.']],
+ ['Hitte, zonneslag en uitdroging',['Voorkom: laat elk kwartier drinken, zoek schaduw, pet en zonnecrème, geen zware inspanning tussen 12 en 16 uur bij hitte.','Herken: hoofdpijn, misselijk, duizelig, rode warme huid, verward gedrag.','Breng naar de schaduw, koel af met lauw water en laat kleine slokjes drinken als het kind goed bij bewustzijn is.','Verward, suf of bewusteloos? Bel 112.']],
+ ['Onweer en noodweer',['Volg elke dag het weerbericht en de waarschuwingen van het KMI.','Hoor je donder? Stop alle buitenactiviteiten en ga naar binnen of in een auto.','Onderweg op de fiets: stop, stap af en blijf weg van metaal, water, alleenstaande bomen en hoge punten.','Wacht 30 minuten na de laatste donder voor je weer naar buiten gaat.']],
+ ['Zwemmen en water',['Zwem alleen waar het toegelaten is, met toezicht van een redder. Tel de groep voor en na het zwemmen.','Drenkeling: roep om hulp en gooi iets dat drijft. Ga alleen zelf het water in als je daarvoor opgeleid bent.','Haal het slachtoffer uit het water, bel 112 en start reanimatie als het niet normaal ademt.']],
+ ['Ziekte en voedselvergiftiging',['Zonder een ziek kind af, let op hygiëne (handen wassen) en noteer de klachten.','Zijn meerdere kinderen tegelijk ziek (braken, diarree)? Bel de huisarts van wacht (1733), bewaar een staal van het eten en verwittig de keuken.','Hoge koorts met een stijve nek, sufheid of uitdroging: meteen naar een arts, of 112.','Geef alleen medicatie zoals op de medische fiche staat en noteer het bij "Medicatie geven".']],
+ ['Grensoverschrijdend gedrag',['Luister rustig, geloof het kind en stel geen suggestieve vragen. Beloof geen geheimhouding.','Zorg dat het kind veilig is en houd de betrokkenen uit elkaar.','Noteer feitelijk wat je zag of hoorde: datum, uur en de letterlijke woorden.','Verwittig de coördinator en de vertrouwenspersoon. Praat er niet met anderen over.','Advies nodig? Bel 1712. Bij acuut gevaar: 101 of 112.']],
+ ['Na een incident',['De coördinator belt zelf de ouders: rustig, eerlijk en feitelijk.','Noteer alles in het EHBO-logboek van de app.','Doe zo snel mogelijk aangifte bij de verzekering en laat het medisch attest invullen door de arts.','Geef geen informatie aan de pers of op sociale media. Verwijs naar de kampverantwoordelijke.','Bespreek het incident met het team en zorg voor opvang van de kinderen en de begeleiders.']]];
+function dbModel(){
+  const k=K(),c=dbCfg(),cs=data.contacten.filter(x=>!x.kamp||x.kamp===curKamp),mons=cur('monitoren').sort(byName),loc=briefLoc({});
+  const ehbo=mons.filter(m=>m.ehbo==='Ja'||m.functie==='EHBO').map(m=>m.naam+(m.gsm?' ('+m.gsm+')':''));
+  const nummers=[['Ambulance en brandweer','','112'],['Politie','','101'],['Antigifcentrum','','070 245 245'],['Huisarts van wacht','','1733'],['Hulplijn geweld en misbruik','','1712'],
+    ['Coördinator',c.coordinator,c.noodnummer],...cs.filter(x=>x.telefoon).map(x=>[x.rol,x.naam||'',x.telefoon]),['Dichtstbijzijnde spoed',c.ziekenhuis,''],['Vertrouwenspersoon',c.vertrouwen,''],['Verzekering',c.verzekering,'']];
+  const taken=[['Coördinator',c.coordinator],['Belt de ouders',c.ouders],['EHBO',ehbo.join(', ')],['Kampplaats',loc?[loc.naam,loc.adres].filter(Boolean).join(', '):''],['Verzamelplaats bij evacuatie',c.verzamelplaats],['AED',c.aed],['EHBO-koffer',c.ehbokoffer]];
+  return {draaiboek:1,kamp:k.naam||'',periode:k.start?[fdLang(k.start),fdLang(k.eind)].filter(Boolean).join(' – '):'',nummers,taken,extra:c.extra};
+}
+const dbMist='<mark>nog invullen</mark>';
+function dbHTML(m){
+  return `<article class="letter nood draaiboek"><div class="nkop"><div><div class="ftitel" style="margin:0 0 2px">Draaiboek noodsituaties</div><b>${esc(m.kamp)}</b>${m.periode?' · '+esc(m.periode):''}</div><div class="nnood"><div>Noodgeval</div><div class="nbig"><a href="tel:112">112</a></div></div></div>
+  <div class="fsub">Gouden regels</div><ol class="dbreg">${DB_REGELS.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  <div class="fsub">Belangrijke nummers</div><table class="ftab ncon"><tbody>${m.nummers.map(([a,b,t])=>`<tr><th>${esc(a)}</th><td>${b?esc(b):(t?'':dbMist)}</td><td>${t?telLink(t):''}</td></tr>`).join('')}</tbody></table>
+  <div class="fsub">Wie doet wat en waar</div><table class="ftab ncon"><tbody>${m.taken.map(([a,b])=>`<tr><th>${esc(a)}</th><td>${b?esc(b):dbMist}</td></tr>`).join('')}</tbody></table>
+  ${DB_SCEN.map(([t,st],i)=>`<div class="dbscen"><div class="fsub">${i+1}. ${esc(t)}</div><ol>${st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`).join('')}
+  ${m.extra?`<div class="fsub">Eigen afspraken</div><p style="white-space:pre-line">${esc(m.extra)}</p>`:''}
+  <p class="nvoet">Gemaakt op ${esc(fdJaar(iso(new Date())))} · S-Sport//Recreas · Houd dit draaiboek bij de EHBO-koffer en in de volgwagen.</p></article>`;
+}
+function docxDraaiboek(m){
+  const kop=t=>`<w:p><w:pPr><w:keepNext/><w:spacing w:before="220" w:after="80"/></w:pPr>${docxRun(t,21,1)}</w:p>`;const li=(x,i)=>docxPara([(i+1)+'.  '+x],{sz:18,after:40});
+  return docxLogo()+docxPara([m.kamp,m.periode].filter(Boolean),{sz:18,jc:'right',after:240})+
+    `<w:p><w:pPr><w:spacing w:after="80"/></w:pPr>${docxRun('DRAAIBOEK NOODSITUATIES',30,1)}</w:p>`+docxPara(['Bij levensgevaar: bel 112.'],{sz:20,after:120})+
+    kop('Gouden regels')+DB_REGELS.map(li).join('')+
+    kop('Belangrijke nummers')+docxTbl(m.nummers.map(([a,b,t])=>[a,b||(t?'':'… nog invullen'),t]),[3000,4072,2000],{thCol:1,h:400})+
+    kop('Wie doet wat en waar')+docxTbl(m.taken.map(([a,b])=>[a,b||'… nog invullen']),[3000,6072],{thCol:1,h:400})+
+    DB_SCEN.map(([t,st],i)=>kop((i+1)+'. '+t)+st.map(li).join('')).join('')+
+    (m.extra?kop('Eigen afspraken')+docxPara(m.extra.split('\n'),{sz:18}):'')+docxPara([' '],{after:60})+docxPara(['Houd dit draaiboek bij de EHBO-koffer en in de volgwagen.'],{sz:16});
+}
+async function dbDownload(){const fn='Draaiboek noodsituaties '+knaam()+'.docx';if(await bewaarBestand(fn,maakDocx([dbModel()])))setTimeout(()=>toast(fn+' staat in je map Downloads'),300)}
+function dbView(){
+  const k=K(),b=k.draaiboek||{},std=dbStd();
+  return header('Draaiboek noodsituaties','')+
+  `<p class="hint">Wat doe je bij een ongeval, een vermist kind, brand of noodweer? Dit draaiboek vult zich met de gegevens van dit kamp (contacten, monitoren met EHBO, kampplaats). Vul links aan wat nog <mark>geel</mark> staat, druk het af en leg het bij de EHBO-koffer en in de volgwagen. Het vervangt geen EHBO-opleiding.</p>
+  <div class="briefgrid"><div>
+   <details class="panel" open><summary><h3 style="display:inline">Gegevens voor dit kamp</h3></summary>
+    <p class="hint">Leeg laten = standaard (grijs voorbeeld). Noodnummers vul je aan bij <a href="#contacten">Noodnummers &amp; contacten</a>, EHBO'ers bij de monitoren.</p>
+    <div class="fields">${DB_VELDEN.map(([x,l,t])=>`<label class="fld${t==='area'?' wide':''}"><span class="lbl">${l}</span>${t==='area'?`<textarea data-xdb="${x}" rows="5" placeholder="bv. afspraken met de kampplaats, wie rijdt met de volgwagen…">${esc(b[x]||'')}</textarea>`:`<input data-xdb="${x}" value="${esc(b[x]||'')}" placeholder="${esc(std[x]||'')}">`}</label>`).join('')}</div></details>
+  </div><div>
+   <div class="row lacts" style="margin-bottom:10px"><button class="btn primary" data-dbdocx="1">Download als Word</button><button class="btn" data-briefprint="1">Afdrukken / PDF</button></div>
+   <div class="letters">${dbHTML(dbModel())}</div>
   </div></div>`;
 }
 
@@ -2459,6 +2522,7 @@ document.addEventListener('click',async e=>{
   if(ds.xtaak){const r=get('taken',ds.xtaak);if(r)try{await patchRec('taken',r.id,{klaar:r.klaar==='Klaar'?'Nog te doen':'Klaar'})}catch(err){toast('Bewaren lukte niet')}return}
   if(ds.xtaakstd){t.disabled=true;try{await taakStd()}catch(err){toast('Toevoegen lukte niet')}render();return}
   if(ds.xattall){kampDagOf();attSel=ds.xattall==='1'?null:new Set();render();return}
+  if(ds.dbdocx){t.disabled=true;try{await dbDownload()}finally{t.disabled=false}return}
   if(ds.beelddocx){t.disabled=true;try{await beeldDownload()}finally{t.disabled=false}return}
   if(ds.beeldmodus){beeldModus=ds.beeldmodus;render();return}
   if(ds.xattdocx){t.disabled=true;try{await attDownload()}finally{t.disabled=false}return}
@@ -2473,6 +2537,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-xattmail]
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='xmomIn'){e.preventDefault();const b=document.querySelector('[data-xnieuwmom]');b&&b.click()}});
 document.addEventListener('change',async e=>{
   const t=e.target,k=K();if(!k.id)return;
+  if(t.dataset.xdb){try{await patchRec('kampen',k.id,{draaiboek:{...(k.draaiboek||{}),[t.dataset.xdb]:t.value}})}catch(err){toast('Bewaren lukte niet')}return}
   if(t.dataset.xatt){try{await patchRec('kampen',k.id,{attest:{...(k.attest||{}),[t.dataset.xatt]:t.value}})}catch(err){toast('Bewaren lukte niet')}return}
   if(t.dataset.xher){try{await patchRec('kampen',k.id,{herinnering:{...(k.herinnering||{}),[t.dataset.xher]:t.value}});if(t.dataset.xher==='tekst')toast('Tekst bewaard')}catch(err){toast('Bewaren lukte niet')}return}
   if(t.dataset.xattsel){if(!attSel)attSel=new Set(attGekozen().map(p=>p.id));if(t.checked)attSel.add(t.dataset.xattsel);else attSel.delete(t.dataset.xattsel);render();return}
@@ -2675,6 +2740,7 @@ taken(){return takenView()},
 materiaal(){return materiaalView()},
 ongevallen(){return logboekView()},
 beeld(){return beeldView()},
+draaiboek(){return dbView()},
 documenten(){return docsPagina()},
 evaluaties(){return evalView()},
 ploegen(){
@@ -2825,7 +2891,7 @@ const DOC_STD=[
  ['Medisch & persoonlijk','Kopieën identiteitskaarten (e-ID / Kids-ID)','Nodig bij een ziekenhuisbezoek of spoedinterventie. Vertrouwelijk.',''],
  ['Medisch & persoonlijk','Noodfiche','Alle noodnummers, deelnemers en monitoren op één blad om af te drukken.','noodfiche'],
  ['Medisch & persoonlijk','Noodnummers & contacten','Huisarts, spoed, brandweer, politie en eigen noodnummers.','contacten'],
- ['Medisch & persoonlijk','Draaiboek noodprocedures','De noodprocedures van je organisatie.',''],
+ ['Medisch & persoonlijk','Draaiboek noodsituaties','Wat doe je bij een ongeval, vermist kind, brand of noodweer. Ingevuld voor dit kamp.','draaiboek'],
  ['Administratie & groep','Deelnemerslijst en aanwezigheden','Wie is er op elk moment van de dag.','aanwezig'],
  ['Administratie & groep','Contactlijst monitoren','Met noodcontact en kwalificaties (EHBO, redder…).','monitoren'],
  ['Administratie & groep','Toestemming beeldmateriaal (GDPR)','Formulier voor de ouders en overzicht van wie wel of niet gefotografeerd mag worden.','beeld'],
@@ -3246,6 +3312,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-1947 -->
+<!-- versie 20261201-1954 -->
 </body>
 </html>
