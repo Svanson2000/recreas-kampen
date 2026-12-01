@@ -424,6 +424,9 @@ a.aitem:hover{background:color-mix(in srgb,var(--orange) 8%,var(--surface2))}
 .letter.nood .fsub{font-weight:700;margin:14px 0 6px}
 @media (min-width:721px){.subtabs{flex-wrap:wrap;overflow:visible}}
 .xchips{gap:6px;margin:0 0 10px;flex-wrap:wrap;align-items:center}
+.bznorm{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px;padding:12px 14px}
+.bznorm input{width:64px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;text-align:center}
+.bed select{max-width:55%}
 .xchips .chip{border:1px solid transparent;cursor:pointer;font-size:13px;padding:6px 12px}
 .xnieuw{display:inline-flex;gap:6px;align-items:center}
 .xnieuw input{width:200px;max-width:52vw;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:13px}
@@ -843,6 +846,7 @@ SCHEMA.taken={one:'taak',fields:[
   {k:'klaar',l:'Status',t:'select',o:['Nog te doen','Bezig','Klaar']},
   {k:'notities',l:'Notities',t:'area',w:1}]};
 SCHEMA.afvink={one:'vinkje',hidden:1,fields:[]};
+SCHEMA.bezetting={one:'bezetting',hidden:1,fields:[]};
 // EHBO- en ongevallenlogboek
 SCHEMA.ongevallen={one:'notitie',fields:[
   {k:'datum',l:'Datum',t:'date',req:1},{k:'uur',l:'Uur',t:'time'},
@@ -877,7 +881,7 @@ const phKey=col=>(SCHEMA[col]?.fields.find(f=>f.t==='photo')||{}).k;
 const MENU=[
   ['deelnemers','Deelnemers',[['deelnemers','Deelnemerslijst'],['aanwezig','Aanwezigheden'],['kamers','Kamerverdeling'],['ploegen','Groepsverdeling'],['fietsen','Fietsen',1],['leden','Algemene lijst']]],
   ['zorg','Zorg',[['medicatie','Medicatiefiches'],['medronde','Medicatie geven'],['ongevallen','EHBO-logboek'],['noodfiche','Noodfiche'],['contacten','Noodnummers & contacten']]],
-  ['monitoren','Monitoren',[['monitoren','Monitorenlijst'],['activiteiten','Activiteitenverdeling'],['taken','Takenlijst'],['materiaal','Materiaallijst'],['vergaderingen','Vergaderingen'],['evaluaties','Evaluatie']]],
+  ['monitoren','Monitoren',[['monitoren','Monitorenlijst'],['bezetting','Bezetting per dag'],['activiteiten','Activiteitenverdeling'],['taken','Takenlijst'],['materiaal','Materiaallijst'],['vergaderingen','Vergaderingen'],['evaluaties','Evaluatie']]],
   ['kalender','Programma',[['kalender','Kalender'],['planning','Dagplanning'],['maaltijden','Maaltijden'],['ritten','Fietsritten',1],['locaties','Locatie']]],
   ['socials','Communicatie',[['brief','Uitnodigingsbrief'],['mails','Mails'],['blog','Blog voor ouders'],['chat','WhatsApp']]],
   ['boekhouding','Boekhouding',[['boekhouding','Balans'],['rekeningen','Rekeningen'],['herinnering','Betalingsherinnering'],['attesten','Attesten']]],
@@ -1472,6 +1476,59 @@ async function zetVink(soort,dag,sleutel,aan){
   catch(e){toast('Bewaren lukte niet')}finally{vinkBezig.delete(id)}
 }
 
+/* ---------- bezetting per dag: welke monitoren zijn er en in welke groep ---------- */
+const bezNorm=()=>{const k=K(),n=k.norm||{},fiets=k.type==='Fietsvakantie';return {m:Math.max(1,num(n.m)||3),d:Math.max(1,num(n.d)||(fiets?7:10)),eigen:!!(n.m||n.d),fiets}};
+const bezNodig=n=>{const x=bezNorm();return n>0?Math.ceil(n*x.m/x.d):0};
+const bezMons=d=>cur('monitoren').filter(r=>monMee(r,d)).sort(byName);
+function bezGroep(mid,d){const r=cur('bezetting').find(x=>x.dag===d&&x.monitor===mid);
+  if(r)return r.groep&&get('ploegen',r.groep)?r.groep:'';const g=cur('ploegen').find(x=>x.begeleider===mid);return g?g.id:''}
+function bezDag(d){const ps=cur('deelnemers').filter(actief),ms=bezMons(d),gs=cur('ploegen').sort(byName);
+  const groepen=gs.map(g=>{const n=ps.filter(p=>p.ploeg===g.id).length,mon=ms.filter(m=>bezGroep(m.id,d)===g.id);return {g,n,mon,nodig:bezNodig(n)}});
+  const nodig=bezNodig(ps.length);const groepTekort=groepen.filter(x=>x.mon.length<x.nodig).length;
+  return {ps,ms,groepen,nodig,tekort:Math.max(0,nodig-ms.length),groepTekort,ok:ms.length>=nodig&&!groepTekort}}
+const bezTekortDagen=()=>{const ps=cur('deelnemers').filter(actief);if(!ps.length)return [];return kampDagen().filter(d=>!bezDag(d).ok)};
+async function bezZet(mid,d,groep){
+  const rs=cur('bezetting').filter(x=>x.dag===d&&x.monitor===mid);
+  if(rs.length){await patchRec('bezetting',rs[0].id,{groep});for(const r of rs.slice(1))await delRec('bezetting',r.id)}
+  else await saveRec('bezetting',null,{dag:d,monitor:mid,groep});
+}
+function bezettingView(){
+  const k=K(),ds=kampDagen(),d=kampDagOf(),nm=bezNorm();
+  if(!ds.length)return header('Bezetting per dag','')+empty('Nog geen kampdata','Vul eerst de start- en einddatum van het kamp in.',`<button class="btn primary" data-edit="kampen" data-id="${esc(k.id)}">Vul de data in</button>`);
+  const b=bezDag(d),gs=cur('ploegen').sort(byName);
+  const weg=cur('monitoren').filter(r=>!monMee(r,d)).sort(byName);
+  const sel=m=>`<select data-xbez="${esc(m.id)}" aria-label="Groep van ${esc(m.naam)} op ${esc(fd(d))}"><option value="">Algemeen (geen groep)</option>${gs.map(g=>`<option value="${esc(g.id)}" ${bezGroep(m.id,d)===g.id?'selected':''}>${esc(g.naam)}</option>`).join('')}</select>`;
+  const mrij=m=>`<div class="bed"><span>${esc(m.naam)}${m.functie||m.ehbo==='Ja'?` <small class="hint" style="margin:0">${esc([m.functie,m.ehbo==='Ja'?'EHBO':''].filter(Boolean).join(' · '))}</small>`:''}</span>${gs.length?sel(m):''}</div>`;
+  const staat=(heeft,nodig)=>nodig?heeft>=nodig?`<span class="chip k">${heeft} / ${nodig} ✓</span>`:`<span class="chip r">${heeft} / ${nodig} · nog ${nodig-heeft} nodig</span>`:`<span class="chip">${heeft} monitor${heeft===1?'':'en'}</span>`;
+  const chips=`<div class="row xchips" role="group" aria-label="Dag">${ds.map(x=>{const o=bezDag(x);return `<button class="chip${x===d?' o':''}" data-xdag="${x}" aria-pressed="${x===d}">${esc(fd(x))} · ${o.ms.length}${o.ps.length?(o.ok?' ✓':' ⚠'):''}</button>`}).join('')}</div>`;
+  const algemeen=b.ms.filter(m=>!bezGroep(m.id,d));
+  return header('Bezetting per dag','')+
+  `<p class="hint">Per dag zie je welke monitoren er zijn en in welke groep ze staan. Wie meegaat, duid je aan bij de monitor zelf (<b>Gaat mee</b>: hele kamp of enkele dagen). De groep kan per dag anders zijn.</p>
+  <div class="panel bznorm"><span>Norm voor ${esc(k.type||'dit kamp')}: <b>${nm.m}</b> monitoren per <b>${nm.d}</b> deelnemers${nm.eigen?'':' <span class="hint" style="margin:0">(standaard)</span>'}</span>
+   <span class="row" style="gap:6px;align-items:center"><input id="bzM" type="number" min="1" value="${nm.m}" aria-label="Aantal monitoren"> per <input id="bzD" type="number" min="1" value="${nm.d}" aria-label="Aantal deelnemers"> <button class="btn small" data-xbznorm="1">Bewaar</button></span></div>`+chips+
+  `<div class="panel xteller${b.ok?' vol':''}"><div><b class="num">${b.ms.length} / ${b.nodig}</b> monitoren op ${esc(fdl(d))} · nodig voor ${b.ps.length} deelnemer${b.ps.length===1?'':'s'}</div>
+   <div class="xprog"><i style="width:${b.nodig?Math.min(100,Math.round(b.ms.length/b.nodig*100)):100}%"></i></div>
+   <div class="xmist">${!b.ps.length?'Nog geen deelnemers ingeschreven.':b.tekort?`<b>Er ${b.tekort===1?'is':'zijn'} nog ${b.tekort} monitor${b.tekort===1?'':'en'} te weinig</b> op deze dag.`:b.groepTekort?`Genoeg monitoren, maar <b>${b.groepTekort} groep${b.groepTekort===1?' heeft':'en hebben'} er te weinig</b>. Schuif monitoren door.`:'<b>Genoeg monitoren op deze dag ✓</b>'}</div>
+   ${gs.length&&ds.length>1?`<div class="row"><button class="btn small" data-xbzalle="1">Zelfde groepen voor alle dagen</button></div>`:''}</div>`+
+  (gs.length?`<div class="grid">${b.groepen.map(x=>{const c=kleurHex(x.g.kleur)||'var(--muted)';
+    return `<div class="card room ploeg" style="--pc:${c}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><div class="t"><span class="pdot big"></span>${esc(x.g.naam)}</div>${staat(x.mon.length,x.nodig)}</div>
+    <div class="m">${x.n} deelnemer${x.n===1?'':'s'}</div><div class="beds">${x.mon.map(mrij).join('')||'<div class="bed free"><span>Nog geen monitor</span></div>'}</div></div>`}).join('')}
+    <div class="card room"><div class="t">Algemeen</div><div class="m">Monitoren zonder vaste groep, bv. keuken, chauffeur of volgwagen</div><div class="beds">${algemeen.map(mrij).join('')||'<div class="bed free"><span>Niemand</span></div>'}</div></div></div>`
+  :`<div class="panel"><h3>Aanwezig op deze dag <span class="lbl">${b.ms.length}</span></h3><div class="beds">${b.ms.map(mrij).join('')||'<div class="bed free"><span>Niemand</span></div>'}</div>
+    <p class="hint">Maak groepen bij <a href="#ploegen">Groepsverdeling</a> om ook per groep te zien of er genoeg monitoren zijn.</p></div>`)+
+  (weg.length?`<div class="panel" style="margin-top:14px"><h3>Niet aanwezig op deze dag <span class="lbl">${weg.length}</span></h3><div class="row" style="gap:6px">${weg.map(m=>`<span class="chip">${esc(m.naam)}</span>`).join('')}</div></div>`:'')+
+  (!cur('monitoren').length?empty('Nog geen monitoren','Voeg eerst monitoren toe.',`<button class="btn primary" data-new="monitoren">+ Eerste monitor</button>`):'');
+}
+document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.xbez)return;
+  try{await bezZet(t.dataset.xbez,kampDagOf(),t.value)}catch(err){toast('Bewaren lukte niet')}});
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
+  if(ds.xbznorm){const m=Math.round(num($('#bzM').value)),d=Math.round(num($('#bzD').value));if(m<1||d<1){toast('Vul twee getallen groter dan 0 in');return}
+    await patchRec('kampen',K().id,{norm:{m,d}});toast('Norm bewaard');return}
+  if(ds.xbzalle){if(!zeker(t))return;t.disabled=true;const d=kampDagOf();
+    try{for(const m of bezMons(d)){const g=bezGroep(m.id,d);for(const x of kampDagen())if(x!==d&&monMee(m,x)&&bezGroep(m.id,x)!==g)await bezZet(m.id,x,g)}toast('Groepen overgenomen voor alle dagen')}
+    catch(err){toast('Bewaren lukte niet')}finally{t.disabled=false}return}
+});
+
 /* ---------- 1. aanwezigheden ---------- */
 const APPEL_STD=['Vertrek','Ochtend','Middag','Avond','Terugkeer'];
 const appelMomenten=()=>[...APPEL_STD,...(K().appelExtra||[])];
@@ -1917,6 +1974,7 @@ function aandacht(){
   if(voor&&ps.length){const gm=briefGemaild();const n=ps.filter(p=>p.email&&!gm[p.id]).length;if(n)add('g',mv(n,'deelnemer kreeg','deelnemers kregen')+' de uitnodigingsbrief nog niet.','#brief')}
   const zm=ps.filter(p=>!p.email).length;if(zm&&!na)add('g',mv(zm,'deelnemer','deelnemers')+' zonder e-mailadres.','#deelnemers');
   if((voor&&tot!=null&&tot<=10)||bezig){const mat=cur('materiaal');if(!mat.length)add('g','Er is nog geen materiaallijst.','#materiaal');else{const n=mat.filter(r=>!r.ingepakt).length;if(n&&voor)add(tot<=3?'r':'g',mv(n,'ding','dingen')+' nog in te pakken.','#materiaal')}}
+  if(bezig||(voor&&tot!=null&&tot<=21)){const kd=bezTekortDagen().filter(x=>x>=today);if(kd.length)add(kort?'r':'g',kd.length===1?`Op ${fd(kd[0])} zijn er te weinig monitoren.`:`Op ${kd.length} kampdagen zijn er te weinig monitoren.`,'#bezetting')}
   if(bezig){
     const act=new Set(ps.map(p=>p.id)),vm=vinkMap('med',today);
     const moet=cur('medicatie').filter(r=>act.has(r.deelnemer)).flatMap(r=>medSlots(r.momenten).filter(s=>s!=='Indien nodig').map(s=>r.id+'|'+s));
@@ -2350,6 +2408,7 @@ maaltijden(){
 },
 brief(){return briefView()},
 aanwezig(){return aanwezigView()},
+bezetting(){return bezettingView()},
 medronde(){return medrondeView()},
 noodfiche(){return noodView()},
 attesten(){return attView()},
@@ -2522,6 +2581,7 @@ function tiles(){
     attesten:[cur('deelnemers').filter(actief).length,'attesten'],
     herinnering:[k.bijdrage?cur('deelnemers').filter(r=>actief(r)&&num(r.betaald)<num(k.bijdrage)).length:0,'nog te betalen'],
     taken:[cur('taken').filter(r=>r.klaar!=='Klaar').length,'open'],
+    bezetting:[bezTekortDagen().length,'dagen te weinig'],
     materiaal:[cur('materiaal').filter(r=>!r.ingepakt).length,'in te pakken'],
     ongevallen:[cur('ongevallen').length,'genoteerd'],
     evaluaties:[cur('evaluaties').length,'evaluaties'],
@@ -2866,6 +2926,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261127-1848 -->
+<!-- versie 20261201-1417 -->
 </body>
 </html>
