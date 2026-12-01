@@ -2601,7 +2601,7 @@ overzicht(days){
 },
 kamp(days){
   const d=VIEWS.dash(days),i=d.indexOf('<div class="stats">');
-  return `<div class="row" style="margin:0 0 4px"><a class="btn small" href="#overzicht">‹ Alle kampen</a></div>`+d.slice(0,i)+aandacht()+tiles()+kpPaneel()+docsPaneel()+d.slice(i);
+  return `<div class="row" style="margin:0 0 4px"><a class="btn small" href="#overzicht">‹ Alle kampen</a></div>`+d.slice(0,i)+kpPaneel()+aandacht()+tiles()+docsPaneel()+d.slice(i);
 },
 dash(days){
   const k=K();
@@ -3399,6 +3399,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-2015 -->
+<!-- versie 20261201-2017 -->
 </body>
 </html>
