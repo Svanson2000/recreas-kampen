@@ -243,7 +243,8 @@ button.card:hover{border-color:var(--muted)}
 .cd.today{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange) inset}
 .cd .dn{font-family:var(--display);font-weight:800;font-size:18px;line-height:1;display:flex;justify-content:space-between;align-items:center}
 .cd .dot{width:7px;height:7px;border-radius:50%;background:var(--fg)}
-.kb{height:6px;border-radius:3px;flex:none}
+.kb{flex:none;border-radius:4px;color:#fff;font-size:11px;font-weight:700;line-height:16px;height:16px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jk.ander{opacity:.62}
 .ev{font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--surface2);border-radius:4px;padding:1px 4px}
 .legend{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .calmodus{display:flex;gap:6px;margin:0 0 12px}
@@ -269,7 +270,7 @@ button.card:hover{border-color:var(--muted)}
 @media (max-width:560px){.jaar{grid-template-columns:1fr 1fr;gap:8px}.jm{padding:7px 5px;border-radius:12px}.jmkop b{font-size:14px}.jd{font-size:10.5px;border-radius:4px}.jgrid{gap:1px}.jwd{font-size:9px}}
 .legend button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 10px;font-size:13px}
 .legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
-@media (max-width:560px){.cd{min-height:58px;padding:4px}.cd .dn{font-size:15px}.ev{font-size:0;height:4px;padding:0;background:var(--muted)}}
+@media (max-width:560px){.kb{height:7px;font-size:0;padding:0}.cd{min-height:58px;padding:4px}.cd .dn{font-size:15px}.ev{font-size:0;height:4px;padding:0;background:var(--muted)}}
 .tli.cal .bx{border-left-color:var(--red)}
 /* welkom */
 .welcome{padding-block:6px 14px;display:grid;gap:8px}
@@ -982,8 +983,12 @@ const K=()=>get('kampen',curKamp)||{};
 const showFiets=()=>{const k=K();return !!k.id&&(k.fietsonderdelen==='Ja'||(k.fietsonderdelen!=='Nee'&&k.type==='Fietsvakantie'))};
 function calSchakel(){return `<div class="calmodus" role="group" aria-label="Weergave"><button class="btn small ${calModus==='jaar'?'primary':''}" data-calmodus="jaar" aria-pressed="${calModus==='jaar'}">Jaar</button><button class="btn small ${calModus==='maand'?'primary':''}" data-calmodus="maand" aria-pressed="${calModus==='maand'}">Maand</button></div>`}
 function kampDuur(k){if(!k.start)return 0;return Math.round((pd(k.eind&&k.eind>=k.start?k.eind:k.start)-pd(k.start))/864e5)+1}
+function standaardJaar(){const today=iso(new Date());const ty=Number(today.slice(0,4));const ks=data.kampen.filter(k=>k.start);
+  if(curKamp){const k=ks.find(x=>x.id===curKamp);if(k&&(k.eind||k.start)>=today)return Number(k.start.slice(0,4))}
+  if(ks.some(k=>k.start.slice(0,4)<=String(ty)&&(k.eind||k.start)>=today))return ty;
+  const nx=ks.filter(k=>k.start>today).sort((a,b)=>a.start.localeCompare(b.start))[0];return nx?Number(nx.start.slice(0,4)):ty}
 function jaarView(){
-  const today=iso(new Date());const y=calJaar||Number(today.slice(0,4));const ys=String(y);
+  const today=iso(new Date());const y=calJaar||standaardJaar();const ys=String(y);
   const kampen=data.kampen.filter(k=>k.start);const inJaar=kampen.filter(k=>k.start.slice(0,4)<=ys&&(k.eind||k.start).slice(0,4)>=ys).sort((a,b)=>a.start.localeCompare(b.start));
   const zonder=data.kampen.filter(k=>!k.start);
   const evd=new Set();for(const r of data.kalender)if(r.datum&&r.datum.slice(0,4)<=ys&&(r.tot||r.datum).slice(0,4)>=ys){let d=pd(r.datum);const e=pd(r.tot&&r.tot>=r.datum?r.tot:r.datum);while(d<=e){evd.add(iso(d));d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)}}
@@ -996,12 +1001,14 @@ function jaarView(){
     const nk=inJaar.filter(k=>k.start.slice(0,7)<=d7(m)&&(k.eind||k.start).slice(0,7)>=d7(m));
     return `<div class="jm"><button class="jmkop" data-maand="${d7(m)}"><b>${MONL[m]}</b>${nk.length?`<span>${nk.map(k=>`<i style="background:${kampColor(k.id)}"></i>`).join('')}</span>`:''}</button><div class="jgrid">${['m','d','w','d','v','z','z'].map(w=>`<span class="jwd">${w}</span>`).join('')}${c}</div></div>`};
   const d7=m=>ys+'-'+String(m+1).padStart(2,'0');
-  const lijst=inJaar.map(k=>{const n=kampDuur(k);const bezig=k.start<=today&&(k.eind||k.start)>=today,voorbij=(k.eind||k.start)<today;
-    return `<button class="jk ${k.id===curKamp?'sel':''}" data-gokamp="${esc(k.id)}" style="--kc:${kampColor(k.id)}"><i></i><span class="x"><b>${esc(k.naam)}</b><small>${esc([k.type,fd(k.start)+(k.eind&&k.eind!==k.start?' – '+fd(k.eind):''),n+' dag'+(n===1?'':'en'),k.bestemming].filter(Boolean).join(' · '))}</small></span><span class="chip ${bezig?'o':voorbij?'':'k'}">${bezig?'Nu bezig':voorbij?'Voorbij':'Komt nog'}</span></button>`}).join('');
+  const alle=[...kampen].sort((a,b)=>a.start.localeCompare(b.start));
+  const lijst=alle.map(k=>{const ander=!inJaar.includes(k);const n=kampDuur(k);const bezig=k.start<=today&&(k.eind||k.start)>=today,voorbij=(k.eind||k.start)<today;
+    return `<button class="jk ${k.id===curKamp?'sel':''} ${ander?'ander':''}" data-gokamp="${esc(k.id)}" data-start="${esc(k.start)}" style="--kc:${kampColor(k.id)}"><i></i><span class="x"><b>${esc(k.naam)}${ander?` <span class="chip">${esc(k.start.slice(0,4))}</span>`:''}</b><small>${esc([k.type,fd(k.start)+(k.eind&&k.eind!==k.start?' – '+fd(k.eind):''),n+' dag'+(n===1?'':'en'),k.bestemming].filter(Boolean).join(' · '))}</small></span><span class="chip ${bezig?'o':voorbij?'':'k'}">${bezig?'Nu bezig':voorbij?'Voorbij':'Komt nog'}</span></button>`}).join('');
   return header('Jaaroverzicht <em>'+y+'</em>','kalender')+calSchakel()+
   `<div class="calnav"><button class="btn small" data-jaar="-1" aria-label="Vorig jaar">‹ ${y-1}</button><h3>${y}</h3><button class="btn small" data-jaar="0">Dit jaar</button><button class="btn small" data-jaar="1" aria-label="Volgend jaar">${y+1} ›</button></div>
-  <div class="panel jkampen"><h3>${inJaar.length?inJaar.length+' kamp'+(inJaar.length===1?'':'en')+' in '+y:'Nog geen kampen in '+y}</h3>${inJaar.length?`<div class="jklijst">${lijst}</div>`:`<p class="hint" style="margin:0">Tik op een dag hieronder om er een kamp te plannen, of maak een kamp aan met een eerste en laatste dag.</p>`}
-  ${zonder.length?`<p class="hint" style="margin:10px 0 0">Zonder datum (staan niet in het overzicht): ${zonder.map(k=>`<button class="linkbtn" data-edit="kampen" data-id="${esc(k.id)}">${esc(k.naam)}</button>`).join(', ')}</p>`:''}</div>
+  <div class="panel jkampen"><h3>Alle kampen <span class="lbl">${data.kampen.length}</span> <small class="hint" style="font-weight:400">${inJaar.length} in ${y}</small></h3>${alle.length?`<div class="jklijst">${lijst}</div>`:''}
+  ${zonder.length?`<div class="jzonder"><p class="hint" style="margin:10px 0 6px"><b>Nog zonder datum</b> – vul een eerste en laatste dag in, dan verschijnt het kamp in de kalender:</p><div class="row" style="gap:6px">${zonder.map(k=>`<button class="btn small" data-edit="kampen" data-id="${esc(k.id)}" style="border-left:5px solid ${kampColor(k.id)}">${esc(k.naam)} · datum invullen</button>`).join('')}</div></div>`:''}
+  ${!data.kampen.length?`<p class="hint" style="margin:0">Nog geen kampen. Tik op een dag hieronder om er een kamp te plannen.</p>`:''}</div>
   <div class="jaar">${[...Array(12).keys()].map(maand).join('')}</div>
   <p class="hint">Elk kamp heeft een eigen kleur; die kies je zelf bij <b>Kamp aanpassen</b> → Kleur in het jaaroverzicht. Tik op een dag om die te openen, of op een maandnaam voor de maandkalender. Een stipje betekent dat er die dag iets in de kalender staat.</p>`}
 const KAMP_PAL=['Blauw','Oranje','Groen','Paars','Roze','Turquoise','Geel','Rood','Lichtblauw','Bruin'];
@@ -2436,7 +2443,7 @@ kalender(){
     const ks=kampen.filter(k=>k.start<=d&&(k.eind||k.start)>=d);
     const ev=[...data.kalender.filter(r=>r.datum<=d&&(r.tot||r.datum)>=d),...data.vergaderingen.filter(r=>r.datum===d)];
     const has=curKamp&&dayItems(d).some(x=>x.c!=='cal');
-    cells+=`<button class="cd ${ins?'':'out'} ${d===today?'today':''}" data-cal="${d}" aria-label="${esc(fdl(d))}"><span class="dn num">${dt.getDate()}${has?'<i class="dot" title="Planning"></i>':''}</span>${ks.map(k=>`<span class="kb" style="background:${kampColor(k.id)}" title="${esc(k.naam)}"></span>`).join('')}${ev.slice(0,3).map(r=>`<span class="ev">${esc(r.titel)}</span>`).join('')}${ev.length>3?`<span class="ev">+${ev.length-3}</span>`:''}</button>`;
+    cells+=`<button class="cd ${ins?'':'out'} ${d===today?'today':''}" data-cal="${d}" aria-label="${esc(fdl(d))}"><span class="dn num">${dt.getDate()}${has?'<i class="dot" title="Planning"></i>':''}</span>${ks.map(k=>`<span class="kb" style="background:${kampColor(k.id)}" title="${esc(k.naam)}">${d===k.start||dt.getDay()===1||dt.getDate()===1?esc(k.naam):'&nbsp;'}</span>`).join('')}${ev.slice(0,3).map(r=>`<span class="ev">${esc(r.titel)}</span>`).join('')}${ev.length>3?`<span class="ev">+${ev.length-3}</span>`:''}</button>`;
   }
   const up=[...data.kalender.filter(r=>(r.tot||r.datum)>=today).map(r=>({d:r.datum,t:r.titel,s:[r.soort,r.kamp?nameOf('kampen',r.kamp):'Algemeen'].filter(Boolean).join(' · '),col:'kalender',id:r.id})),
     ...data.vergaderingen.filter(r=>r.datum>=today).map(r=>({d:r.datum,t:r.titel,s:['Vergadering',nameOf('kampen',r.kamp)].filter(Boolean).join(' · '),col:'vergaderingen',id:r.id})),
@@ -2957,7 +2964,7 @@ document.addEventListener('click',async e=>{
   if(ds.calmodus){calModus=ds.calmodus;if(calModus==='maand'&&calJaar&&!calM)calM=calJaar+'-01';render();return}
   if(ds.maand){calM=ds.maand;calModus='maand';render();return}
   if(ds.jaar!==undefined){const ty=Number(iso(new Date()).slice(0,4));calJaar=ds.jaar==='0'?ty:(calJaar||ty)+Number(ds.jaar);render();return}
-  if(ds.gokamp){setKamp(ds.gokamp);if(ds.start)calM=ds.start.slice(0,7);closeForm();render();if(view!=='overzicht')toast('Kamp gekozen: '+nameOf('kampen',ds.gokamp));return}
+  if(ds.gokamp){setKamp(ds.gokamp);if(ds.start){calM=ds.start.slice(0,7);calJaar=Number(ds.start.slice(0,4))}closeForm();render();if(view!=='overzicht')toast('Kamp gekozen: '+nameOf('kampen',ds.gokamp));return}
   if(ds.verdeel){const gs=cur('ploegen');if(!gs.length)return;t.disabled=true;const dl=cur('deelnemers').filter(actief);const n={};gs.forEach(g=>n[g.id]=dl.filter(p=>p.ploeg===g.id).length);
     const rest=dl.filter(p=>!ploegVan(p)).sort(()=>Math.random()-.5);for(const p of rest){const g=gs.reduce((a,b)=>n[b.id]<n[a.id]?b:a);n[g.id]++;await patchRec('deelnemers',p.id,{ploeg:g.id})}toast(rest.length+' deelnemers verdeeld');return}
   if(ds.catopen){const i=ds.catopen.indexOf('|');showCat(ds.catopen.slice(0,i),ds.catopen.slice(i+1));return}
@@ -3081,6 +3088,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-1632 -->
+<!-- versie 20261201-1635 -->
 </body>
 </html>
