@@ -1569,7 +1569,6 @@ async function bezMee(mid,d,mee){const m=get('monitoren',mid);if(!m)return;const
 function bezettingView(){
   const k=K(),ds=kampDagen(),nm=bezNorm();
   if(!ds.length)return header('Bezetting per dag','')+empty('Nog geen kampdata','Vul eerst de start- en einddatum van het kamp in.',`<button class="btn primary" data-edit="kampen" data-id="${esc(k.id)}">Vul de data in</button>`);
-  if(!cur('monitoren').length)return header('Bezetting per dag','')+empty('Nog geen monitoren','Voeg eerst monitoren toe aan de Monitorenlijst.',`<button class="btn primary" data-new="monitoren">+ Eerste monitor</button>`);
   const wd=ds;
   const gs=cur('ploegen').sort(byName),alleM=cur('monitoren').sort(byName),info=Object.fromEntries(wd.map(d=>[d,bezDag(d)]));
   const DAG=['zo','ma','di','wo','do','vr','za'];
@@ -1583,6 +1582,7 @@ function bezettingView(){
       ${ander.length?`<optgroup label="Zit al in een andere groep (verplaatsen)">${ander.map(m=>opt(m,nameOf('ploegen',bezGroep(m.id,d)))).join('')}</optgroup>`:''}
       ${weg.length?`<optgroup label="Gaat die dag niet mee (toevoegen)">${weg.map(m=>opt(m)).join('')}</optgroup>`:''}
       ${bankNietInKamp().length?`<optgroup label="Uit de algemene monitorenlijst (nieuw in dit kamp)">${bankNietInKamp().map(b=>`<option value="bank:${esc(b.id)}">${esc(b.naam)}${b.functie?' – '+esc(b.functie):''}</option>`).join('')}</optgroup>`:''}
+      <optgroup label="Staat nog nergens"><option value="nieuw">+ Nieuwe monitor toevoegen…</option></optgroup>
     </select></label>`};
   const naamKaart=(m,d,groep)=>`<div class="bzm"><span><b>${esc(m.naam)}</b>${m.functie||m.ehbo==='Ja'?`<small>${esc([m.functie,m.ehbo==='Ja'?'EHBO':''].filter(Boolean).join(' · '))}</small>`:''}</span><button class="bzx" data-xbzweg="${esc(m.id)}" data-dag="${d}" data-groep="${esc(groep)}" aria-label="${esc(m.naam)} ${groep?'uit deze groep halen':'niet aanwezig op '+fd(d)}" title="${groep?'Uit deze groep (naar Algemeen)':'Gaat deze dag niet mee'}">×</button></div>`;
   const cel=(d,groep,nodig)=>{const b=info[d];const mon=b.ms.filter(m=>bezGroep(m.id,d)===groep);const open=Math.max(0,nodig-mon.length);
@@ -1596,6 +1596,7 @@ function bezettingView(){
   `<p class="hint">Elke kolom is een kampdag. Een <b>rood vakje</b> betekent dat er nog iemand nodig is: tik erop en kies een monitor uit de lijst. Met × haal je iemand weg.</p>
   <div class="panel bznorm"><span>Norm voor ${esc(k.type||'dit kamp')}: <b>${nm.m}</b> monitoren per <b>${nm.d}</b> deelnemers${nm.eigen?'':' <span class="hint" style="margin:0">(standaard)</span>'}${cur('deelnemers').filter(actief).length?` · ${tekortDagen.length?`<b style="color:var(--red)">${tekortDagen.length} dag${tekortDagen.length===1?'':'en'} met te weinig</b>`:'<b style="color:var(--ok)">alle dagen in orde ✓</b>'}`:''}</span>
    <span class="row" style="gap:6px;align-items:center"><input id="bzM" type="number" min="1" value="${nm.m}" aria-label="Aantal monitoren"> per <input id="bzD" type="number" min="1" value="${nm.d}" aria-label="Aantal deelnemers"> <button class="btn small" data-xbznorm="1">Bewaar</button></span></div>
+  ${!cur('monitoren').length?`<p class="hint" style="margin:0 0 6px">Nog geen monitoren in dit kamp. Tik op een vakje <b>+ Monitor</b> en kies iemand uit de algemene monitorenlijst${data.monbank.length?'':' (die is nog leeg: kies dan “Nieuwe monitor toevoegen”)'}.</p>`:''}
   ${ds.length>5?`<p class="hint" style="margin:0 0 6px">${ds.length} kampdagen · schuif opzij om alle dagen te zien.</p>`:''}
   <div class="bzwrap"><div class="bzgrid" style="--dagen:${wd.length}">
    <div class="bzhoek"></div>${wd.map(kop).join('')}
@@ -1605,7 +1606,9 @@ function bezettingView(){
   ${gs.length?'':`<p class="hint">Tip: maak groepen bij <a href="#ploegen">Groepsverdeling</a>, dan zie je per groep hoeveel monitoren er nodig zijn.</p>`}`;
 }
 document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.xbzkies||!t.value)return;
-  const d=t.dataset.xbzkies,groep=t.dataset.groep||'';let mid=t.value;t.disabled=true;
+  const d=t.dataset.xbzkies,groep=t.dataset.groep||'';let mid=t.value;
+  if(mid==='nieuw'){t.value='';const b=document.createElement('button');b.dataset.new='monitoren';b.hidden=true;document.body.appendChild(b);b.click();b.remove();return}
+  t.disabled=true;
   try{if(mid.startsWith('bank:'))mid=await bankNaarKamp(mid.slice(5),curKamp,{aanwezig:'Enkele dagen',dagen:[d]});else await bezMee(mid,d,true);await bezZet(mid,d,groep);toast(nameOf('monitoren',mid)+' staat op '+fd(d))}catch(err){toast('Bewaren lukte niet')}});
 document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
 
@@ -3020,6 +3023,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-1457 -->
+<!-- versie 20261201-1501 -->
 </body>
 </html>
