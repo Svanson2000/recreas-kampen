@@ -932,7 +932,7 @@ const COLS=Object.keys(SCHEMA);
 const SCOPED=COLS.filter(c=>!SCHEMA[c].global);
 const phKey=col=>(SCHEMA[col]?.fields.find(f=>f.t==='photo')||{}).k;
 const MENU=[
-  ['deelnemers','Algemene deelnemerslijst',[['leden','Algemene deelnemerslijst'],['deelnemers','Deelnemerslijst dit kamp',0,'kamp'],['aanwezig','Aanwezigheden'],['kamers','Kamerverdeling'],['ploegen','Groepsverdeling'],['fietsen','Fietsen',1],],'Deelnemers'],
+  ['deelnemers','Algemene deelnemerslijst',[['leden','Algemene deelnemerslijst'],['deelnemers','Deelnemerslijst dit kamp',0,'kamp'],['aanwezig','Aanwezigheden',0,'kamp'],['kamers','Kamerverdeling',0,'kamp'],['ploegen','Groepsverdeling',0,'kamp'],['fietsen','Fietsen',1,'kamp']],'Deelnemers'],
   ['zorg','Zorg',[['medicatie','Medicatiefiches'],['medronde','Medicatie geven'],['ongevallen','EHBO-logboek'],['noodfiche','Noodfiche'],['contacten','Noodnummers & contacten']]],
   ['kalender','Jaaroverzicht',[['kalender','Jaaroverzicht'],['planning','Dagplanning'],['maaltijden','Maaltijden'],['ritten','Fietsritten',1],['locaties','Locatie']]],
   ['socials','Communicatie',[['brief','Uitnodigingsbrief'],['mails','Mails'],['blog','Blog voor ouders'],['chat','WhatsApp']]],
@@ -1234,7 +1234,7 @@ function render(){
   const k=K();const fiets=showFiets();
   const grp=MENU.find(g=>g[0]===view||g[2].some(s=>s[0]===view))||null;
   $('#tabs').innerHTML=`<a href="#overzicht" class="hometab" ${view==='overzicht'?'aria-current="page"':''}>${ico('home')}<span>Start</span></a>`+MENU.map(g=>`<a href="#${(g[2].find(s=>!s[2]||fiets)||[g[0]])[0]}" ${g===grp?'aria-current="page"':''}>${ico(g[0])}${g[3]?`<span class="lang">${g[1]}</span><span class="kort">${g[3]}</span>`:`<span>${g[1]}</span>`}</a>`).join('');
-  const subs=grp?grp[2].filter(s=>(!s[2]||fiets)&&(!s[3]||s[0]===view)):[];const st=$('#subtabs');
+  const inKampSub=!!grp&&grp[2].some(s=>s[0]===view&&s[3]);const subs=grp?grp[2].filter(s=>(!s[2]||fiets)&&(inKampSub?!!s[3]:!s[3])):[];const st=$('#subtabs');
   st.hidden=subs.length<2;st.innerHTML=subs.map(([id,l])=>`<a href="#${id}" ${id===view?'aria-current="page"':''}>${l}</a>`).join('');
   $('#kampType').textContent=k.type||'Kampen';
   const ks=[...data.kampen].sort((a,b)=>(b.start||'').localeCompare(a.start||''));
@@ -3102,6 +3102,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-1646 -->
+<!-- versie 20261201-1648 -->
 </body>
 </html>
