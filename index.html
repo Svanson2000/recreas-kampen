@@ -1183,7 +1183,7 @@ let pendingImport=null;
 async function addLeden(names){const have=new Set(data.leden.map(l=>normN(l.naam)));let n=0,dub=0;
   for(const nm of names){if(have.has(normN(nm))){dub++;continue}have.add(normN(nm));await saveRec('leden',null,{naam:nm});n++}
   toast(n+' toegevoegd'+(dub?' · '+dub+' stonden er al':''))}
-function route(){const h=location.hash.slice(1);bankOpen=false;view=TABS.some(t=>t[0]===h)?h:'overzicht';render();window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);bankOpen=false;if(['medronde','medicatie','noodfiche'].includes(h))setTimeout(medVulAan,50);view=TABS.some(t=>t[0]===h)?h:'overzicht';render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
 /* ---------- dagen ---------- */
@@ -1739,6 +1739,21 @@ function aanwezigView(){
   :empty('Nog geen deelnemers','Voeg eerst deelnemers toe aan dit kamp.'));
 }
 
+
+/* medicatie automatisch tussen de algemene lijst (medische fiche) en het kamp */
+const medKey=m=>normN(m&&m.middel||'');
+const lidVan=p=>p?(p.lid&&get('leden',p.lid))||data.leden.find(l=>normN(l.naam)===normN(p.naam))||null:null;
+let medSyncBezig=false;
+async function medUitLeden(kid){if(!kid||medSyncBezig)return 0;medSyncBezig=true;let n=0;
+  try{for(const p of data.deelnemers.filter(x=>x.kamp===kid&&actief(x))){const l=lidVan(p);if(!l||!Array.isArray(l.medicatie))continue;
+    const have=new Set(data.medicatie.filter(m=>m.deelnemer===p.id).map(medKey));
+    for(const m of l.medicatie){const key=medKey(m);if(!key||have.has(key))continue;const mv={deelnemer:p.id,kamp:kid};MED_F.forEach(([x])=>mv[x]=m[x]||'');await saveRec('medicatie',null,mv);have.add(key);n++}}}
+  catch(e){}finally{medSyncBezig=false}return n}
+async function medNaarLid(did){try{const p=get('deelnemers',did);const l=lidVan(p);if(!l)return;const oud=Array.isArray(l.medicatie)?l.medicatie:[];const have=new Set(oud.map(medKey));
+  const nieuw=data.medicatie.filter(m=>m.deelnemer===did&&medKey(m)&&!have.has(medKey(m))).map(m=>{const o={};MED_F.forEach(([x])=>o[x]=m[x]||'');return o});
+  if(nieuw.length)await patchRec('leden',l.id,{medicatie:[...oud,...nieuw]})}catch(e){}}
+async function medVulAan(){const n=await medUitLeden(curKamp);if(n){toast(n+(n===1?' medicijn':' medicijnen')+' overgenomen uit de medische fiches van de deelnemers');render()}}
+
 /* ---------- 2. medicatie geven ---------- */
 function medTijd(x){x=String(x).trim();const m=x.match(/^(\d{1,2})\s*(?:[:.hu]\s*(\d{2})?)?\s*(?:uur)?$/i);if(m&&+m[1]<24)return String(+m[1]).padStart(2,'0')+':'+(m[2]||'00');return x.charAt(0).toUpperCase()+x.slice(1)}
 const medNodig=s=>/nood|nodig|pijn|koorts|klacht|aanval/i.test(s);
@@ -1749,7 +1764,9 @@ function medVolg(s){if(/^\d\d:\d\d$/.test(s))return s;const l=s.toLowerCase();
   if(/ontbijt|ochtend|morgen|opstaan|nuchter/.test(l))return '08:00';if(/namiddag|vieruur|tussendoor/.test(l))return '16:00';
   if(/middag|lunch/.test(l))return '12:30';if(/avond|diner|souper/.test(l))return '19:00';if(/slapen|bed|nacht/.test(l))return '21:30';
   if(/eten|maaltijd/.test(l))return '12:31';return '97'}
+const medGedaan=new Set();
 function medrondeView(){
+  if(mode!=='laden'&&curKamp&&!medGedaan.has(curKamp)){medGedaan.add(curKamp);setTimeout(medVulAan,50)}
   const d=kampDagOf();const act=new Set(cur('deelnemers').filter(actief).map(p=>p.id));
   const meds=cur('medicatie').filter(r=>act.has(r.deelnemer));const vm=vinkMap('med',d);const groepen={};
   meds.forEach(r=>medSlots(r.momenten).forEach(s=>(groepen[s]=groepen[s]||[]).push(r)));
@@ -1757,7 +1774,7 @@ function medrondeView(){
   const moet=slots.filter(s=>s!=='Indien nodig').flatMap(s=>groepen[s].map(r=>r.id+'|'+s));const gedaan=moet.filter(x=>vm.has(x)).length;
   const pn=r=>nameOf('deelnemers',r.deelnemer);
   return header('Medicatie geven','')+
-  `<p class="hint">Per tijdstip wie wat moet krijgen. Vink af zodra het gegeven is: zo vergeet niemand iets en krijgt niemand iets twee keer. De tijdstippen komen uit de medicatiefiches (veld “Wanneer”, bv. <i>08:00, 20:00</i> of <i>bij het ontbijt</i>).</p>`+dagRij()+
+  `<p class="hint">Wordt vanzelf ingevuld met de medicatie van de deelnemers van dit kamp (hun medische fiche, ook die uit de algemene deelnemerslijst). Per tijdstip wie wat moet krijgen. Vink af zodra het gegeven is: zo vergeet niemand iets en krijgt niemand iets twee keer. De tijdstippen komen uit de medicatiefiches (veld “Wanneer”, bv. <i>08:00, 20:00</i> of <i>bij het ontbijt</i>).</p>`+dagRij()+
   (meds.length?`<div class="panel xteller${gedaan===moet.length?' vol':''}"><div><b class="num">${gedaan} / ${moet.length}</b> gegeven · ${esc(fdl(d))}</div><div class="xprog"><i style="width:${moet.length?Math.round(gedaan/moet.length*100):100}%"></i></div></div>`+
    slots.map(s=>{const rs=[...groepen[s]].sort((a,b)=>pn(a).localeCompare(pn(b),'nl'));const k=rs.filter(r=>vm.has(r.id+'|'+s)).length;
     return `<div class="panel xslot"><div class="head" style="margin:0 0 8px"><h3 style="margin:0;flex:1">${esc(s)}</h3><span class="lbl">${s==='Indien nodig'?k+' keer gegeven':k+' / '+rs.length}</span></div>
@@ -3274,7 +3291,8 @@ document.addEventListener('submit',async e=>{
   try{
     const isNewKamp=form.col==='kampen'&&!form.id;
     const nid=await saveRec(form.col,form.id,vals);
-    if(form.col==='deelnemers'){await saveMeds(nid);await lidVanDeelnemer(nid,vals)}
+    if(form.col==='deelnemers'){await saveMeds(nid);await lidVanDeelnemer(nid,vals);await medNaarLid(nid)}
+    if(form.col==='leden'){const today=iso(new Date());for(const k of data.kampen.filter(k=>(k.eind||k.start||'9')>=today))await medUitLeden(k.id)}
     if(form.col==='monitoren')await bankVanMonitor(nid,vals);
     if(form.col==='monbank'&&form.id)await bankNaarKampen(form.id,vals);
     if(isNewKamp){pendingKamp=nid;setKamp(nid);if(vals.start)calM=vals.start.slice(0,7);if(view==='overzicht')location.hash='#kamp'}
@@ -3341,6 +3359,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-1959 -->
+<!-- versie 20261201-2004 -->
 </body>
 </html>
