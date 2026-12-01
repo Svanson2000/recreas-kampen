@@ -1163,7 +1163,7 @@ let pendingImport=null;
 async function addLeden(names){const have=new Set(data.leden.map(l=>normN(l.naam)));let n=0,dub=0;
   for(const nm of names){if(have.has(normN(nm))){dub++;continue}have.add(normN(nm));await saveRec('leden',null,{naam:nm});n++}
   toast(n+' toegevoegd'+(dub?' · '+dub+' stonden er al':''))}
-function route(){const h=location.hash.slice(1);view=TABS.some(t=>t[0]===h)?h:'overzicht';render();window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);bankOpen=false;view=TABS.some(t=>t[0]===h)?h:'overzicht';render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
 /* ---------- dagen ---------- */
@@ -1597,12 +1597,12 @@ async function bankVul(){let n=0;const per=new Map();
   return n}
 let bankOpen=false;
 function bankKiesPaneel(){
-  if(!curKamp)return '';const vrij=bankNietInKamp(),los=bankLos().length;const open=bankOpen||!cur('monitoren').length;
+  if(!curKamp)return '';const vrij=bankNietInKamp(),los=bankLos().length;const open=bankOpen;
   if(!data.monbank.length&&!los)return '';
-  return `<div class="panel bankkies"><div class="head" style="margin:0"><h3 style="margin:0;flex:1">Kies uit de algemene monitorenlijst ${vrij.length?`<span class="lbl">${vrij.length}</span>`:''}</h3>
-    ${vrij.length?`<button class="btn small" data-xbankopen="1" aria-expanded="${open}">${open?'Verberg':'Toon'}</button>`:''}<a class="btn small" href="#monbank">Naar de lijst</a></div>
+  return `<div class="panel bankkies"><div class="head" style="margin:0"><h3 style="margin:0;flex:1">Monitor toevoegen</h3>
+    ${vrij.length?`<button class="btn small ${open?'':'primary'}" data-xbankopen="1" aria-expanded="${open}">${open?'Sluit de keuzelijst':'+ Kies uit de algemene lijst'}</button>`:''}<a class="btn small" href="#monbank">Naar de lijst</a></div>
     ${los?`<p class="hint" style="margin:8px 0 0">${los} monitor${los===1?'':'en'} uit je kampen ${los===1?'staat':'staan'} nog niet in de algemene lijst. <button class="btn small" data-xbankvul="1">Neem ze over</button></p>`:''}
-    ${!vrij.length?'<p class="hint" style="margin:8px 0 0">Iedereen uit de algemene lijst zit al in dit kamp.</p>':open?`<p class="hint" style="margin:8px 0">Tik op een naam om die monitor aan dit kamp toe te voegen (gaat mee: hele kamp; dat pas je daarna aan).</p><div class="row" style="gap:6px">${vrij.map(b=>`<button class="btn small" data-banknaar="${esc(curKamp)}" data-bank="${esc(b.id)}">+ ${esc(b.naam)}${b.functie?` <small style="font-weight:400;opacity:.7">${esc(b.functie)}</small>`:''}</button>`).join('')}</div>`:''}</div>`;
+    ${!vrij.length?'<p class="hint" style="margin:8px 0 0">Iedereen uit de algemene lijst zit al in dit kamp.</p>':!open?'<p class="hint" style="margin:8px 0 0">Hieronder staan alleen de monitoren die meegaan op dit kamp.</p>':open?`<p class="hint" style="margin:8px 0">Tik op een naam om die monitor aan dit kamp toe te voegen (gaat mee: hele kamp; dat pas je daarna aan).</p><div class="row" style="gap:6px">${vrij.map(b=>`<button class="btn small" data-banknaar="${esc(curKamp)}" data-bank="${esc(b.id)}">+ ${esc(b.naam)}${b.functie?` <small style="font-weight:400;opacity:.7">${esc(b.functie)}</small>`:''}</button>`).join('')}</div>`:''}</div>`;
 }
 function monbankView(){
   const ql=normN(q);const all=[...data.monbank].sort(byName);const list=all.filter(b=>!ql||normN(Object.values(b).join(' ')).includes(ql));
@@ -1615,7 +1615,7 @@ function monbankView(){
   (list.length?`<div class="grid">${list.map(card).join('')}</div>`:empty(q?'Niemand gevonden':'De lijst is nog leeg',q?'Probeer een andere zoekterm.':'Voeg monitoren toe met de rode knop.'));
 }
 document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
-  if(ds.xbankopen){bankOpen=!(bankOpen||!cur('monitoren').length);if(!bankOpen&&!cur('monitoren').length)bankOpen=false;render();return}
+  if(ds.xbankopen){bankOpen=!bankOpen;render();return}
   if(ds.xbankvul){t.disabled=true;try{const n=await bankVul();toast(n+' monitor'+(n===1?'':'en')+' toegevoegd aan de algemene lijst')}catch(err){toast('Overnemen lukte niet');t.disabled=false}return}
   if(ds.banknaar){t.disabled=true;try{await bankNaarKamp(ds.bank,ds.banknaar);toast(nameOf('monbank',ds.bank)+' zit nu in '+nameOf('kampen',ds.banknaar))}catch(err){toast('Toevoegen lukte niet');t.disabled=false}return}
 });
@@ -3110,6 +3110,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-1759 -->
+<!-- versie 20261201-1802 -->
 </body>
 </html>
