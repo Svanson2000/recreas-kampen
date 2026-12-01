@@ -666,7 +666,7 @@ nav.tabs a.hometab{font-size:13.5px;padding:8px 14px}
 <header class="top">
   <div class="wrap">
     <div class="brand">
-      <a class="home" href="#overzicht" aria-label="Naar de startpagina"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div class="grow"><h1 class="wm" aria-label="S-Sport Recreas"><span>S·SPORT</span><i>//</i><span>RECREAS</span></h1><div class="tag" id="kampType">Kampen</div></div></a>
+      <a class="home" href="#overzicht" aria-label="Naar de startpagina"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div class="grow"><h1 class="wm" aria-label="S-Sport Recreas"><span>S·SPORT</span><i>//</i><span>RECREAS</span></h1><div class="tag" id="kampType">Sportieve vakanties</div></div></a>
       <div class="sync" id="sync"><i></i><span>Laden</span></div>
       <button type="button" class="btn small primary savebtn" data-backup="1" title="Bewaar alle gegevens en foto's als bestand op deze computer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/></svg><span>Opslaan</span></button>
     </div>
@@ -1236,7 +1236,7 @@ function render(){
   $('#tabs').innerHTML=`<a href="#overzicht" class="hometab" ${view==='overzicht'||view==='kamp'?'aria-current="page"':''}>${ico('home')}<span>Start</span></a>`+MENU.map(g=>`<a href="#${(g[2].find(s=>!s[2]||fiets)||[g[0]])[0]}" ${g===grp?'aria-current="page"':''}>${ico(g[0])}${g[3]?`<span class="lang">${g[1]}</span><span class="kort">${g[3]}</span>`:`<span>${g[1]}</span>`}</a>`).join('');
   const inKampSub=!!grp&&grp[2].some(s=>s[0]===view&&s[3]);const subs=grp?grp[2].filter(s=>(!s[2]||fiets)&&(inKampSub?!!s[3]:!s[3])):[];const st=$('#subtabs');
   st.hidden=subs.length<2;st.innerHTML=subs.map(([id,l])=>`<a href="#${id}" ${id===view?'aria-current="page"':''}>${l}</a>`).join('');
-  $('#kampType').textContent=k.type||'Kampen';
+  $('#kampType').textContent='Sportieve vakanties';
   const ks=[...data.kampen].sort((a,b)=>(b.start||'').localeCompare(a.start||''));
   $('#kampSel').innerHTML=(ks.length?'':'<option value="">Nog geen kamp</option>')+ks.map(x=>`<option value="${esc(x.id)}" ${x.id===curKamp?'selected':''}>${esc(x.naam)}${x.start?' · '+esc(pd(x.start).getFullYear()):''}</option>`).join('')+`<option value="__new">+ Nieuw kamp…</option>`;
   $('#tripSub').textContent=[k.bestemming,k.start?fd(k.start)+(k.eind?' – '+fd(k.eind):''):''].filter(Boolean).join(' · ');
@@ -3110,6 +3110,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-1802 -->
+<!-- versie 20261201-1805 -->
 </body>
 </html>
