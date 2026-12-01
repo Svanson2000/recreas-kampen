@@ -952,7 +952,7 @@ const phKey=col=>(SCHEMA[col]?.fields.find(f=>f.t==='photo')||{}).k;
 const MENU=[
   ['deelnemers','Algemene deelnemerslijst',[['leden','Algemene deelnemerslijst'],['deelnemers','Deelnemerslijst dit kamp',0,'kamp'],['kamers','Kamerverdeling',0,'kamp'],['ploegen','Groepsverdeling',0,'kamp'],['fietsen','Fietsen',1,'kamp']],'Deelnemers'],
   ['zorg','Zorg',[['medronde','Medicatie geven'],['ongevallen','EHBO-logboek'],['contacten','Noodnummers & contacten']]],
-  ['kalender','Jaaroverzicht',[['kalender','Jaaroverzicht'],['planning','Dagplanning'],['maaltijden','Maaltijden'],['ritten','Fietsritten',1],['kampplaats','Kampplaats',0,'kamp'],['locaties','Locatie']]],
+  ['kalender','Jaaroverzicht',[['kalender','Jaaroverzicht'],['kampplaats','Kampplaats',0,'kamp'],['planning','Dagplanning',0,'kamp'],['maaltijden','Maaltijden',0,'kamp'],['ritten','Fietsritten',1,'kamp'],['locaties','Locatie',0,'kamp']]],
   ['socials','Communicatie',[['brief','Uitnodigingsbrief'],['mails','Mails'],['blog','Blog voor ouders'],['chat','WhatsApp']]],
   ['boekhouding','Boekhouding',[['boekhouding','Balans'],['rekeningen','Rekeningen'],['herinnering','Betalingsherinnering']]],
   ['monbank','Algemene monitorenlijst',[['monbank','Algemene monitorenlijst'],['monitoren','Monitorenlijst dit kamp'],['bezetting','Bezetting per dag'],['activiteiten','Activiteitenverdeling'],['taken','Takenlijst'],['materiaal','Materiaallijst'],['vergaderingen','Vergaderingen'],['evaluaties','Evaluatie']],'Monitoren'],
@@ -1255,8 +1255,9 @@ function render(){
   if(mode!=='laden')pickKamp();
   const k=K();const fiets=showFiets();
   const grp=MENU.find(g=>g[0]===view||g[2].some(s=>s[0]===view))||(DOCS_GRP[2].some(s=>s[0]===view)?DOCS_GRP:null);
-  $('#tabs').innerHTML=`<a href="#overzicht" class="hometab" ${view==='overzicht'||view==='kamp'||view==='kampplaats'||grp===DOCS_GRP?'aria-current="page"':''}>${ico('home')}<span>Start</span></a>`+MENU.map(g=>`<a href="#${(g[2].find(s=>!s[2]||fiets)||[g[0]])[0]}" ${g===grp&&view!=='kampplaats'?'aria-current="page"':''}>${ico(g[0])}${g[3]?`<span class="lang">${g[1]}</span><span class="kort">${g[3]}</span>`:`<span>${g[1]}</span>`}</a>`).join('');
-  const inKampSub=!!grp&&grp[2].some(s=>s[0]===view&&s[3]);const subs=grp?grp[2].filter(s=>(!s[2]||fiets)&&(inKampSub?!!s[3]:!s[3])):[];const st=$('#subtabs');
+  const inKampSub=!!grp&&grp[2].some(s=>s[0]===view&&s[3]);
+  $('#tabs').innerHTML=`<a href="#overzicht" class="hometab" ${view==='overzicht'||view==='kamp'||inKampSub||grp===DOCS_GRP?'aria-current="page"':''}>${ico('home')}<span>Start</span></a>`+MENU.map(g=>`<a href="#${(g[2].find(s=>!s[2]||fiets)||[g[0]])[0]}" ${g===grp&&!inKampSub?'aria-current="page"':''}>${ico(g[0])}${g[3]?`<span class="lang">${g[1]}</span><span class="kort">${g[3]}</span>`:`<span>${g[1]}</span>`}</a>`).join('');
+  const subs=grp?grp[2].filter(s=>(!s[2]||fiets)&&(inKampSub?!!s[3]:!s[3])):[];const st=$('#subtabs');
   st.hidden=subs.length<2;st.innerHTML=subs.map(([id,l])=>`<a href="#${id}" ${id===view?'aria-current="page"':''}>${l}</a>`).join('');
   $('#kampType').textContent='Sportieve vakanties';
   const ks=[...data.kampen].sort((a,b)=>(b.start||'').localeCompare(a.start||''));
@@ -3492,6 +3493,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-2034 -->
+<!-- versie 20261201-2115 -->
 </body>
 </html>
