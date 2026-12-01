@@ -71,6 +71,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backgroun
 .savebtn{display:inline-flex;align-items:center;gap:6px;margin-left:auto;flex:none}.savebtn .ico{width:16px;height:16px}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block}
 .sync.ok i{background:var(--ok)} .sync.err i{background:var(--red)}
+nav.tabs span.kort{display:none}
 nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
 nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs a{flex:none;text-decoration:none;color:var(--muted);font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:15px;padding:7px 12px;border-radius:999px;border:1px solid transparent}
@@ -540,6 +541,7 @@ nav.tabs a.hometab{font-size:13.5px;padding:8px 14px}
     padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
   nav.tabs a,nav.tabs a.hometab{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;padding:6px 2px;font-size:10.5px;border-radius:12px;text-align:center}
   nav.tabs a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  nav.tabs a span.lang{display:none}nav.tabs a span.kort{display:block}
   nav.tabs a .ico{width:23px;height:23px}
   nav.tabs a[aria-current="page"]{background:var(--glow);color:var(--orange)}
   main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
@@ -582,6 +584,7 @@ nav.tabs a.hometab{font-size:13.5px;padding:8px 14px}
 .micon .ico{width:26px;height:26px}
 .m-monitoren .micon,.m-boekhouding .micon{background:var(--tealglow);color:var(--teal)}
 .m-zorg .micon{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.m-monbank .micon{background:var(--tealglow);color:var(--teal)}
 .m-kalender .micon,.m-socials .micon,.m-algvergaderingen .micon{background:var(--purpleglow);color:var(--purple)}
 .mainhead .n{font-size:20px;text-transform:none;letter-spacing:-.005em;line-height:1.1;grid-column:2}
 .mainhead .c{font-family:var(--body);font-size:13px;text-transform:none;letter-spacing:0;grid-column:2}
@@ -906,11 +909,12 @@ const phKey=col=>(SCHEMA[col]?.fields.find(f=>f.t==='photo')||{}).k;
 const MENU=[
   ['deelnemers','Deelnemers',[['deelnemers','Deelnemerslijst'],['aanwezig','Aanwezigheden'],['kamers','Kamerverdeling'],['ploegen','Groepsverdeling'],['fietsen','Fietsen',1],['leden','Algemene lijst']]],
   ['zorg','Zorg',[['medicatie','Medicatiefiches'],['medronde','Medicatie geven'],['ongevallen','EHBO-logboek'],['noodfiche','Noodfiche'],['contacten','Noodnummers & contacten']]],
-  ['monitoren','Monitoren',[['monitoren','Monitorenlijst'],['monbank','Algemene monitorenlijst'],['bezetting','Bezetting per dag'],['activiteiten','Activiteitenverdeling'],['taken','Takenlijst'],['materiaal','Materiaallijst'],['vergaderingen','Vergaderingen'],['evaluaties','Evaluatie']]],
+  ['monitoren','Monitoren',[['monitoren','Monitorenlijst dit kamp'],['bezetting','Bezetting per dag'],['activiteiten','Activiteitenverdeling'],['taken','Takenlijst'],['materiaal','Materiaallijst'],['vergaderingen','Vergaderingen'],['evaluaties','Evaluatie']]],
   ['kalender','Programma',[['kalender','Kalender'],['planning','Dagplanning'],['maaltijden','Maaltijden'],['ritten','Fietsritten',1],['locaties','Locatie']]],
   ['socials','Communicatie',[['brief','Uitnodigingsbrief'],['mails','Mails'],['blog','Blog voor ouders'],['chat','WhatsApp']]],
   ['boekhouding','Boekhouding',[['boekhouding','Balans'],['rekeningen','Rekeningen'],['herinnering','Betalingsherinnering'],['attesten','Attesten']]],
-  ['algvergaderingen','Algemene vergadering',[]]];
+  ['monbank','Algemene monitorenlijst',[],'Alle mon.'],
+  ['algvergaderingen','Algemene vergadering',[],'Vergader.']];
 const TABS=[['overzicht','Start'],...MENU.flatMap(g=>g[2].length?g[2]:[[g[0],g[1]]])];
 let actFilter='';
 const MEAL_TIME={Ontbijt:'08:00',Middagmaal:'12:30',Lunch:'12:30',Picknick:'12:30',Tussendoortje:'16:00',Vieruurtje:'16:00',Avondmaal:'19:00',Diner:'19:00'};
@@ -1001,6 +1005,7 @@ const ICONS={
   kalender:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h2M14 14h2M8 17h2"/>',
   boekhouding:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M15.5 14.5h2"/><path d="M6 6l9-3 1.2 3"/>',
   contacten:'<path d="M5 4h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.1 6.1l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4z"/>',
+  monbank:'<circle cx="8" cy="7.5" r="3"/><circle cx="16.5" cy="8.5" r="2.5"/><path d="M2.5 19c.5-3.3 2.7-5 5.5-5s5 1.7 5.5 5"/><path d="M14.5 13.6c.6-.2 1.3-.3 2-.3 2.4 0 4.2 1.4 4.8 4.4"/>',
   algvergaderingen:'<rect x="3.5" y="10" width="17" height="5.5" rx="1.5"/><circle cx="7.5" cy="5.5" r="2.2"/><circle cx="16.5" cy="5.5" r="2.2"/><path d="M6.5 15.5V20M17.5 15.5V20"/>',
   zorg:'<path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/><path d="M12 10.5v5M9.5 13h5"/>',
   socials:'<path d="M20.5 12a8 8 0 0 1-11.8 7L4 20l1.1-4.4A8 8 0 1 1 20.5 12z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/>'};
@@ -1164,7 +1169,7 @@ function render(){
   if(mode!=='laden')pickKamp();
   const k=K();const fiets=showFiets();
   const grp=MENU.find(g=>g[0]===view||g[2].some(s=>s[0]===view))||null;
-  $('#tabs').innerHTML=`<a href="#overzicht" class="hometab" ${view==='overzicht'?'aria-current="page"':''}>${ico('home')}<span>Start</span></a>`+MENU.map(g=>`<a href="#${(g[2].find(s=>!s[2]||fiets)||[g[0]])[0]}" ${g===grp?'aria-current="page"':''}>${ico(g[0])}<span>${g[1]}</span></a>`).join('');
+  $('#tabs').innerHTML=`<a href="#overzicht" class="hometab" ${view==='overzicht'?'aria-current="page"':''}>${ico('home')}<span>Start</span></a>`+MENU.map(g=>`<a href="#${(g[2].find(s=>!s[2]||fiets)||[g[0]])[0]}" ${g===grp?'aria-current="page"':''}>${ico(g[0])}${g[3]?`<span class="lang">${g[1]}</span><span class="kort">${g[3]}</span>`:`<span>${g[1]}</span>`}</a>`).join('');
   const subs=grp?grp[2].filter(s=>!s[2]||fiets):[];const st=$('#subtabs');
   st.hidden=subs.length<2;st.innerHTML=subs.map(([id,l])=>`<a href="#${id}" ${id===view?'aria-current="page"':''}>${l}</a>`).join('');
   $('#kampType').textContent=k.type||'Kampen';
@@ -1179,7 +1184,7 @@ function render(){
     if(mode==='lokaal'&&STANDALONE&&(!lastBackup||Date.now()-lastBackup>7*864e5)&&COLS.some(c=>data[c].length)) h+=`<div class="banner"><p>Je gegevens staan alleen op dit toestel. ${lastBackup?'Je laatste back-up is meer dan een week oud.':'Je hebt nog geen back-up gemaakt.'}</p><button class="btn small" data-backup="1">Maak back-up</button></div>`;
     const nVb=COLS.reduce((s,c)=>s+data[c].filter(r=>r.voorbeeld).length,0);
     if(nVb) h+=`<div class="banner"><p><b>${nVb} voorbeeldregels</b> tonen hoe alles werkt. Wis ze zodra je je eigen kamp invult.</p><button class="btn small danger" id="wipeVb">Wis voorbeelden</button></div>`;
-    if(!k.id&&!['kalender','overzicht','leden','algvergaderingen'].includes(view)) h+=empty('Nog geen kamp gekozen','Maak eerst een kamp aan; alles wat je daarna invult hoort bij dat kamp.',`<button class="btn primary" data-new="kampen">+ Nieuw kamp</button>`);
+    if(!k.id&&!['kalender','overzicht','leden','algvergaderingen','monbank'].includes(view)) h+=empty('Nog geen kamp gekozen','Maak eerst een kamp aan; alles wat je daarna invult hoort bij dat kamp.',`<button class="btn primary" data-new="kampen">+ Nieuw kamp</button>`);
     else h+=(VIEWS[view]||VIEWS.overzicht)(tripDays());
   }
   const ae=document.activeElement,fid=ae&&ae.id&&ae.classList&&ae.classList.contains('keep')?ae.id:null,pos=fid?ae.selectionStart:0;
@@ -2413,7 +2418,7 @@ deelnemers(){
 monitoren(){
   const list=cur('monitoren').sort(byName);
   const ehbo=list.filter(r=>r.ehbo==='Ja').length,rij=list.filter(r=>r.rijbewijs&&r.rijbewijs!=='Nee').length,verg=list.reduce((s,r)=>s+num(r.vergoeding),0);
-  return header('Monitoren <em>'+list.length+'</em>','monitoren')+bankKiesPaneel()+(list.length?'':copyBar('monitoren'))+
+  return header('Monitorenlijst dit kamp <em>'+list.length+'</em>','monitoren')+bankKiesPaneel()+(list.length?'':copyBar('monitoren'))+
   (list.length?`<p class="hint num">${ehbo} met EHBO · ${rij} met rijbewijs${verg?' · vergoedingen samen '+esc(eur(verg)):''} · ${cur('deelnemers').length?'1 monitor per '+(cur('deelnemers').length/list.length).toFixed(1).replace('.',',')+' deelnemers':''}</p>
   ${kampDagen().length&&list.some(deelsMee)?`<div class="panel"><h3>Monitoren per dag</h3><div class="mdagen">${kampDagen().map(d=>{const n=list.filter(r=>monMee(r,d));return `<div class="mdag" title="${esc(n.map(r=>r.naam).join(', '))}"><span class="lbl">${esc(fd(d))}</span><b class="num">${n.length}</b><small>${esc(n.map(r=>r.naam.split(' ')[0]).join(', ')||'niemand')}</small></div>`}).join('')}</div></div>`:''}
   <div class="grid">${list.map(r=>`<button class="card" data-edit="monitoren" data-id="${esc(r.id)}"><div class="t">${esc(r.naam)}</div>
@@ -2685,7 +2690,7 @@ function tiles(){
     contacten:[data.contacten.filter(c=>!c.kamp||c.kamp===curKamp).length,'contacten'],
     chat:[cur('berichten').length,cur('groepen').length+' groepen'],
   };
-  const ci=capInfo();const head={zorg:cur('medicatie').length+' medicatie · '+cur('ongevallen').length+' in het EHBO-logboek',algvergaderingen:data.algvergaderingen.length+' vergadering'+(data.algvergaderingen.length===1?'':'en')+' · '+data.algvergaderingen.filter(r=>r.datum>=today).length+' gepland',deelnemers:ci.n+(ci.max?' / '+ci.max:'')+' deelnemers'+(ci.vol?' · volzet':'')+(ci.wacht?' · '+ci.wacht+' op wachtlijst':''),monitoren:cur('monitoren').length+' monitoren',kalender:info.kalender[0]+' komende datums',boekhouding:'Saldo '+eur(m.saldo),contacten:data.contacten.filter(c=>!c.kamp||c.kamp===curKamp).length+' contacten · noodnummers',socials:'Brief, mails en '+cur('blog').length+' blogbericht'+(cur('blog').length===1?'':'en')+' voor ouders'};
+  const ci=capInfo();const head={zorg:cur('medicatie').length+' medicatie · '+cur('ongevallen').length+' in het EHBO-logboek',algvergaderingen:data.algvergaderingen.length+' vergadering'+(data.algvergaderingen.length===1?'':'en')+' · '+data.algvergaderingen.filter(r=>r.datum>=today).length+' gepland',deelnemers:ci.n+(ci.max?' / '+ci.max:'')+' deelnemers'+(ci.vol?' · volzet':'')+(ci.wacht?' · '+ci.wacht+' op wachtlijst':''),monitoren:cur('monitoren').length+' monitoren in dit kamp',monbank:data.monbank.length+' monitor'+(data.monbank.length===1?'':'en')+' · kies ze per kamp',kalender:info.kalender[0]+' komende datums',boekhouding:'Saldo '+eur(m.saldo),contacten:data.contacten.filter(c=>!c.kamp||c.kamp===curKamp).length+' contacten · noodnummers',socials:'Brief, mails en '+cur('blog').length+' blogbericht'+(cur('blog').length===1?'':'en')+' voor ouders'};
   return `<div class="mains" aria-label="Hoofdmenu">${MENU.map(g=>{const subs=g[2].filter(s=>!s[2]||showFiets());const first=(subs[0]||[g[0]])[0];
     return `<div class="main m-${g[0]}"><a class="mainhead" href="#${first}"><span class="micon">${ico(g[0])}</span><span class="n">${esc(g[1])}</span><span class="c">${esc(head[g[0]]||'')}</span><span class="arrow" aria-hidden="true">›</span></a>${subs.length>1?`<div class="mainsubs">${subs.map(([id,l])=>`<a href="#${id}"><span>${esc(l)}</span><b class="num">${esc(info[id]?.[0]??'')}</b></a>`).join('')}</div>`:''}</div>`}).join('')}</div>`;
 }
@@ -3023,6 +3028,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-1501 -->
+<!-- versie 20261201-1626 -->
 </body>
 </html>
