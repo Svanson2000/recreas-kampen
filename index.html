@@ -505,7 +505,7 @@ a.aitem:hover{background:color-mix(in srgb,var(--orange) 8%,var(--surface2))}
 .letter a{color:inherit}
 .nkop{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:6px}
 .nnood{text-align:right;font-size:12px}.nbig{font-size:18px;font-weight:800;color:#da002f}
-.nall{color:#a8002a}
+.nall{color:#a8002a}.nehbo{font-size:10px;font-weight:800;color:#0b7a6f;border:1px solid #0b7a6f;border-radius:4px;padding:0 3px;margin-left:4px;white-space:nowrap}
 .ntab{table-layout:auto}.ntab td,.ntab th{vertical-align:top;height:auto}
 .ncon th{width:30%}
 .nvoet{font-size:10.5px;color:#777;margin-top:10px}
@@ -939,7 +939,7 @@ const MENU=[
   ['boekhouding','Boekhouding',[['boekhouding','Balans'],['rekeningen','Rekeningen'],['herinnering','Betalingsherinnering'],['attesten','Attesten']]],
   ['monbank','Algemene monitorenlijst',[['monbank','Algemene monitorenlijst'],['monitoren','Monitorenlijst dit kamp'],['bezetting','Bezetting per dag'],['activiteiten','Activiteitenverdeling'],['taken','Takenlijst'],['materiaal','Materiaallijst'],['vergaderingen','Vergaderingen'],['evaluaties','Evaluatie']],'Monitoren'],
   ['algvergaderingen','Algemene vergadering',[],'Vergader.']];
-const TABS=[['overzicht','Start'],...MENU.flatMap(g=>g[2].length?g[2]:[[g[0],g[1]]])];
+const TABS=[['overzicht','Start'],['kamp','Kamppagina'],...MENU.flatMap(g=>g[2].length?g[2]:[[g[0],g[1]]])];
 let actFilter='';
 const MEAL_TIME={Ontbijt:'08:00',Middagmaal:'12:30',Lunch:'12:30',Picknick:'12:30',Tussendoortje:'16:00',Vieruurtje:'16:00',Avondmaal:'19:00',Diner:'19:00'};
 const MEAL_SLOTS=['Ontbijt','Middagmaal','Tussendoortje','Avondmaal'];
@@ -1233,7 +1233,7 @@ function render(){
   if(mode!=='laden')pickKamp();
   const k=K();const fiets=showFiets();
   const grp=MENU.find(g=>g[0]===view||g[2].some(s=>s[0]===view))||null;
-  $('#tabs').innerHTML=`<a href="#overzicht" class="hometab" ${view==='overzicht'?'aria-current="page"':''}>${ico('home')}<span>Start</span></a>`+MENU.map(g=>`<a href="#${(g[2].find(s=>!s[2]||fiets)||[g[0]])[0]}" ${g===grp?'aria-current="page"':''}>${ico(g[0])}${g[3]?`<span class="lang">${g[1]}</span><span class="kort">${g[3]}</span>`:`<span>${g[1]}</span>`}</a>`).join('');
+  $('#tabs').innerHTML=`<a href="#overzicht" class="hometab" ${view==='overzicht'||view==='kamp'?'aria-current="page"':''}>${ico('home')}<span>Start</span></a>`+MENU.map(g=>`<a href="#${(g[2].find(s=>!s[2]||fiets)||[g[0]])[0]}" ${g===grp?'aria-current="page"':''}>${ico(g[0])}${g[3]?`<span class="lang">${g[1]}</span><span class="kort">${g[3]}</span>`:`<span>${g[1]}</span>`}</a>`).join('');
   const inKampSub=!!grp&&grp[2].some(s=>s[0]===view&&s[3]);const subs=grp?grp[2].filter(s=>(!s[2]||fiets)&&(inKampSub?!!s[3]:!s[3])):[];const st=$('#subtabs');
   st.hidden=subs.length<2;st.innerHTML=subs.map(([id,l])=>`<a href="#${id}" ${id===view?'aria-current="page"':''}>${l}</a>`).join('');
   $('#kampType').textContent=k.type||'Kampen';
@@ -1753,15 +1753,18 @@ function noodView(){
   const k=K(),ps=cur('deelnemers').filter(actief).sort(byName);
   const meds={};cur('medicatie').forEach(r=>(meds[r.deelnemer]=meds[r.deelnemer]||[]).push(r));
   const cs=data.contacten.filter(c=>!c.kamp||c.kamp===curKamp);const mons=cur('monitoren').sort(byName);const loc=briefLoc({});
-  const zonder=ps.filter(p=>!p.noodcontact).length;
+  const zonder=ps.filter(p=>!p.noodcontact).length;const ks=[...data.kampen].sort((a,b)=>String(b.start||'').localeCompare(String(a.start||'')));
   return header('Noodfiche','')+
-  `<p class="hint">Alles wat je bij een noodgeval nodig hebt op één blad: druk het af om mee te nemen of open het op je gsm. Tik op een nummer om te bellen. Gevoelige info: alleen voor de begeleiding.</p>
+  `<div class="row" style="align-items:center;gap:8px;margin:0 0 10px"><span class="lbl">Noodfiche voor kamp</span><select class="kampsel" id="noodKamp" aria-label="Kies het kamp voor de noodfiche">${ks.map(x=>`<option value="${esc(x.id)}" ${x.id===curKamp?'selected':''}>${esc(x.naam)}${x.start?' · '+esc(pd(x.start).getFullYear()):''}</option>`).join('')}</select></div>`+
+  `<p class="hint">Per kamp: alleen de deelnemers en monitoren die mee zijn op dit kamp staan erop. Alles wat je bij een noodgeval nodig hebt op één blad: druk het af om mee te nemen of open het op je gsm. Tik op een nummer om te bellen. Gevoelige info: alleen voor de begeleiding.</p>
   ${zonder?`<div class="banner" style="margin:0 0 12px"><p><b>${zonder} deelnemer${zonder===1?'':'s'} zonder noodcontact.</b> Vul het in bij de deelnemerslijst.</p></div>`:''}
   <div class="row lacts" style="margin-bottom:10px"><button class="btn primary" data-briefprint="1">Afdrukken / PDF</button></div>
   <div class="letters"><article class="letter nood">
    <div class="nkop"><div><div class="ftitel" style="margin:0 0 2px">Noodfiche</div><b>${esc(k.naam||'')}</b>${k.start?' · '+esc([fdLang(k.start),fdLang(k.eind)].filter(Boolean).join(' – ')):''}${loc?`<div>${esc(loc.naam)}${loc.adres?', '+esc(loc.adres):''}</div>`:''}</div>
     <div class="nnood">${k.noodnummer?`<div>Noodnummer begeleiding</div><div class="nbig">${telLink(k.noodnummer)}</div>`:''}<div>Hulpdiensten <b><a href="tel:112">112</a></b> · Antigif <b><a href="tel:070245245">070 245 245</a></b></div></div></div>
-   ${cs.length||mons.length?`<div class="fsub">Belangrijke nummers</div><table class="ftab ncon"><tbody>${cs.map(c=>`<tr><th>${esc(c.rol)}</th><td>${esc(c.naam||'')}</td><td>${telLink(c.telefoon||'')}</td></tr>`).join('')}${mons.map(m=>`<tr><th>${esc(m.functie||'Monitor')}</th><td>${esc(m.naam)}</td><td>${telLink(m.gsm||'')}</td></tr>`).join('')}</tbody></table>`:''}
+   ${cs.length?`<div class="fsub">Belangrijke nummers</div><table class="ftab ncon"><tbody>${cs.map(c=>`<tr><th>${esc(c.rol)}</th><td>${esc(c.naam||'')}</td><td>${telLink(c.telefoon||'')}</td></tr>`).join('')}</tbody></table>`:''}
+   <div class="fsub">Monitoren mee op dit kamp (${mons.length})</div>
+   ${mons.length?`<table class="ftab ntab"><thead><tr><th>Naam</th><th>Functie</th><th>Gsm</th><th>Noodcontact</th><th>Allergieën / dieet</th><th>Gaat mee</th></tr></thead><tbody>${mons.map(m=>`<tr><td data-l="Naam"><b>${esc(m.naam)}</b>${m.ehbo==='Ja'?' <span class="nehbo">EHBO</span>':''}</td><td data-l="Functie">${esc(m.functie||'Monitor')}</td><td data-l="Gsm">${m.gsm?telLink(m.gsm):'–'}</td><td data-l="Noodcontact">${m.noodcontact?telLink(m.noodcontact):'<mark>ontbreekt</mark>'}</td><td data-l="Allergieën / dieet">${m.dieet?`<b class="nall">${esc(m.dieet)}</b>`:'–'}</td><td data-l="Gaat mee">${deelsMee(m)?esc((m.dagen||[]).map(d=>{const x=pd(d);return x?x.getDate()+'/'+(x.getMonth()+1):d}).join(', ')||'Enkele dagen'):'Hele kamp'}</td></tr>`).join('')}</tbody></table>`:'<p>Nog geen monitoren in dit kamp. Kies ze bij Monitorenlijst dit kamp.</p>'}
    <div class="fsub">Deelnemers (${ps.length})</div>
    ${ps.length?`<table class="ftab ntab"><thead><tr><th>Naam</th><th>Leeftijd</th><th>Noodcontact</th><th>Allergieën / dieet</th><th>Medicatie</th><th>Groep · kamer</th></tr></thead><tbody>${ps.map(p=>{const g=ploegVan(p);
     return `<tr><td data-l="Naam"><b>${esc(p.naam)}</b></td><td data-l="Leeftijd">${esc(leeftijd(p.geboortedatum,k.start))||'–'}</td><td data-l="Noodcontact">${p.noodcontact?telLink(p.noodcontact):'<mark>ontbreekt</mark>'}</td><td data-l="Allergieën / dieet">${p.dieet?`<b class="nall">${esc(p.dieet)}</b>`:'–'}</td><td data-l="Medicatie">${(meds[p.id]||[]).map(r=>esc([r.middel,r.dosis,r.momenten].filter(Boolean).join(' · '))).join('<br>')||'–'}</td><td data-l="Groep · kamer">${esc([g?g.naam:'',p.kamer?nameOf('kamers',p.kamer):''].filter(Boolean).join(' · '))||'–'}</td></tr>`}).join('')}</tbody></table>`:'<p>Nog geen deelnemers.</p>'}
@@ -2018,7 +2021,7 @@ async function kopieMaak(){
         if(c==='taken')o.klaar='Nog te doen';if(c==='materiaal'){o.ingepakt=false;o.terug=false}
         if(c==='monitoren'){delete o.kamer}
         const id=await saveRec(c,null,{...o,kamp:nid});kaart.set(r.id,id)}}
-    closeForm();setKamp(nid);location.hash='#overzicht';render();toast(naam+' is aangemaakt');
+    closeForm();setKamp(nid);location.hash='#kamp';render();toast(naam+' is aangemaakt');
   }catch(e){toast('Kopiëren lukte niet');btn.disabled=false;btn.textContent='Maak het nieuwe kamp'}
 }
 
@@ -2409,9 +2412,13 @@ overzicht(days){
   const today=iso(new Date());
   const ks=[...data.kampen].sort((a,b)=>{const r=x=>x.start&&x.start<=today&&(x.eind||x.start)>=today?0:(x.start||'')>=today?1:2;return r(a)-r(b)||(r(a)===2?(b.start||'').localeCompare(a.start||''):(a.start||'9').localeCompare(b.start||'9'))});
   const status=x=>{if(!x.start)return ['Geen data',''];const e=x.eind||x.start;if(x.start<=today&&e>=today)return ['Bezig','k'];if(x.start>today){const n=Math.round((pd(x.start)-pd(today))/864e5);return ['Nog '+n+(n===1?' dag':' dagen'),'o']}return ['Afgelopen','']};
-  return `<section class="welcome"><div class="lbl">Welkom</div><h2>Kies je kamp</h2><p class="hint" style="margin:0;max-width:60ch">Fietsvakantie, sportkamp, zeekamp of iets anders: kies hieronder een kamp en open daarna het onderdeel dat je nodig hebt.</p></section>
-  <div class="kgrid">${ks.map(x=>{const [st,c]=status(x);return `<button class="kcard ${x.id===curKamp?'sel':''}" data-gokamp="${esc(x.id)}" aria-pressed="${x.id===curKamp}"><span class="row"><i class="kdot" style="background:${kampColor(x.id)}"></i><span class="chip">${esc(x.type||'Kamp')}</span>${c?`<span class="chip ${c}">${esc(st)}</span>`:`<span class="chip">${esc(st)}</span>`}</span><span class="t">${esc(x.naam)}</span><span class="m">${esc([x.start?fd(x.start)+(x.eind&&x.eind!==x.start?' – '+fd(x.eind):'')+' '+pd(x.start).getFullYear():'',x.bestemming].filter(Boolean).join(' · '))}</span><span class="m num">${data.deelnemers.filter(p=>p.kamp===x.id&&actief(p)).length}${num(x.maxDeelnemers)?' / '+num(x.maxDeelnemers):''} deelnemers · ${data.monitoren.filter(p=>p.kamp===x.id).length} monitoren</span></button>`}).join('')}
-  <button class="kcard new" data-new="kampen"><span class="t">+ Nieuw kamp</span><span class="m">Fietsvakantie, sportkamp, zeekamp…</span></button></div>`+(K().id?(()=>{const d=VIEWS.dash(days),i=d.indexOf('<div class="stats">');return d.slice(0,i)+aandacht()+tiles()+d.slice(i)})():'')+backupPanel()+syncPanel();
+  return `<section class="welcome"><div class="lbl">Welkom</div><h2>Kies je kamp</h2><p class="hint" style="margin:0;max-width:60ch">Fietsvakantie, sportkamp, zeekamp of iets anders: tik op een kamp om de pagina van dat kamp te openen, met de cijfers en alle onderdelen.</p></section>
+  <div class="kgrid">${ks.map(x=>{const [st,c]=status(x);return `<button class="kcard ${x.id===curKamp?'sel':''}" data-gokamp="${esc(x.id)}" data-opkamp="1" aria-pressed="${x.id===curKamp}"><span class="row"><i class="kdot" style="background:${kampColor(x.id)}"></i><span class="chip">${esc(x.type||'Kamp')}</span>${c?`<span class="chip ${c}">${esc(st)}</span>`:`<span class="chip">${esc(st)}</span>`}</span><span class="t">${esc(x.naam)}</span><span class="m">${esc([x.start?fd(x.start)+(x.eind&&x.eind!==x.start?' – '+fd(x.eind):'')+' '+pd(x.start).getFullYear():'',x.bestemming].filter(Boolean).join(' · '))}</span><span class="m num">${data.deelnemers.filter(p=>p.kamp===x.id&&actief(p)).length}${num(x.maxDeelnemers)?' / '+num(x.maxDeelnemers):''} deelnemers · ${data.monitoren.filter(p=>p.kamp===x.id).length} monitoren</span></button>`}).join('')}
+  <button class="kcard new" data-new="kampen"><span class="t">+ Nieuw kamp</span><span class="m">Fietsvakantie, sportkamp, zeekamp…</span></button></div>`+backupPanel()+syncPanel();
+},
+kamp(days){
+  const d=VIEWS.dash(days),i=d.indexOf('<div class="stats">');
+  return `<div class="row" style="margin:0 0 4px"><a class="btn small" href="#overzicht">‹ Alle kampen</a></div>`+d.slice(0,i)+aandacht()+tiles()+d.slice(i);
 },
 dash(days){
   const k=K();
@@ -2978,7 +2985,7 @@ document.addEventListener('click',async e=>{
   if(ds.calmodus){calModus=ds.calmodus;if(calModus==='maand'&&calJaar&&!calM)calM=calJaar+'-01';render();return}
   if(ds.maand){calM=ds.maand;calModus='maand';render();return}
   if(ds.jaar!==undefined){const ty=Number(iso(new Date()).slice(0,4));calJaar=ds.jaar==='0'?ty:(calJaar||ty)+Number(ds.jaar);render();return}
-  if(ds.gokamp){setKamp(ds.gokamp);if(ds.start){calM=ds.start.slice(0,7);calJaar=Number(ds.start.slice(0,4))}closeForm();render();if(view!=='overzicht')toast('Kamp gekozen: '+nameOf('kampen',ds.gokamp));return}
+  if(ds.gokamp){setKamp(ds.gokamp);if(ds.start){calM=ds.start.slice(0,7);calJaar=Number(ds.start.slice(0,4))}closeForm();if(ds.opkamp){if(location.hash==='#kamp')render();else location.hash='#kamp';return}render();if(view!=='overzicht')toast('Kamp gekozen: '+nameOf('kampen',ds.gokamp));return}
   if(ds.verdeel){const gs=cur('ploegen');if(!gs.length)return;t.disabled=true;const dl=cur('deelnemers').filter(actief);const n={};gs.forEach(g=>n[g.id]=dl.filter(p=>p.ploeg===g.id).length);
     const rest=dl.filter(p=>!ploegVan(p)).sort(()=>Math.random()-.5);for(const p of rest){const g=gs.reduce((a,b)=>n[b.id]<n[a.id]?b:a);n[g.id]++;await patchRec('deelnemers',p.id,{ploeg:g.id})}toast(rest.length+' deelnemers verdeeld');return}
   if(ds.catopen){const i=ds.catopen.indexOf('|');showCat(ds.catopen.slice(0,i),ds.catopen.slice(i+1));return}
@@ -3042,7 +3049,7 @@ document.addEventListener('submit',async e=>{
     if(form.col==='deelnemers'){await saveMeds(nid);await lidVanDeelnemer(nid,vals)}
     if(form.col==='monitoren')await bankVanMonitor(nid,vals);
     if(form.col==='monbank'&&form.id)await bankNaarKampen(form.id,vals);
-    if(isNewKamp){pendingKamp=nid;setKamp(nid);if(vals.start)calM=vals.start.slice(0,7)}
+    if(isNewKamp){pendingKamp=nid;setKamp(nid);if(vals.start)calM=vals.start.slice(0,7);if(view==='overzicht')location.hash='#kamp'}
     form.saved=true;
     form.removed.forEach(delMedia);
     closeForm();render();toast(isNewKamp?'Kamp aangemaakt en gekozen':'Bewaard');
@@ -3058,6 +3065,7 @@ document.addEventListener('change',async e=>{
   if(t.dataset.brieffiche){const k=K();if(!k.id)return;try{await patchRec('kampen',k.id,{brief:{...(k.brief||{}),fiche:t.checked?'':'nee'}})}catch(err){toast('Bewaren lukte niet')}return}
   if(t.dataset.briefalg){briefAlg=t.checked;render();return}
   if(t.dataset.ploegset){try{await patchRec('deelnemers',t.dataset.ploegset,{ploeg:t.value})}catch(err){toast('Groep wijzigen lukte niet')}return}
+  if(t.id==='noodKamp'){setKamp(t.value);render();return}
   if(t.id==='kampSel'){if(t.value==='__new'){t.value=curKamp;openForm('kampen');return}setKamp(t.value);render();return}
   if(t.dataset.assign){try{await patchRec(t.dataset.pcol||'deelnemers',t.dataset.assign,{kamer:t.value})}catch(err){toast('Kamer wijzigen lukte niet')}return}
   if((t.id==='scanIn'||t.id==='scanPick')&&t.files[0]){
@@ -3102,6 +3110,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-1648 -->
+<!-- versie 20261201-1759 -->
 </body>
 </html>
