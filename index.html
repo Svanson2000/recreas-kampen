@@ -325,6 +325,7 @@ table.vt{width:100%;border-collapse:collapse;min-width:420px}
 .vt th,.vt td{padding:7px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px}
 .vt th{font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.1em;border-top:0}
 .vt td .chip{display:inline-block;margin:2px 2px 2px 0}
+.statlink{text-decoration:none;color:inherit}.statlink:hover{border-color:var(--muted)}
 .linkbtn{background:none;border:0;padding:0;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .linkbtn.on{color:var(--orange)}
 /* balans */
@@ -931,7 +932,7 @@ const COLS=Object.keys(SCHEMA);
 const SCOPED=COLS.filter(c=>!SCHEMA[c].global);
 const phKey=col=>(SCHEMA[col]?.fields.find(f=>f.t==='photo')||{}).k;
 const MENU=[
-  ['deelnemers','Deelnemers',[['deelnemers','Deelnemerslijst'],['aanwezig','Aanwezigheden'],['kamers','Kamerverdeling'],['ploegen','Groepsverdeling'],['fietsen','Fietsen',1],['leden','Algemene lijst']]],
+  ['deelnemers','Algemene deelnemerslijst',[['leden','Algemene deelnemerslijst'],['deelnemers','Deelnemerslijst dit kamp',0,'kamp'],['aanwezig','Aanwezigheden'],['kamers','Kamerverdeling'],['ploegen','Groepsverdeling'],['fietsen','Fietsen',1],],'Deelnemers'],
   ['zorg','Zorg',[['medicatie','Medicatiefiches'],['medronde','Medicatie geven'],['ongevallen','EHBO-logboek'],['noodfiche','Noodfiche'],['contacten','Noodnummers & contacten']]],
   ['kalender','Jaaroverzicht',[['kalender','Jaaroverzicht'],['planning','Dagplanning'],['maaltijden','Maaltijden'],['ritten','Fietsritten',1],['locaties','Locatie']]],
   ['socials','Communicatie',[['brief','Uitnodigingsbrief'],['mails','Mails'],['blog','Blog voor ouders'],['chat','WhatsApp']]],
@@ -1233,7 +1234,7 @@ function render(){
   const k=K();const fiets=showFiets();
   const grp=MENU.find(g=>g[0]===view||g[2].some(s=>s[0]===view))||null;
   $('#tabs').innerHTML=`<a href="#overzicht" class="hometab" ${view==='overzicht'?'aria-current="page"':''}>${ico('home')}<span>Start</span></a>`+MENU.map(g=>`<a href="#${(g[2].find(s=>!s[2]||fiets)||[g[0]])[0]}" ${g===grp?'aria-current="page"':''}>${ico(g[0])}${g[3]?`<span class="lang">${g[1]}</span><span class="kort">${g[3]}</span>`:`<span>${g[1]}</span>`}</a>`).join('');
-  const subs=grp?grp[2].filter(s=>!s[2]||fiets):[];const st=$('#subtabs');
+  const subs=grp?grp[2].filter(s=>(!s[2]||fiets)&&(!s[3]||s[0]===view)):[];const st=$('#subtabs');
   st.hidden=subs.length<2;st.innerHTML=subs.map(([id,l])=>`<a href="#${id}" ${id===view?'aria-current="page"':''}>${l}</a>`).join('');
   $('#kampType').textContent=k.type||'Kampen';
   const ks=[...data.kampen].sort((a,b)=>(b.start||'').localeCompare(a.start||''));
@@ -1266,6 +1267,12 @@ const pTag=p=>{const g=ploegVan(p);return g?`<span class="pdot" style="--pc:${kl
 const normN=x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
 const LID_KEYS=['naam','gsm','email','geboortedatum','noodcontact','dieet','notities'];
 const lidIn=(l,kid)=>data.deelnemers.find(r=>r.kamp===kid&&(r.lid===l.id||normN(r.naam)===normN(l.naam)));
+async function lidVanDeelnemer(did,vals){try{
+  const r=get('deelnemers',did)||{id:did,...vals};if(!vals.naam||r.lid)return;const l=data.leden.find(x=>normN(x.naam)===normN(vals.naam));
+  if(l){await patchRec('deelnemers',did,{lid:l.id});return}
+  const v={};LID_KEYS.forEach(x=>{if(vals[x])v[x]=vals[x]});if(vals.fietstype)v.fietstype=vals.fietstype;
+  const md=data.medicatie.filter(m=>m.deelnemer===did);if(md.length)v.medicatie=md.map(m=>{const o={};MED_F.forEach(([x])=>o[x]=m[x]||'');return o});
+  const lid=await saveRec('leden',null,v);await patchRec('deelnemers',did,{lid})}catch(e){}}
 async function lidNaarKamp(lid,kid){
   const l=get('leden',lid),k=get('kampen',kid);if(!l||!k)return;if(lidIn(l,kid)){toast(l.naam+' zit al in '+k.naam);return}
   const dl=data.deelnemers.filter(r=>r.kamp===kid&&actief(r));const max=num(k.maxDeelnemers),maxT=num(k.maxTandems);
@@ -2423,8 +2430,8 @@ dash(days){
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="count">${esc(when)}</span><button class="btn small" data-edit="kampen" data-id="${esc(k.id)}">Kamp aanpassen</button><button class="btn small" data-new="kampen">+ Nieuw kamp</button><button class="btn small" data-xkopie="1">Kopieer naar volgend jaar</button>
     ${k.noodnummer?`<span class="chip r">Nood: ${esc(k.noodnummer)}</span>`:''}${k.verantwoordelijke?`<span class="chip">Verantw.: ${esc(k.verantwoordelijke)}</span>`:''}</div></section>
   <div class="stats">
-    <div class="stat"><div class="lbl">Deelnemers</div><div class="v num">${cur('deelnemers').length}</div></div>
-    <div class="stat"><div class="lbl">Monitoren</div><div class="v num">${cur('monitoren').length}</div></div>
+    <a class="stat statlink" href="#deelnemers"><div class="lbl">Deelnemers ›</div><div class="v num">${cur('deelnemers').length}</div></a>
+    <a class="stat statlink" href="#monitoren"><div class="lbl">Monitoren ›</div><div class="v num">${cur('monitoren').length}</div></a>
     <div class="stat"><div class="lbl">Bedden bezet</div><div class="v num">${bezet}<small> / ${bedden}</small></div></div>
     ${showFiets()?`<div class="stat"><div class="lbl">Te fietsen</div><div class="v num">${Math.round(km)}<small> km</small></div></div>`:`<div class="stat"><div class="lbl">Activiteiten</div><div class="v num">${cur('activiteiten').length}</div></div>`}
     <div class="stat"><div class="lbl">Kassa saldo</div><div class="v num ${m.saldo<0?'neg':''}">${esc(eur(m.saldo).replace(',00',''))}</div></div>
@@ -2472,7 +2479,7 @@ deelnemers(){
   const typeChips=fiets?FIETSTYPES.map(tp=>{const n=all.filter(r=>actief(r)&&r.fietstype===tp).length;const isT=tp==='Tandem'&&c.maxT;return n||isT?`<span class="chip ${isT&&c.tVol?'r':''}">${esc(tp)}: ${n}${isT?' / '+c.maxT:''}</span>`:''}).join('')+(all.some(r=>actief(r)&&!r.fietstype)?`<span class="chip g">Fiets nog kiezen: ${all.filter(r=>actief(r)&&!r.fietstype).length}</span>`:''):'';
   const groups=[['Ingeschreven',all.filter(actief)],['Wachtlijst',all.filter(r=>r.status==='Wachtlijst')],['Geannuleerd',all.filter(r=>r.status==='Geannuleerd')]];
   const shown=groups.map(([g,rs])=>[g,rs.filter(match).sort(byName)]).filter(([g,rs])=>rs.length);
-  return header('Deelnemers <em>'+c.n+(c.max?' / '+c.max:'')+'</em>','deelnemers',`<input class="search" id="q" type="search" placeholder="Zoek op naam, kamer, dieet…" value="${esc(q)}">`)+
+  return header('Deelnemerslijst dit kamp <em>'+c.n+(c.max?' / '+c.max:'')+'</em>','deelnemers',`<input class="search" id="q" type="search" placeholder="Zoek op naam, kamer, dieet…" value="${esc(q)}">`)+
   (all.length?'':copyBar('deelnemers'))+
   `<div class="row capbar">${c.max?`<span class="chip ${c.vol?'r':'k'}">${c.vol?'Volzet':'Nog '+c.vrij+' plaatsen vrij'}</span>`:`<button class="chip linkchip" data-edit="kampen" data-id="${esc(k.id)}">Maximum instellen</button>`}${c.wacht?`<span class="chip g">${c.wacht} op wachtlijst</span>`:''}${typeChips}</div>`+
   (k.bijdrage?`<p class="hint">Prijs kamp ontvangen: <b class="num">${eur(m.bijdr)}</b> van <span class="num">${eur(m.verwacht)}</span> (${m.nDeel} × ${eur(k.bijdrage)}).</p>`:'')+
@@ -2599,8 +2606,8 @@ leden(){
   const ks=[...data.kampen].sort((a,b)=>(a.id===curKamp?-1:b.id===curKamp?1:0)||(b.start||'').localeCompare(a.start||''));
   const card=l=>`<div class="card lid"><button class="lidnaam" data-edit="leden" data-id="${esc(l.id)}"><span class="t">${esc(l.naam)}</span><span class="m">${esc([l.gsm,l.fietstype,l.dieet?'Dieet: '+l.dieet:'',(l.medicatie||[]).length?(l.medicatie.length===1?'1 medicijn':l.medicatie.length+' medicijnen'):''].filter(Boolean).join(' · ')||'Tik om gegevens en medische fiche in te vullen')}</span></button>
     <div class="row">${ks.length?ks.map(k=>{const d=lidIn(l,k.id);return d?`<span class="chip k" title="${esc(d.status||'Ingeschreven')}">✓ ${esc(k.naam)}${d.status&&d.status!=='Ingeschreven'?' · '+esc(d.status):''}</span>`:`<button class="btn small ${k.id===curKamp?'primary':''}" data-lidnaar="${esc(k.id)}" data-lid="${esc(l.id)}">+ ${esc(k.naam)}</button>`}).join(''):'<span class="hint">Maak eerst een kamp aan.</span>'}</div></div>`;
-  return header('Algemene lijst <em>'+all.length+'</em>','leden',`<input class="search" id="q" type="search" placeholder="Zoek een naam…" value="${esc(q)}">`)+
-  `<p class="hint">Iedereen die ooit meeging, los van een kamp. Eén klik op <b>+ kampnaam</b> zet iemand in dat kamp (bij een volzet kamp op de wachtlijst).</p>`+(pendingImport&&pendingImport.length?`<div class="banner"><p><b>${pendingImport.length} namen</b> klaar om toe te voegen: ${esc(pendingImport.slice(0,4).join(', '))}${pendingImport.length>4?'…':''}</p><button class="btn small primary" data-importok="1">Voeg toe</button><button class="btn small" data-importno="1">Annuleer</button></div>`:'')+ledenTools()+
+  return header('Algemene deelnemerslijst <em>'+all.length+'</em>','leden',`<input class="search" id="q" type="search" placeholder="Zoek een naam…" value="${esc(q)}">`)+
+  `<p class="hint">Iedereen die ooit meeging, los van een kamp. Eén klik op <b>+ kampnaam</b> zet iemand in dat kamp (bij een volzet kamp op de wachtlijst). Wie je rechtstreeks in een kamp inschrijft, komt hier vanzelf bij.</p>`+(()=>{const have=new Set(data.leden.map(l=>normN(l.naam)));const los=new Set(data.deelnemers.filter(r=>r.naam&&!have.has(normN(r.naam))).map(r=>normN(r.naam))).size;return los?`<div class="banner"><p><b>${los} deelnemer${los===1?'':'s'}</b> uit je kampen ${los===1?'staat':'staan'} nog niet in deze lijst.</p><button class="btn small primary" data-ledenuitkamp="1">Neem ze over</button></div>`:''})()+(pendingImport&&pendingImport.length?`<div class="banner"><p><b>${pendingImport.length} namen</b> klaar om toe te voegen: ${esc(pendingImport.slice(0,4).join(', '))}${pendingImport.length>4?'…':''}</p><button class="btn small primary" data-importok="1">Voeg toe</button><button class="btn small" data-importno="1">Annuleer</button></div>`:'')+ledenTools()+
   (list.length?`<div class="grid">${list.map(card).join('')}</div>`:empty(q?'Niemand gevonden':'De lijst is nog leeg',q?'Probeer een andere zoekterm.':'Voeg mensen toe met de rode knop of plak hierboven een lijst met namen.'));
 },
 medicatie(){
@@ -2754,7 +2761,7 @@ function tiles(){
     contacten:[data.contacten.filter(c=>!c.kamp||c.kamp===curKamp).length,'contacten'],
     chat:[cur('berichten').length,cur('groepen').length+' groepen'],
   };
-  const ci=capInfo();const head={zorg:cur('medicatie').length+' medicatie · '+cur('ongevallen').length+' in het EHBO-logboek',algvergaderingen:data.algvergaderingen.length+' vergadering'+(data.algvergaderingen.length===1?'':'en')+' · '+data.algvergaderingen.filter(r=>r.datum>=today).length+' gepland',deelnemers:ci.n+(ci.max?' / '+ci.max:'')+' deelnemers'+(ci.vol?' · volzet':'')+(ci.wacht?' · '+ci.wacht+' op wachtlijst':''),monitoren:cur('monitoren').length+' monitoren in dit kamp',monbank:data.monbank.length+' in de algemene lijst · '+cur('monitoren').length+' in dit kamp',kalender:info.kalender[0]+' kamp'+(info.kalender[0]===1?'':'en')+' dit jaar',boekhouding:'Saldo '+eur(m.saldo),contacten:data.contacten.filter(c=>!c.kamp||c.kamp===curKamp).length+' contacten · noodnummers',socials:'Brief, mails en '+cur('blog').length+' blogbericht'+(cur('blog').length===1?'':'en')+' voor ouders'};
+  const ci=capInfo();const head={zorg:cur('medicatie').length+' medicatie · '+cur('ongevallen').length+' in het EHBO-logboek',algvergaderingen:data.algvergaderingen.length+' vergadering'+(data.algvergaderingen.length===1?'':'en')+' · '+data.algvergaderingen.filter(r=>r.datum>=today).length+' gepland',deelnemers:data.leden.length+' in de algemene lijst · '+ci.n+(ci.max?' / '+ci.max:'')+' in dit kamp'+(ci.vol?' · volzet':'')+(ci.wacht?' · '+ci.wacht+' op wachtlijst':''),monitoren:cur('monitoren').length+' monitoren in dit kamp',monbank:data.monbank.length+' in de algemene lijst · '+cur('monitoren').length+' in dit kamp',kalender:info.kalender[0]+' kamp'+(info.kalender[0]===1?'':'en')+' dit jaar',boekhouding:'Saldo '+eur(m.saldo),contacten:data.contacten.filter(c=>!c.kamp||c.kamp===curKamp).length+' contacten · noodnummers',socials:'Brief, mails en '+cur('blog').length+' blogbericht'+(cur('blog').length===1?'':'en')+' voor ouders'};
   return `<div class="mains" aria-label="Hoofdmenu">${MENU.map(g=>{const subs=g[2].filter(s=>!s[2]||showFiets());const first=(subs[0]||[g[0]])[0];
     return `<div class="main m-${g[0]}"><a class="mainhead" href="#${first}"><span class="micon">${ico(g[0])}</span><span class="n">${esc(g[1])}</span><span class="c">${esc(head[g[0]]||'')}</span><span class="arrow" aria-hidden="true">›</span></a>${subs.length>1?`<div class="mainsubs">${subs.map(([id,l])=>`<a href="#${id}"><span>${esc(l)}</span><b class="num">${esc(info[id]?.[0]??'')}</b></a>`).join('')}</div>`:''}</div>`}).join('')}</div>`;
 }
@@ -3032,7 +3039,7 @@ document.addEventListener('submit',async e=>{
   try{
     const isNewKamp=form.col==='kampen'&&!form.id;
     const nid=await saveRec(form.col,form.id,vals);
-    if(form.col==='deelnemers')await saveMeds(nid);
+    if(form.col==='deelnemers'){await saveMeds(nid);await lidVanDeelnemer(nid,vals)}
     if(form.col==='monitoren')await bankVanMonitor(nid,vals);
     if(form.col==='monbank'&&form.id)await bankNaarKampen(form.id,vals);
     if(isNewKamp){pendingKamp=nid;setKamp(nid);if(vals.start)calM=vals.start.slice(0,7)}
@@ -3095,6 +3102,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-1642 -->
+<!-- versie 20261201-1646 -->
 </body>
 </html>
