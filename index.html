@@ -2039,12 +2039,17 @@ function blogDemo(){if(blogDemoCache)return blogDemoCache;const k=K();const d0=k
 function blogPosts(c){if(!cur('blog').length)return c.volgorde==='Oudste eerst'?blogDemo():[...blogDemo()].reverse();const l=cur('blog').sort((a,b)=>(a.datum||'').localeCompare(b.datum||'')||(a.aangemaakt||0)-(b.aangemaakt||0));return c.volgorde==='Oudste eerst'?l:l.reverse()}
 function blogPlakboek(src,c,kl,posts,per,alinea){
   const SCR='"Snell Roundhand","Segoe Script","Brush Script MT","Apple Chancery","Lucida Handwriting",cursive',TW='"American Typewriter","Courier New",Courier,monospace';
+  const PAPIER="url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .28  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
+  const CLIP=`<svg class="clip" viewBox="0 0 40 110" aria-hidden="true"><defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#9aa3ab"/><stop offset=".5" stop-color="#f4f6f8"/><stop offset="1" stop-color="#8b949c"/></linearGradient></defs><path d="M28 30 V88 a10 10 0 0 1 -20 0 V20 a14 14 0 0 1 28 0 V80 a6 6 0 0 1 -12 0 V30" fill="none" stroke="url(#cg)" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+  const BLOEM=`<svg class="bloem" viewBox="0 0 200 200" aria-hidden="true"><defs><filter id="ru"><feTurbulence baseFrequency=".9" numOctaves="2" result="t"/><feColorMatrix in="t" values="0 0 0 0 .35 0 0 0 0 .32 0 0 0 0 .28 0 0 0 .35 0" result="k"/><feComposite in="k" in2="SourceGraphic" operator="in" result="k2"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="k2"/></feMerge></filter></defs><g filter="url(#ru)">${[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>`<ellipse cx="100" cy="52" rx="20" ry="42" transform="rotate(${a} 100 100)" fill="#e6ddcc" stroke="#cfc3ad" stroke-width="2"/>`).join('')}<circle cx="100" cy="100" r="24" fill="#d9b25c" stroke="#b58f3e" stroke-width="2"/></g></svg>`;
+  const FIETS=`<svg class="sticker" viewBox="0 0 220 140" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#fff" stroke-width="22"><circle cx="50" cy="95" r="34"/><circle cx="170" cy="95" r="34"/><path d="M50 95 L88 40 L140 40 L170 95 M88 40 L112 95 L140 40 M112 95 L50 95 M80 28 L100 28 M140 40 L134 24 L152 22"/></g><g stroke="${kl}" stroke-width="7"><circle cx="50" cy="95" r="34"/><circle cx="170" cy="95" r="34"/></g><g stroke="#2a2622" stroke-width="6"><path d="M50 95 L88 40 L140 40 L170 95 M88 40 L112 95 L140 40 M112 95 L50 95"/><path d="M80 28 L100 28 M140 40 L134 24 L152 22"/></g><circle cx="112" cy="95" r="6" fill="#2a2622"/></g></svg>`;
+  const krant=(st)=>`<span class="krant" style="${st}" aria-hidden="true"><b>${esc((c.titel||'kamp').toUpperCase().slice(0,14))}</b></span>`;
   const kop=c.kopfoto&&src(c.kopfoto);
   const med=(m,cls,r)=>{const u=src(m);const v=(m.type||'').startsWith('video/');return `<figure class="pol ${cls}" style="--r:${r}deg">${u?(v?`<video src="${u}" controls playsinline preload="metadata"></video>`:`<img src="${u}" alt="" loading="lazy">`):'<div class="vidnote">🎬 filmpje (te groot voor dit bestand)</div>'}</figure>`};
   const rot=[-2.5,1.8,-1.2,2.6,-3,1.1];
   const post=(r,i)=>{const ms=blogMedia(r);const kant=i%2?'rechts':'links';
-    return `<article class="pbpost ${kant}${ms.length?'':' zonder'}">${ms.length?`<div class="pbfotos">${ms.map((m,j)=>med(m,j===0?'groot':'klein k'+(j%2),rot[(i+j)%rot.length])).join('')}</div>`:''}
-    <div class="pbtekst" style="--r:${i%2?1.2:-1}deg">${r.datum?`<span class="stempel">${esc(fdl(r.datum))}</span>`:''}<h2>${esc(r.titel||'')}</h2>${alinea(r.tekst)}${c.auteur==='Ja'&&r.auteur?`<p class="door">— ${esc(r.auteur)}</p>`:''}</div></article>`};
+    return `<article class="pbpost ${kant}${ms.length?'':' zonder'}">${ms.length?`<div class="pbfotos">${i%3===1?krant(`top:-6%;${i%2?'right':'left'}:-4%;transform:rotate(${i%2?7:-6}deg)`):''}${ms.map((m,j)=>med(m,j===0?'groot':'klein k'+(j%2),rot[(i+j)%rot.length])).join('')}</div>`:''}
+    <div class="pbtekst" style="--r:${i%2?1.2:-1}deg">${i%2===0?CLIP:''}${r.datum?`<span class="stempel">${esc(fdl(r.datum))}</span>`:''}<h2>${esc(r.titel||'')}</h2>${alinea(r.tekst)}${c.auteur==='Ja'&&r.auteur?`<p class="door">— ${esc(r.auteur)}</p>`:''}</div></article>`};
   const scheur='polygon(0 0,100% 0,100.0% 94.8%,98.5% 96.6%,97.2% 95.9%,95.2% 93.3%,93.0% 93.2%,90.9% 93.4%,89.6% 95.3%,86.7% 93.7%,85.1% 96.5%,82.0% 96.2%,80.0% 98.4%,78.7% 97.7%,76.9% 93.8%,75.5% 94.7%,72.6% 94.0%,70.3% 96.5%,68.3% 96.0%,67.0% 93.3%,65.4% 96.7%,63.3% 94.7%,61.0% 95.5%,59.2% 97.4%,56.6% 94.3%,54.2% 95.9%,51.3% 97.0%,49.5% 98.4%,48.0% 95.3%,45.3% 93.8%,43.2% 93.2%,40.6% 97.2%,38.3% 97.8%,36.4% 96.8%,34.1% 96.2%,31.9% 97.6%,28.9% 95.6%,26.3% 93.3%,23.7% 96.6%,20.5% 97.5%,18.8% 95.1%,16.2% 93.1%,14.1% 93.9%,12.7% 93.3%,9.9% 93.7%,8.2% 95.2%,5.3% 93.4%,3.2% 96.0%,0.2% 97.5%,0 96%)';
   const vel='polygon(1% 1%,22% 0,48% 2%,74% 0,99% 1%,100% 26%,98% 52%,100% 78%,99% 99%,74% 100%,49% 98%,24% 100%,0 99%,2% 74%,0 50%,1% 25%)';
   return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(c.titel)}</title>
@@ -2056,21 +2061,28 @@ function blogPlakboek(src,c,kl,posts,per,alinea){
 .logo{position:absolute;top:-6px;left:14px;transform:rotate(-4deg)}.logo img{height:30px;background:#fff;padding:4px 8px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 h1{font-family:${SCR};font-weight:400;font-size:clamp(46px,10vw,86px);line-height:.95;margin:18px 0 6px;color:#151311}
 .per{font-size:14px;letter-spacing:.04em;color:#5a5249}
-.tape{position:absolute;width:110px;height:30px;background:rgba(236,226,196,.82);box-shadow:0 1px 3px rgba(0,0,0,.12);z-index:3}
+.tape,.pol::before{position:absolute;width:118px;height:32px;background:linear-gradient(90deg,rgba(255,255,255,.18),rgba(255,255,255,0) 30%,rgba(255,255,255,.15) 70%,rgba(255,255,255,0)),rgba(232,222,192,.86);box-shadow:0 1px 3px rgba(0,0,0,.12);z-index:3;clip-path:polygon(0 8%,4% 0,8% 10%,12% 0,100% 0,96% 12%,100% 25%,96% 38%,100% 52%,96% 66%,100% 80%,96% 92%,100% 100%,0 100%,4% 88%,0 75%,4% 62%,0 48%,4% 35%,0 22%)}
+.clip{position:absolute;top:-34px;right:34px;width:30px;height:84px;z-index:4;transform:rotate(-8deg);filter:drop-shadow(1px 2px 1px rgba(0,0,0,.25))}
+.sticker{position:absolute;left:5%;top:clamp(170px,44vw,440px);width:clamp(110px,20vw,190px);transform:rotate(-8deg);filter:drop-shadow(0 5px 8px rgba(0,0,0,.25));z-index:2}
+.bloem{position:absolute;width:clamp(90px,16vw,150px);filter:drop-shadow(0 4px 8px rgba(0,0,0,.2));pointer-events:none}
+.krant{position:absolute;width:62%;height:54%;z-index:0;background:#f1ede4 repeating-linear-gradient(0deg,rgba(40,40,40,.2) 0 1px,transparent 1px 5px);clip-path:polygon(2% 4%,30% 0,58% 5%,86% 1%,100% 8%,97% 40%,100% 72%,96% 100%,64% 95%,35% 100%,4% 96%,0 62%,3% 30%);box-shadow:0 4px 10px rgba(0,0,0,.08);padding:10px 14px;font:900 clamp(22px,4vw,40px)/1 Georgia,serif;color:rgba(30,30,30,.55);letter-spacing:-.02em;overflow:hidden}
+.krant b{display:block;background:#f1ede4;padding:2px 0}
 .intro{max-width:640px;margin:34px auto 10px;padding:22px 24px;background:#fffdf8;transform:rotate(.8deg);box-shadow:0 8px 20px rgba(0,0,0,.12);clip-path:${vel};position:relative}
 .intro p{margin:0 0 8px}.intro p:last-child{margin:0}
 main{max-width:1000px;margin:0 auto;padding:10px 12px 40px}
 .pbpost{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;align-items:center;margin:46px 0}.pbpost.rechts{grid-template-columns:1fr 1.15fr}.pbpost.rechts .pbfotos{order:2}.pbpost.zonder{grid-template-columns:1fr;max-width:640px;margin-left:auto;margin-right:auto}
 .pbfotos{position:relative;padding:14px}
 .pol{background:#fff;margin:0;padding:10px 10px 34px;box-shadow:0 8px 22px rgba(0,0,0,.2);transform:rotate(var(--r));position:relative}
-.pol::before{content:"";position:absolute;top:-13px;left:50%;width:92px;height:26px;background:rgba(236,226,196,.85);transform:translateX(-50%) rotate(-5deg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.pol::before{content:"";top:-15px;left:50%;transform:translateX(-50%) rotate(-5deg)}.pol{z-index:1}
 .pol img,.pol video{display:block;width:100%;max-height:480px;object-fit:cover;background:#111;cursor:zoom-in}.pol video{object-fit:contain;cursor:auto}
 .pol.klein{width:58%;margin-top:-46px;z-index:2}.pol.klein.k1{margin-left:auto}.pol.klein img{max-height:260px}
 .pbtekst{background:#fffdf8;padding:24px 24px 20px;transform:rotate(var(--r));box-shadow:0 8px 20px rgba(0,0,0,.12);clip-path:${vel};position:relative;z-index:1}
 .pbtekst p{margin:0 0 10px;font-size:15px}
 h2{font-family:${SCR};font-weight:400;font-size:clamp(34px,6vw,50px);line-height:1;margin:8px 0 12px;color:#151311}
 .stempel{display:inline-block;border:2px solid var(--a);color:var(--a);padding:2px 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-3deg);border-radius:4px;font-weight:700;background:rgba(255,255,255,.6)}
-.door{font-style:italic;color:#6b6157;text-align:right}
+.door{font-style:italic;color:#6b6157;text-align:right}.bloemplek{position:relative;height:90px}.bloemplek .bloem{right:4%;bottom:-30px;transform:rotate(12deg)}
+.titelvel,.intro,.pbtekst{clip-path:none!important;background:none!important;box-shadow:none!important;isolation:isolate;filter:drop-shadow(0 8px 14px rgba(0,0,0,.14))}
+.titelvel::before,.intro::before,.pbtekst::before{content:"";position:absolute;inset:0;z-index:-1;background-color:#fbf8f1;background-image:${PAPIER};clip-path:${vel}}
 .vidnote{padding:30px 10px;text-align:center;color:#666;background:#f3f0ea}
 .slot{max-width:600px;margin:20px auto 0;text-align:center;font-family:${SCR};font-size:clamp(28px,5vw,40px);line-height:1.15}.slot p{margin:0 0 6px}
 footer{text-align:center;color:#7a7066;font-size:12px;padding:16px 14px 34px}
@@ -2078,10 +2090,10 @@ footer{text-align:center;color:#7a7066;font-size:12px;padding:16px 14px 34px}
 .leeg{text-align:center;font-family:${SCR};font-size:36px;padding:40px 10px}
 @media (max-width:700px){.pbpost,.pbpost.rechts{grid-template-columns:1fr;margin:34px 0}.pbpost.rechts .pbfotos{order:0}.pbtekst{margin:-26px 10px 0}.titelvel{margin-top:-70px}}
 </style></head><body>
-<header class="hero">${kop?`<img class="heroimg" src="${kop}" alt="">`:'<div class="heroleeg"></div>'}<div class="titelvel"><span class="tape" style="top:-12px;right:40px;transform:rotate(6deg)"></span><div class="logo"><img src="${BRIEF_LOGO}" alt="S-Sport"></div><h1>${esc(c.titel)}</h1>${per?`<div class="per">${esc(per)}</div>`:''}</div></header>
+<header class="hero">${kop?`<img class="heroimg" src="${kop}" alt="">`:'<div class="heroleeg"></div>'}${FIETS}<div class="titelvel">${CLIP.replace('class="clip"','class="clip" style="right:auto;left:48%;top:-30px;transform:rotate(10deg)"')}<span class="tape" style="top:-12px;right:40px;transform:rotate(6deg)"></span><div class="logo"><img src="${BRIEF_LOGO}" alt="S-Sport"></div><h1>${esc(c.titel)}</h1>${per?`<div class="per">${esc(per)}</div>`:''}</div></header>
 <main>${c.intro?`<section class="intro"><span class="tape" style="top:-10px;left:30px;transform:rotate(-8deg)"></span>${alinea(c.intro)}</section>`:''}
 ${posts.length?posts.map(post).join(''):'<div class="leeg">Nog geen berichten. Kom later terug!</div>'}
-${c.slot?`<section class="slot">${alinea(c.slot)}</section>`:''}</main>
+${c.slot?`<section class="slot">${alinea(c.slot)}</section>`:''}<div class="bloemplek">${BLOEM}</div></main>
 <footer>${esc(c.titel)} · S-Sport//Recreas · bijgewerkt op ${esc(fdJaar(iso(new Date())))}<br>Deze foto's zijn alleen voor de ouders van de deelnemers. Deel ze niet verder.</footer>
 <div class="lb" id="lb"><img alt=""></div>
 \x3cscript>(function(){var lb=document.getElementById('lb'),im=lb.querySelector('img');document.addEventListener('click',function(e){var t=e.target;if(t.tagName==='IMG'&&t.closest('.pol')){im.src=t.src;lb.classList.add('aan')}else if(t.closest('#lb')){lb.classList.remove('aan')}})})();\x3c/script></body></html>`;
@@ -3635,6 +3647,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-2137 -->
+<!-- versie 20261201-2142 -->
 </body>
 </html>
