@@ -505,7 +505,7 @@ a.aitem:hover{background:color-mix(in srgb,var(--orange) 8%,var(--surface2))}
 .letter a{color:inherit}
 .nkop{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:6px}
 .nnood{text-align:right;font-size:12px}.nbig{font-size:18px;font-weight:800;color:#da002f}
-.nall{color:#a8002a}.doc{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.doc .x{flex:1;min-width:160px}.docgroep{margin-top:12px}.docgroep>.lbl{display:block;margin-bottom:4px}.doc.mist .x b{color:var(--muted)}.docico.ok{background:var(--tealglow);color:var(--teal)}.docico.app{background:var(--glow);color:var(--orange)}.docico{flex:none;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font-size:10px;font-weight:800;background:var(--surface2);color:var(--muted)}.nfoto{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}.pfoto{width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--line)}.nehbo{font-size:10px;font-weight:800;color:#0b7a6f;border:1px solid #0b7a6f;border-radius:4px;padding:0 3px;margin-left:4px;white-space:nowrap}
+.nall{color:#a8002a}.doc{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.doc .x{flex:1;min-width:160px}.dkaarten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.dkaart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0;cursor:pointer;font:inherit;color:inherit}.dkaart:hover{border-color:var(--muted)}.dkaart.sel{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange) inset}.dico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--glow);color:var(--orange);font-weight:800;font-size:17px}.dt{font-family:var(--display);font-weight:800;font-size:16px;margin-top:4px}.ds{font-size:12.5px;color:var(--muted)}.dstat{font-size:13px;margin-top:4px}.dbar{display:block;height:6px;border-radius:9px;background:var(--surface2);overflow:hidden;margin-top:4px}.dbar i{display:block;height:100%;background:var(--teal)}.doc.mist .x b{color:var(--muted)}.docico.ok{background:var(--tealglow);color:var(--teal)}.docico.app{background:var(--glow);color:var(--orange)}.docico{flex:none;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font-size:10px;font-weight:800;background:var(--surface2);color:var(--muted)}.nfoto{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}.pfoto{width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--line)}.nehbo{font-size:10px;font-weight:800;color:#0b7a6f;border:1px solid #0b7a6f;border-radius:4px;padding:0 3px;margin-left:4px;white-space:nowrap}
 .ntab{table-layout:auto}.ntab td,.ntab th{vertical-align:top;height:auto}
 .ncon th{width:30%}
 .nvoet{font-size:10.5px;color:#777;margin-top:10px}
@@ -2606,7 +2606,7 @@ herinnering(){return herView()},
 taken(){return takenView()},
 materiaal(){return materiaalView()},
 ongevallen(){return logboekView()},
-documenten(){return header('Belangrijke documenten','')+docsPaneel(true)},
+documenten(){return docsPagina()},
 evaluaties(){return evalView()},
 ploegen(){
   const gs=cur('ploegen').sort(byName);const dl=cur('deelnemers').filter(actief).sort(byName);
@@ -2767,23 +2767,37 @@ const DOC_STD=[
  ['Terugbetaling & attesten','Mutualiteitsattesten','Deelnameattesten voor de mutualiteit, ondertekend door de verantwoordelijke.','attesten'],
  ['Terugbetaling & attesten','Fiscale attesten','Voor kinderopvang, kinderen tot 14 jaar.','']];
 
-function docsPaneel(pagina){
+const DOC_INFO={'Medisch & persoonlijk':['✚','Medische fiches, attesten, identiteitskaarten, noodfiche'],'Administratie & groep':['☰','Aanwezigheden, monitoren, toestemming beeld'],'Verzekering & juridisch':['§','Polissen, aangiftes, strafregister, huurcontract'],'Terugbetaling & attesten':['€','Mutualiteit en fiscale attesten'],'Andere':['…','Eigen documenten']};
+let docGroep=null;
+function docsData(){
   const today=iso(new Date());const ds=cur('documenten');const std=new Set(DOC_STD.map(x=>normN(x[1])));
   const docRij=d=>{const src=phSrc(d.bestand);const verl=d.vervalt&&d.vervalt<today;
     return `<div class="li doc"><span class="docico ok" aria-hidden="true">${d.bestand?(isPdf(d.bestand)?'PDF':'IMG'):'—'}</span><div class="x"><b>${esc(d.titel)}</b><small>${esc([d.vervalt?'geldig tot '+fd(d.vervalt)+' '+d.vervalt.slice(0,4):'',d.notities].filter(Boolean).join(' · '))}</small>${verl?' <span class="chip r">Verlopen</span>':''}</div>
     <div class="row" style="gap:6px;flex:none">${src?`<a class="btn small" href="${esc(src)}" target="_blank" rel="noopener">Open</a>`:'<span class="chip g">Geen bestand</span>'}<button class="btn small" data-edit="documenten" data-id="${esc(d.id)}">Wijzig</button></div></div>`};
-  let klaar=0,totaal=0;
-  const groepen=DOC_GROEPEN.map(g=>{
+  return DOC_GROEPEN.map(g=>{let klaar=0,totaal=0,verlopen=0;
     const rijen=DOC_STD.filter(x=>x[0]===g).map(([,titel,uitleg,link])=>{totaal++;
       const mine=ds.filter(d=>normN(d.titel)===normN(titel));
-      if(mine.length){klaar++;return mine.map(docRij).join('')}
+      if(mine.length){klaar++;verlopen+=mine.filter(d=>d.vervalt&&d.vervalt<today).length;return mine.map(docRij).join('')}
       if(link){klaar++;return `<div class="li doc"><span class="docico app" aria-hidden="true">APP</span><div class="x"><b>${esc(titel)}</b><small>${esc(uitleg)} Zit in de app.</small></div><a class="btn small" href="#${link}">Open ›</a></div>`}
       return `<div class="li doc mist"><span class="docico" aria-hidden="true">+</span><div class="x"><b>${esc(titel)}</b><small>${esc(uitleg)}</small></div><button class="btn small" data-new="documenten" data-titel="${esc(titel)}" data-dsoort="${esc(g)}">+ Toevoegen</button></div>`}).join('');
-    const extra=ds.filter(d=>!std.has(normN(d.titel))&&(d.soort||'Andere')===g).map(docRij).join('');
-    if(!rijen&&!extra)return '';
-    return `<div class="docgroep"><span class="lbl">${esc(g)}</span><div class="list doclist">${rijen}${extra}</div></div>`}).join('');
-  return `<section class="panel docs" style="margin-top:${pagina?0:18}px"><div class="head" style="margin:0 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">Belangrijke documenten <span class="lbl">${klaar} / ${totaal} in orde</span></h3><button class="btn small primary" data-new="documenten">+ Ander document</button></div>
-  <p class="hint" style="margin:0 0 6px">Voeg elk document toe als foto of pdf. Medische gegevens en kopieën van identiteitskaarten zijn vertrouwelijk: alleen voor de begeleiding.</p>${groepen}</section>`;
+    const ex=ds.filter(d=>!std.has(normN(d.titel))&&(d.soort||'Andere')===g);
+    verlopen+=ex.filter(d=>d.vervalt&&d.vervalt<today).length;
+    return {g,klaar,totaal,extra:ex.length,verlopen,html:rijen+ex.map(docRij).join('')}}).filter(x=>x.totaal||x.extra);
+}
+function docsKaarten(gr,sel){
+  return `<div class="dkaarten">${gr.map(x=>{const [ico,sub]=DOC_INFO[x.g]||['•',''];const pct=x.totaal?Math.round(x.klaar/x.totaal*100):100;const af=x.klaar===x.totaal;
+    return `<button class="dkaart ${sel===x.g?'sel':''}" data-docgroep="${esc(x.g)}" aria-pressed="${sel===x.g}"><span class="dico" aria-hidden="true">${ico}</span><span class="dt">${esc(x.g)}</span><span class="ds">${esc(sub)}</span>
+    <span class="dstat">${x.totaal?`<b class="num">${x.klaar}/${x.totaal}</b> in orde`:''}${x.extra?` · ${x.extra} eigen`:''}${x.verlopen?' · <span class="chip r">'+x.verlopen+' verlopen</span>':''}${x.totaal&&af?' <span class="chip k">✓</span>':''}</span>${x.totaal?`<span class="dbar"><i style="width:${pct}%"></i></span>`:''}</button>`}).join('')}</div>`;
+}
+function docsPaneel(){
+  const gr=docsData();const k=gr.reduce((a,x)=>a+x.klaar,0),t=gr.reduce((a,x)=>a+x.totaal,0);
+  return `<section class="panel docs" style="margin-top:18px"><div class="head" style="margin:0 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">Belangrijke documenten <span class="lbl">${k} / ${t} in orde</span></h3><a class="btn small" href="#documenten">Alles bekijken ›</a></div>${docsKaarten(gr,null)}</section>`;
+}
+function docsPagina(){
+  const gr=docsData();if(!gr.some(x=>x.g===docGroep))docGroep=(gr.find(x=>x.klaar<x.totaal)||gr[0]).g;const x=gr.find(y=>y.g===docGroep);
+  return header('Belangrijke documenten','')+docsKaarten(gr,docGroep)+
+  `<section class="panel" style="margin-top:14px"><div class="head" style="margin:0 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">${esc(x.g)}</h3><button class="btn small primary" data-new="documenten" data-dsoort="${esc(x.g)}">+ Ander document</button></div>
+  <p class="hint" style="margin:0 0 6px">Voeg elk document toe als foto of pdf. Medische gegevens en kopieën van identiteitskaarten zijn vertrouwelijk: alleen voor de begeleiding.</p><div class="list doclist">${x.html||'<p class="hint">Nog niets in deze groep.</p>'}</div></section>`;
 }
 function tiles(){
   const k=K();const today=iso(new Date());const m=money();
@@ -3036,6 +3050,7 @@ document.addEventListener('click',async e=>{
   if(ds.calmodus){calModus=ds.calmodus;if(calModus==='maand'&&calJaar&&!calM)calM=calJaar+'-01';render();return}
   if(ds.maand){calM=ds.maand;calModus='maand';render();return}
   if(ds.jaar!==undefined){const ty=Number(iso(new Date()).slice(0,4));calJaar=ds.jaar==='0'?ty:(calJaar||ty)+Number(ds.jaar);render();return}
+  if(ds.docgroep){docGroep=ds.docgroep;if(location.hash==='#documenten')render();else location.hash='#documenten';return}
   if(ds.gokamp){setKamp(ds.gokamp);if(ds.start){calM=ds.start.slice(0,7);calJaar=Number(ds.start.slice(0,4))}closeForm();if(ds.opkamp){if(location.hash==='#kamp')render();else location.hash='#kamp';return}render();if(view!=='overzicht')toast('Kamp gekozen: '+nameOf('kampen',ds.gokamp));return}
   if(ds.verdeel){const gs=cur('ploegen');if(!gs.length)return;t.disabled=true;const dl=cur('deelnemers').filter(actief);const n={};gs.forEach(g=>n[g.id]=dl.filter(p=>p.ploeg===g.id).length);
     const rest=dl.filter(p=>!ploegVan(p)).sort(()=>Math.random()-.5);for(const p of rest){const g=gs.reduce((a,b)=>n[b.id]<n[a.id]?b:a);n[g.id]++;await patchRec('deelnemers',p.id,{ploeg:g.id})}toast(rest.length+' deelnemers verdeeld');return}
@@ -3161,6 +3176,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-1940 -->
+<!-- versie 20261201-1943 -->
 </body>
 </html>
