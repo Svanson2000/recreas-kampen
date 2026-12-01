@@ -489,7 +489,7 @@ a.aitem:hover{background:color-mix(in srgb,var(--orange) 8%,var(--surface2))}
 @media (max-width:640px){.ntab thead{display:none}.ntab,.ntab tbody,.ntab tr,.ntab td{display:block;width:100%}.ntab tr{border:1px solid #9a9a9a;border-radius:6px;margin-bottom:6px;overflow:hidden}.ntab td{display:flex;gap:8px;border:0!important;border-bottom:1px solid #eee!important}.ntab td::before{content:attr(data-l);flex:none;width:96px;color:#777;font-size:11px}.nkop{flex-direction:column}.nnood{text-align:left}}
 @media print{.ntab thead{display:table-header-group}.ntab tr{break-inside:avoid}}
 @media print{body *{visibility:hidden!important}.letters,.letters *{visibility:visible!important}.letters{position:absolute;left:0;top:0;width:100%;gap:0}.letter{box-shadow:none;border:0;border-radius:0;padding:0;break-after:page}.lacts,.letters .empty{display:none!important}.letter mark{background:none}}
-@media (min-width:721px){nav.tabs{gap:2px!important}nav.tabs a,nav.tabs a.hometab{padding-left:8px!important;padding-right:8px!important}}
+@media (min-width:721px){nav.tabs{gap:2px!important;flex-wrap:wrap;overflow:visible}nav.tabs a,nav.tabs a.hometab{padding-left:8px!important;padding-right:8px!important}}
 .sheet.groot{width:100%;border-left:0;padding-left:max(18px,calc((100% - 1100px)/2));padding-right:max(18px,calc((100% - 1100px)/2))}
 .sheet.groot .fields{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .sheet.groot textarea{min-height:150px;font-size:16px;line-height:1.6;padding:12px 14px;overflow:hidden;resize:none}
@@ -3028,6 +3028,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261201-1626 -->
+<!-- versie 20261201-1628 -->
 </body>
 </html>
