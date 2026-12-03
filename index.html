@@ -329,7 +329,7 @@ table.vt{width:100%;border-collapse:collapse;min-width:420px}
 .linkbtn{background:none;border:0;padding:0;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .linkbtn.on{color:var(--orange)}
 /* balans */
-table.bal{min-width:520px}
+table.bal{min-width:640px}.bal .progc{background:color-mix(in srgb,var(--teal) 7%,transparent)}.bal th.progc{color:var(--teal)}.bal input.prog{width:86px}.bal input.prog:not(.zelf)::placeholder{color:var(--muted);opacity:.8}.bal input.prog.zelf{font-weight:700;color:var(--teal)}.bal .progt{color:var(--teal)}.progkaders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:12px}.progtab td{height:auto;padding:5px 6px}.progbar{display:flex;height:16px;border-radius:9px;overflow:hidden;margin-top:6px;background:var(--surface2)}.progbar i{display:block;height:100%}.proglegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12.5px}.proglegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}.proglegend small{color:var(--muted)}
 .bal tr.ghead th{font-family:var(--display);font-weight:800;font-size:18px;color:var(--orange);letter-spacing:.03em;padding-top:16px;border-top:0}
 .bal tr.gsub td{font-weight:700;border-top:2px solid var(--line)}
 .bal tr.gtot td{font-family:var(--display);font-weight:800;font-size:17px;text-transform:uppercase;border-top:2px solid var(--fg)}
@@ -506,7 +506,7 @@ a.aitem:hover{background:color-mix(in srgb,var(--orange) 8%,var(--surface2))}
 .nkop{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:6px}
 .nnood{text-align:right;font-size:12px}.nbig{font-size:18px;font-weight:800;color:#da002f}
 .nall{color:#a8002a}.dbreg{margin:4px 0 8px;padding-left:20px;font-size:12px}.dbscen ol{margin:2px 0 6px;padding-left:20px;font-size:12px}.dbscen li{margin:2px 0}.dbscen{break-inside:avoid}.idtab{background:var(--surface)}.scanbox img{width:auto;max-width:150px;height:96px}.momkies{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.momc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--surface);cursor:pointer;font-size:14px}.momc input{margin:0;accent-color:var(--orange)}.momc:has(input:checked){border-color:var(--orange);background:var(--glow);font-weight:700}.momanders{display:flex;flex-direction:column;gap:4px;flex:1 1 220px}.kpmini{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit}.kpmini:hover{border-color:var(--muted)}.kpmini img,.kpico{flex:none;width:72px;height:72px;border-radius:12px;object-fit:cover;border:1px solid var(--line)}.kpico{display:grid;place-items:center;font-size:30px;background:var(--tealglow);color:var(--teal)}.kpmini .x{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.kpmini b{font-family:var(--display);font-size:17px}.kpmini small{color:var(--muted)}.kppijl{font-size:26px;color:var(--muted)}.kpzoek{margin-top:6px;display:flex;flex-direction:column;gap:6px}.kpres{display:flex;flex-direction:column;gap:6px}.kpopt{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;color:inherit;cursor:pointer}.kpopt:hover{border-color:var(--orange)}.kpopt small{color:var(--muted)}.blogdeel{margin:0 0 16px}.blogopm{margin-top:6px}.kopkies{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.kopopt{width:72px;height:54px;border-radius:8px;border:2px solid var(--line);background:var(--surface);padding:0;overflow:hidden;cursor:pointer;font:inherit;font-size:12px}.kopopt img{width:100%;height:100%;object-fit:cover;display:block}.kopopt.sel{border-color:var(--orange);box-shadow:0 0 0 2px var(--glow)}.blogframe{width:100%;height:560px;border:1px solid var(--line);border-radius:12px;margin-top:8px;background:#fff}.wmscroll{overflow-x:auto}.wmtab{width:100%;border-collapse:collapse;min-width:520px}.wmtab th,.wmtab td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top;font-size:13px}.wmtab thead th{font-family:var(--display);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.wmtab tbody th{white-space:nowrap;font-weight:700}.wmitem{display:block;width:100%;text-align:left;background:var(--glow);border:0;border-radius:8px;padding:5px 8px;margin:2px 0;font:inherit;color:inherit;cursor:pointer}.wmleeg{width:100%;border:1px dashed var(--line);background:none;border-radius:8px;color:var(--muted);cursor:pointer;padding:4px;font:inherit}
-.bslijst{display:flex;flex-direction:column;gap:4px}.bsrij{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 10px}.bsrij.ok{opacity:.55}.bsrij.ok b{text-decoration:line-through}.bsvink{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--line);background:var(--surface);font-weight:800;cursor:pointer;color:var(--onaccent)}.bsrij.ok .bsvink{background:var(--teal);border-color:var(--teal)}.bsnaam{flex:1;text-align:left;background:none;border:0;font:inherit;color:inherit;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px;align-items:baseline}.bsnaam small{width:100%;color:var(--muted)}.bshv{color:var(--muted);font-weight:600}.bsprint{display:none}.ingpers{border:2px solid var(--orange);border-radius:14px;padding:10px 12px;background:var(--glow);display:flex;flex-direction:column;gap:8px}.ingpers.need{border-color:var(--red);box-shadow:0 0 0 3px rgba(218,0,47,.18)}.ipq{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.ipq label{display:flex;flex-direction:column;gap:1px;flex:1 1 200px;cursor:pointer}.ipq label span{font-size:12px;color:var(--muted)}.ipin{display:flex;align-items:center;gap:6px}.ipin input{width:72px;font-weight:800;font-size:16px;text-align:center}.ipfactor{font-size:13px}.inodig{grid-column:2/6;grid-row:4;font-size:12.5px;font-weight:700;color:var(--teal)}.inodig:empty{display:none}@media (max-width:440px){.inodig{grid-row:5;grid-column:2/5}}.pgthumbs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}.pgthumb{position:relative;width:104px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface2)}.pgthumb a{display:block;height:132px}.pgthumb img{width:100%;height:100%;object-fit:cover;display:block}.pgpdf{display:grid;place-items:center;height:100%;font-weight:800;color:var(--red)}.pgnr{position:absolute;top:5px;left:5px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px}.pgknop{display:flex;border-top:1px solid var(--line)}.pgknop button{flex:1;border:0;background:var(--surface);height:30px;cursor:pointer;font-size:13px;color:var(--muted)}.pgknop button+button{border-left:1px solid var(--line)}.pgknop button:disabled{opacity:.3;cursor:default}.pgknop .pgrm:hover{color:var(--red)}.ingrbox{display:flex;flex-direction:column;gap:8px}.ingtools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.ingtools select{flex:1 1 200px;min-width:0}.ingrij{display:grid;grid-template-columns:26px 82px 120px minmax(0,1fr) 34px;gap:6px 8px;align-items:end;border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:12px;padding:8px 10px;background:var(--surface2)}.inr{grid-column:1;grid-row:1;align-self:center;font-weight:800;color:var(--muted);font-size:13px;text-align:center}.ingrij .in{grid-column:2/5;grid-row:1;min-width:0;font-weight:700}.ingrij .irm{grid-column:5;grid-row:1;align-self:center}.isub{display:flex;flex-direction:column;gap:2px;min-width:0}.isub span{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.isub input,.isub select{width:100%;min-width:0}.ingrij .ih{grid-column:2;grid-row:2}.ingrij .ie{grid-column:3;grid-row:2}.ingrij .ic{grid-column:4/6;grid-row:2}.ipp{grid-column:2/6;grid-row:3;display:flex;gap:6px;align-items:center;font-size:12.5px;cursor:pointer;color:var(--muted)}.ipp input{width:auto}.irm{border:1px solid var(--line);background:var(--surface);border-radius:8px;height:34px;font-size:18px;line-height:1;cursor:pointer;color:var(--muted)}.irm:hover{color:var(--red);border-color:var(--red)}@media (max-width:440px){.ingrij{grid-template-columns:22px 72px minmax(0,1fr) 34px}.ingrij .in{grid-column:2/4}.ingrij .irm{grid-column:4}.ingrij .ih{grid-column:2}.ingrij .ie{grid-column:3/5}.ingrij .ic{grid-column:2/5;grid-row:3}.ipp{grid-row:4;grid-column:2/5}}.bstabs{display:flex;gap:4px;background:var(--surface2);border-radius:12px;padding:4px;margin:0 0 14px;flex-wrap:wrap}.bstab{flex:1 1 auto;border:0;background:none;font:inherit;font-weight:700;font-size:13px;padding:8px 10px;border-radius:9px;cursor:pointer;color:var(--muted)}.bstab[aria-selected=true]{background:var(--surface);color:var(--text,inherit);box-shadow:0 1px 3px rgba(0,0,0,.12)}.inggerechten{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}.inggerecht{margin:0}.inghead{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.inghead b{flex:1;min-width:120px}.ingl{margin:8px 0 0;padding-left:18px;font-size:13.5px}.ingl li{margin:2px 0}.ingrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:6px;margin-top:4px}.ingr{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 10px;display:flex;flex-direction:column;gap:2px}.ingr small{color:var(--muted);font-size:11.5px}.ingsam .group{margin-top:10px}.ingsub{color:#666;margin:-4px 0 6px}.ingbrief .bspl small{color:#777}.mdbs{margin-left:auto;font-size:12px}.ingtop{margin-bottom:6px}.bspl{list-style:none;padding:0;margin:4px 0 8px;font-size:13px;columns:2}.bspl li{margin:3px 0;break-inside:avoid}
+.bslijst{display:flex;flex-direction:column;gap:4px}.bsrij{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 10px}.bsrij.ok{opacity:.55}.bsrij.ok b{text-decoration:line-through}.bsvink{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--line);background:var(--surface);font-weight:800;cursor:pointer;color:var(--onaccent)}.bsrij.ok .bsvink{background:var(--teal);border-color:var(--teal)}.bsnaam{flex:1;text-align:left;background:none;border:0;font:inherit;color:inherit;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px;align-items:baseline}.bsnaam small{width:100%;color:var(--muted)}.bshv{color:var(--muted);font-weight:600}.bsprint{display:none}.tzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px}.tzkaart{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface)}.tzkop{display:flex;justify-content:space-between;gap:6px;align-items:center}.tzkaart ul{margin:6px 0 0;padding:0;list-style:none;font-size:13px}.tzkaart li{margin:3px 0}.tzkaart li small{color:var(--muted)}.tzlab{display:block;font-size:11px;color:var(--muted);font-weight:600}.tzzelf{margin-top:10px}.tzzelf summary{cursor:pointer;font-weight:700;font-size:13px}.room.begk{border-left:3px solid var(--orange)}.kdot{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--kc);margin-right:6px;vertical-align:-.05em;flex:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}.kchip{display:inline-block;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--kc) 22%,transparent);border:1px solid var(--kc);font-weight:700;font-size:12px;margin:2px 2px 0 0}.room{-webkit-print-color-adjust:exact;print-color-adjust:exact}.kvoor{font-size:12px}.ingpers{border:2px solid var(--orange);border-radius:14px;padding:10px 12px;background:var(--glow);display:flex;flex-direction:column;gap:8px}.ingpers.need{border-color:var(--red);box-shadow:0 0 0 3px rgba(218,0,47,.18)}.ipq{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.ipq label{display:flex;flex-direction:column;gap:1px;flex:1 1 200px;cursor:pointer}.ipq label span{font-size:12px;color:var(--muted)}.ipin{display:flex;align-items:center;gap:6px}.ipin input{width:72px;font-weight:800;font-size:16px;text-align:center}.ipfactor{font-size:13px}.inodig{grid-column:2/6;grid-row:4;font-size:12.5px;font-weight:700;color:var(--teal)}.inodig:empty{display:none}@media (max-width:440px){.inodig{grid-row:5;grid-column:2/5}}.pgthumbs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}.pgthumb{position:relative;width:104px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface2)}.pgthumb a{display:block;height:132px}.pgthumb img{width:100%;height:100%;object-fit:cover;display:block}.pgpdf{display:grid;place-items:center;height:100%;font-weight:800;color:var(--red)}.pgnr{position:absolute;top:5px;left:5px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px}.pgknop{display:flex;border-top:1px solid var(--line)}.pgknop button{flex:1;border:0;background:var(--surface);height:30px;cursor:pointer;font-size:13px;color:var(--muted)}.pgknop button+button{border-left:1px solid var(--line)}.pgknop button:disabled{opacity:.3;cursor:default}.pgknop .pgrm:hover{color:var(--red)}.ingrbox{display:flex;flex-direction:column;gap:8px}.ingtools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.ingtools select{flex:1 1 200px;min-width:0}.ingrij{display:grid;grid-template-columns:26px 82px 120px minmax(0,1fr) 34px;gap:6px 8px;align-items:end;border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:12px;padding:8px 10px;background:var(--surface2)}.inr{grid-column:1;grid-row:1;align-self:center;font-weight:800;color:var(--muted);font-size:13px;text-align:center}.ingrij .in{grid-column:2/5;grid-row:1;min-width:0;font-weight:700}.ingrij .irm{grid-column:5;grid-row:1;align-self:center}.isub{display:flex;flex-direction:column;gap:2px;min-width:0}.isub span{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.isub input,.isub select{width:100%;min-width:0}.ingrij .ih{grid-column:2;grid-row:2}.ingrij .ie{grid-column:3;grid-row:2}.ingrij .ic{grid-column:4/6;grid-row:2}.ipp{grid-column:2/6;grid-row:3;display:flex;gap:6px;align-items:center;font-size:12.5px;cursor:pointer;color:var(--muted)}.ipp input{width:auto}.irm{border:1px solid var(--line);background:var(--surface);border-radius:8px;height:34px;font-size:18px;line-height:1;cursor:pointer;color:var(--muted)}.irm:hover{color:var(--red);border-color:var(--red)}@media (max-width:440px){.ingrij{grid-template-columns:22px 72px minmax(0,1fr) 34px}.ingrij .in{grid-column:2/4}.ingrij .irm{grid-column:4}.ingrij .ih{grid-column:2}.ingrij .ie{grid-column:3/5}.ingrij .ic{grid-column:2/5;grid-row:3}.ipp{grid-row:4;grid-column:2/5}}.bstabs{display:flex;gap:4px;background:var(--surface2);border-radius:12px;padding:4px;margin:0 0 14px;flex-wrap:wrap}.bstab{flex:1 1 auto;border:0;background:none;font:inherit;font-weight:700;font-size:13px;padding:8px 10px;border-radius:9px;cursor:pointer;color:var(--muted)}.bstab[aria-selected=true]{background:var(--surface);color:var(--text,inherit);box-shadow:0 1px 3px rgba(0,0,0,.12)}.inggerechten{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}.inggerecht{margin:0}.inghead{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.inghead b{flex:1;min-width:120px}.ingl{margin:8px 0 0;padding-left:18px;font-size:13.5px}.ingl li{margin:2px 0}.ingrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:6px;margin-top:4px}.ingr{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 10px;display:flex;flex-direction:column;gap:2px}.ingr small{color:var(--muted);font-size:11.5px}.ingsam .group{margin-top:10px}.ingsub{color:#666;margin:-4px 0 6px}.ingbrief .bspl small{color:#777}.mdbs{margin-left:auto;font-size:12px}.ingtop{margin-bottom:6px}.bspl{list-style:none;padding:0;margin:4px 0 8px;font-size:13px;columns:2}.bspl li{margin:3px 0;break-inside:avoid}
 @media print{.bsprint{display:block}body.printweek .letters{display:none!important}body.printweek .weekmenu,body.printweek .weekmenu *{visibility:visible!important}body.printweek .weekmenu{position:absolute;left:0;top:0;width:100%;border:0;box-shadow:none}body.printweek .weekmenu .btn,body.printweek .wmleeg{display:none!important}body.printweek .wmscroll{overflow:visible}}
 .kmap{font-size:12px}.kmkop{display:flex;justify-content:space-between;gap:10px;border-bottom:3px solid #da002f;padding-bottom:6px;margin-bottom:12px;font-family:var(--display);font-weight:800;font-size:17px;color:#da002f;text-transform:uppercase}.kmkop span:last-child{font-size:12px;color:#777;font-weight:600;text-transform:none;align-self:flex-end}.kmh{margin:14px 0 6px;font-size:13px;font-weight:800}.kmt{margin-bottom:8px}.kmt td,.kmt th{height:auto;vertical-align:top;font-size:11px;padding:4px 6px}.kmt.kv th{width:32%}.kmol{padding-left:20px;margin:4px 0 8px}.kmol li{margin:2px 0}.kmimg{max-width:100%;max-height:520px;display:block;margin:6px 0;border:1px solid #ccc}.kmvoor{text-align:left;min-height:900px}.kmlogo{height:64px;margin-bottom:120px}.kmtype{font-weight:800;letter-spacing:.12em;color:#da002f;text-transform:uppercase}.kmtitel{font-family:var(--display);font-size:46px;line-height:1.05;margin:6px 0 10px;text-transform:uppercase}.kmper{font-size:16px;color:#444}.kmnood{margin:22px 0 10px;padding:10px 14px;border:2px solid #da002f;border-radius:8px;font-size:14px;display:inline-block}.kminh{font-size:14px;padding-left:22px}.kminh li{margin:3px 0}.kmvoet{margin-top:40px;font-size:11px;color:#777}@media print{.kmt tr{break-inside:avoid}.kmh{break-after:avoid}}.kpbuurt{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.kpkaart{width:100%;height:260px;border:1px solid var(--line);border-radius:12px;margin:4px 0 10px}.bcat{margin-top:10px}.blijst{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:6px;margin-top:4px}.bpoi{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;background:var(--surface)}.bpoi:hover{border-color:var(--orange)}.bpoi small{color:var(--muted)}.kpinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.kpinfo>div>div{margin-top:2px}.kpgetal{font-family:var(--display);font-weight:800;font-size:26px}.kpplan{display:block;max-width:100%;max-height:520px;border-radius:12px;border:1px solid var(--line);margin-top:6px}.bafspr{margin:4px 0 10px;padding-left:18px;font-size:12px}.bafspr li{margin:2px 0}.doc{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.doc .x{flex:1;min-width:160px}.dkaarten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.dkaart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0;cursor:pointer;font:inherit;color:inherit}.dkaart:hover{border-color:var(--muted)}.dkaart.sel{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange) inset}.dico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--glow);color:var(--orange);font-weight:800;font-size:17px}.dt{font-family:var(--display);font-weight:800;font-size:16px;margin-top:4px}.ds{font-size:12.5px;color:var(--muted)}.dstat{font-size:13px;margin-top:4px}.dbar{display:block;height:6px;border-radius:9px;background:var(--surface2);overflow:hidden;margin-top:4px}.dbar i{display:block;height:100%;background:var(--teal)}.doc.mist .x b{color:var(--muted)}.docico.ok{background:var(--tealglow);color:var(--teal)}.docico.app{background:var(--glow);color:var(--orange)}.docico{flex:none;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font-size:10px;font-weight:800;background:var(--surface2);color:var(--muted)}.nfoto{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}.pfoto{width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--line)}.nehbo{font-size:10px;font-weight:800;color:#0b7a6f;border:1px solid #0b7a6f;border-radius:4px;padding:0 3px;margin-left:4px;white-space:nowrap}
 .ntab{table-layout:auto}.ntab td,.ntab th{vertical-align:top;height:auto}
@@ -760,6 +760,7 @@ const SCHEMA={
     {k:'gsm',l:'Gsm',t:'tel'},
     {k:'email',l:'E-mail (deelnemer of ouders)',t:'email'},
     {k:'geboortedatum',l:'Geboortedatum',t:'date'},
+    {k:'geslacht',l:'Jongen / meisje',t:'select',o:['Jongen','Meisje','Anders']},
     {k:'kamer',l:'Kamer',t:'ref',ref:'kamers'},
     {k:'ploeg',l:'Groep',t:'ref',ref:'ploegen'},
     {k:'betaald',l:'Prijs kamp betaald (€)',t:'num'},
@@ -778,6 +779,7 @@ const SCHEMA={
     {k:'brevet',l:'Brevet',t:'select',o:['Geen','Animator','Hoofdanimator','Instructeur / trainer','Andere']},
     {k:'ehbo',l:'EHBO',t:'select',o:['Ja','Nee']},
     {k:'rijbewijs',l:'Rijbewijs',t:'select',o:['Nee','B','B+E','C / D']},
+    {k:'geslacht',l:'Man / vrouw',t:'select',o:['Man','Vrouw','Anders']},
     {k:'kamer',l:'Kamer',t:'ref',ref:'kamers'},
     {k:'aanwezig',l:'Gaat mee',t:'select',o:['Hele kamp','Enkele dagen']},
     {k:'dagen',l:'Welke dagen gaat deze monitor mee?',t:'days',w:1},
@@ -794,10 +796,13 @@ const SCHEMA={
   kamers:{one:'kamer',fields:[
     {k:'naam',l:'Kamer (nummer of naam)',req:1},
     {k:'bedden',l:'Aantal bedden',t:'num'},
+    {k:'voor',l:'Kamer voor',t:'select',o:['Deelnemers','Begeleiding']},
+    {k:'kleur',l:'Kleur van de kamer',t:'select',o:['Automatisch',...PLOEG_KLEUREN.map(x=>x[0])]},
     {k:'type',l:'Type',t:'select',o:['Eenpersoons','Tweepersoons','Twin','Meerpersoons','Tent / chalet']},
     {k:'locatie',l:'Locatie',t:'ref',ref:'locaties'},
     {k:'notities',l:'Notities',t:'area',w:1}]},
   locaties:{one:'locatie',fields:[
+    {k:'website',l:'Website (plak ze hier: de rest vult zich zelf in)',w:1},
     {k:'naam',l:'Naam',req:1,w:1},
     {k:'soort',l:'Soort',t:'select',o:['Hotel','B&B','Jeugdherberg','Camping','Vakantiehuis','Kampplaats','Sporthal','Andere']},
     {k:'telefoon',l:'Telefoon',t:'tel'},
@@ -806,7 +811,6 @@ const SCHEMA={
     {k:'inchecken',l:'Inchecken vanaf',t:'time'},{k:'uitchecken',l:'Uitchecken tot',t:'time'},
     {k:'kamers',l:'Aantal kamers',t:'num'},{k:'beddenPerKamer',l:'Bedden per kamer',t:'num'},
     {k:'plattegrond',l:'Plattegrond (foto of pdf)',t:'photo',pdf:1,w:1},
-    {k:'website',l:'Website of reservatielink',t:'url',w:1},
     {k:'notities',l:'Notities (parking, wifi, sleutel…)',t:'area',w:1}]},
   ritten:{one:'fietsrit',fiets:1,fields:[
     {k:'naam',l:'Naam van de rit',req:1,w:1},
@@ -1254,6 +1258,7 @@ function timeline(d){
   if(!it.length)return md+`<div class="empty"><b>Nog niets gepland</b>Voeg een activiteit, maaltijd of planningsitem toe voor ${esc(fdl(d))}.</div>`;
   return md+`<div class="tl">${it.map(i=>`<button class="tli ${i.c}" data-edit="${i.col}" data-id="${esc(i.id)}"><div class="tm num">${esc(i.t||'—')}</div><div class="bx"><div class="k">${esc(i.k)}</div><div class="n">${esc(i.n)}</div>${i.s?`<div class="s">${esc(i.s)}</div>`:''}</div></button>`).join('')}</div>`;
 }
+let progTest=0;
 function money(){
   const bk=cur('boekhouding');
   const uit=bk.filter(r=>r.soort!=='Inkomst').reduce((s,r)=>s+num(r.bedrag),0);
@@ -2227,7 +2232,8 @@ function kmSecties(){
   if(mons.length)add('monitoren','Monitoren ('+mons.length+')',[{t:'tbl',head:['Naam','Functie','Gsm','EHBO','Rijbewijs','Gaat mee','Noodcontact'],rows:mons.map(m=>[m.naam,m.functie||'',m.gsm||'',m.ehbo||'',m.rijbewijs&&m.rijbewijs!=='Nee'?m.rijbewijs:'',deelsMee(m)?(m.dagen||[]).map(d=>fd(d)).join(', '):(m.aanwezig||''),m.noodcontact||''])}]);
   // 7 kamers en groepen
   const kamers=cur('kamers').sort(byName);const iedereen=[...cur('deelnemers').filter(actief),...mons];
-  if(kamers.length)add('kamers','Kamerverdeling',[{t:'tbl',head:['Kamer','Bedden','Wie slaapt er'],rows:kamers.map(x=>[x.naam,x.bedden?String(x.bedden):'',iedereen.filter(p=>p.kamer===x.id).sort(byName).map(p=>p.naam).join(', ')])}]);
+  if(kamers.length)add('kamers','Kamerverdeling',[{t:'tbl',head:['Kamer','Bedden','Wie slaapt er'],rows:kamers.map(x=>[x.naam+(kamerBeg(x)?' (begeleiding)':' · '+kamerKleurNaam(x)),x.bedden?String(x.bedden):'',iedereen.filter(p=>p.kamer===x.id).sort(byName).map(p=>p.naam).join(', ')])}]);
+  {const tz=toezichtVerdeling();if(tz.mons.length&&tz.dln.length)add('toezicht','Toezicht en douchen',[{t:'tbl',head:['Begeleider','Kleur','Deelnemers (kamer)'],rows:tz.mons.map(m=>[m.naam,monKamers(tz,m.id).map(k=>kamerKleurNaam(k)).join(', '),tz.dln.filter(d=>tz.out.get(d.id)?.m===m.id).sort(byName).map(d=>d.naam+(d.kamer?' ('+(nameOf('kamers',d.kamer)||'')+')':'')).join(', ')])}])}
   const gs=cur('ploegen').sort(byName);
   if(gs.length)add('ploegen','Groepsverdeling',[{t:'tbl',head:['Groep','Kleur','Begeleider','Leden'],rows:gs.map(g=>[g.naam,g.kleur||'',g.begeleider?nameOf('monitoren',g.begeleider):'',ps.filter(p=>p.ploeg===g.id).map(p=>p.naam).join(', ')])}]);
   // 8 programma
@@ -2277,6 +2283,83 @@ function kmView(){const alle=kmSecties();
   <div class="panel lacts" style="margin-bottom:12px"><span class="lbl">Wat moet er in de map?</span><div class="row" style="gap:6px;margin-top:6px">${alle.map(x=>`<button class="chip${kmapUit.has(x.id)?'':' k'}" data-kmtog="${esc(x.id)}" aria-pressed="${!kmapUit.has(x.id)}">${kmapUit.has(x.id)?'':'✓ '}${esc(x.titel)}</button>`).join('')}</div></div>
   <div class="letters">${kmHTML()}</div>`}
 
+
+/* ---------- kamerverdeling + toezicht ---------- */
+const kamerBeg=k=>k&&k.voor==='Begeleiding';
+const KAMER_PAL=PLOEG_KLEUREN.filter(x=>!['Zwart','Grijs'].includes(x[0]));
+function kamerKleurNaam(k){if(!k)return '';if(k.kleur&&k.kleur!=='Automatisch'&&kleurHex(k.kleur))return k.kleur;const rs=cur('kamers').filter(x=>!kamerBeg(x)).sort(byName);const vast=new Set(rs.filter(x=>x.kleur&&x.kleur!=='Automatisch').map(x=>x.kleur));const vrij=KAMER_PAL.filter(x=>!vast.has(x[0]));const auto=rs.filter(x=>!x.kleur||x.kleur==='Automatisch');const i=auto.findIndex(x=>x.id===k.id);const pal=vrij.length?vrij:KAMER_PAL;return (pal[(i<0?rs.length:i)%pal.length]||KAMER_PAL[0])[0]}
+const kamerHex=k=>kleurHex(kamerKleurNaam(k));
+const kDot=k=>k?`<span class="kdot" style="--kc:${kamerHex(k)}" title="Kamer ${esc(k.naam)} (${esc(kamerKleurNaam(k))})"></span>`:'';
+function monKamers(tz,mid){const c=new Map();tz.dln.forEach(d=>{if(tz.out.get(d.id)?.m===mid&&d.kamer){const k=get('kamers',d.kamer);if(k&&!kamerBeg(k))c.set(k.id,(c.get(k.id)||0)+1)}});return [...c.entries()].sort((a,b)=>b[1]-a[1]).map(([id])=>get('kamers',id))}
+const GESL={Jongen:'m',Man:'m',Meisje:'v',Vrouw:'v'};
+const toezichtMons=()=>{const ms=cur('monitoren').filter(m=>!['Kok / keuken','Chauffeur'].includes(m.functie));const hk=ms.filter(m=>m.aanwezig!=='Enkele dagen');return (hk.length?hk:ms).sort(byName)};
+function toezichtVerdeling(){
+  const mons=toezichtMons(),dln=cur('deelnemers').filter(actief);const out=new Map();const tel=new Map(mons.map(m=>[m.id,0]));const kamerVan=new Map();
+  if(!mons.length)return {mons,out,tel,cap:0,dln};
+  const cap=Math.max(3,Math.ceil(dln.length/mons.length));
+  dln.forEach(d=>{if(d.toezicht&&tel.has(d.toezicht)){out.set(d.id,{m:d.toezicht,zelf:true});tel.set(d.toezicht,tel.get(d.toezicht)+1)}});
+  const rooms=cur('kamers').sort(byName).map(k=>k.id);const ri=id=>{const i=rooms.indexOf(id);return i<0?999:i};
+  const rest=dln.filter(d=>!out.has(d.id)).sort((a,b)=>ri(a.kamer)-ri(b.kamer)||String(GESL[a.geslacht]||'').localeCompare(String(GESL[b.geslacht]||''))||byName(a,b));
+  const kamerMons=new Map();out.forEach((v,id)=>{const d=dln.find(x=>x.id===id);if(d&&d.kamer){const s=kamerMons.get(d.kamer)||new Set();s.add(v.m);kamerMons.set(d.kamer,s)}});
+  rest.forEach(d=>{const g=GESL[d.geslacht];let kand=mons.filter(m=>g&&GESL[m.geslacht]===g);if(!kand.length)kand=mons;
+    const zelfde=d.kamer?[...(kamerMons.get(d.kamer)||[])]:[];
+    let keuze=kand.filter(m=>zelfde.includes(m.id)&&tel.get(m.id)<Math.min(3,cap)).sort((a,b)=>tel.get(a.id)-tel.get(b.id))[0];
+    if(!keuze)keuze=[...kand].sort((a,b)=>tel.get(a.id)-tel.get(b.id)||byName(a,b))[0];
+    out.set(d.id,{m:keuze.id,zelf:false});tel.set(keuze.id,tel.get(keuze.id)+1);if(d.kamer){const s=kamerMons.get(d.kamer)||new Set();s.add(keuze.id);kamerMons.set(d.kamer,s)}});
+  return {mons,out,tel,cap,dln};
+}
+async function kamersAuto(){
+  const rooms=cur('kamers').sort(byName);if(!rooms.length){toast('Voeg eerst kamers toe');return}
+  const mons=cur('monitoren').sort(byName),dln=cur('deelnemers').filter(actief);
+  const bezet=id=>[...cur('deelnemers'),...cur('monitoren')].filter(p=>p.kamer===id);
+  const vrij=k=>num(k.bedden)?num(k.bedden)-bezet(k.id).length:Infinity;
+  let gemarkeerd=0;
+  // begeleidingskamers: als er geen zijn, de laatste kamers aanduiden tot iedereen past
+  const monZonder=mons.filter(m=>!m.kamer||!get('kamers',m.kamer));
+  if(monZonder.length&&!rooms.some(kamerBeg)){let plaats=0;for(const k of [...rooms].reverse()){if(plaats>=monZonder.length)break;if(bezet(k.id).some(p=>cur('deelnemers').includes(p)))continue;await patchRec('kamers',k.id,{voor:'Begeleiding'});k.voor='Begeleiding';gemarkeerd++;plaats+=num(k.bedden)||monZonder.length}}
+  const zet=async(p,col,kamers,geslGroep)=>{const g=GESL[p.geslacht];
+    const ok=kamers.filter(k=>vrij(k)>0&&(!geslGroep||!g||bezet(k.id).every(x=>!GESL[x.geslacht]||GESL[x.geslacht]===g)));
+    if(!ok.length)return false;const pl=ploegVan(p);
+    ok.sort((a,b)=>{const sa=bezet(a.id),sb=bezet(b.id);const gA=g&&sa.some(x=>GESL[x.geslacht]===g)?1:0,gB=g&&sb.some(x=>GESL[x.geslacht]===g)?1:0;const pA=pl&&sa.some(x=>x.ploeg===pl.id)?1:0,pB=pl&&sb.some(x=>x.ploeg===pl.id)?1:0;return (gB-gA)||(pB-pA)||(sb.length-sa.length)||byName(a,b)});
+    const k=ok[0];await patchRec(col,p.id,{kamer:k.id});p.kamer=k.id;return true};
+  let nM=0,nD=0,geen=0;
+  const begK=rooms.filter(kamerBeg),dlnK=rooms.filter(k=>!kamerBeg(k));
+  for(const m of mons.filter(m=>!m.kamer||!get('kamers',m.kamer))){if(await zet(m,'monitoren',begK,false))nM++;else geen++}
+  const vrijeD=dln.filter(d=>!d.kamer||!get('kamers',d.kamer)).sort((a,b)=>String(GESL[a.geslacht]||'z').localeCompare(String(GESL[b.geslacht]||'z'))||String(a.ploeg||'').localeCompare(String(b.ploeg||''))||String(a.geboortedatum||'').localeCompare(String(b.geboortedatum||''))||byName(a,b));
+  const alleOnbeperkt=dlnK.length&&dlnK.every(k=>!num(k.bedden));
+  for(const d of vrijeD){let kamers=dlnK;if(alleOnbeperkt){const max=Math.ceil((dln.length)/dlnK.length);kamers=dlnK.filter(k=>bezet(k.id).length<max)}if(await zet(d,'deelnemers',kamers,true)||await zet(d,'deelnemers',kamers,false))nD++;else geen++}
+  render();toast([nD?nD+' deelnemer'+(nD===1?'':'s'):'',nM?nM+' monitor'+(nM===1?'':'en'):''].filter(Boolean).join(' en ')+(nD||nM?' verdeeld':'Niemand zonder kamer')+(gemarkeerd?`, ${gemarkeerd} kamer${gemarkeerd===1?'':'s'} voor begeleiding aangeduid`:'')+(geen?`. ${geen} ${geen===1?'persoon past':'personen passen'} nergens meer: voeg bedden of kamers toe`:'')+'. Toezicht is meteen verdeeld.');
+}
+function kamerView(){
+  const rooms=cur('kamers').sort(byName);
+  const ppl=[...cur('deelnemers').map(p=>({...p,_c:'deelnemers'})),...cur('monitoren').map(p=>({...p,_c:'monitoren'}))];
+  const free=ppl.filter(r=>!r.kamer||!get('kamers',r.kamer)).sort(byName);
+  const tz=toezichtVerdeling();const monNaam=id=>nameOf('monitoren',id);
+  const opts=(sel,c)=>`<option value="">— geen kamer —</option>`+[...rooms].sort((a,b)=>(kamerBeg(a)===(c==='monitoren')?0:1)-(kamerBeg(b)===(c==='monitoren')?0:1)||byName(a,b)).map(k=>`<option value="${esc(k.id)}" ${k.id===sel?'selected':''}>${esc(k.naam)}${kamerBeg(k)?' (begeleiding)':''}</option>`).join('');
+  const row=(p,sel)=>{const t=p._c==='deelnemers'&&tz.out.get(p.id);return `<div class="bed"><span>${p._c==='deelnemers'?pTag(p):''}${esc(p.naam)}${p._c==='monitoren'?' <span class="chip o">monitor</span>':''}${t?`<small class="tzlab" title="Toezicht en douchen">👤 ${esc(monNaam(t.m))}</small>`:''}${p._c==='monitoren'&&monKamers(tz,p.id).length?`<small class="tzlab">toezicht: ${monKamers(tz,p.id).map(k=>kDot(k)+esc(k.naam)).join(', ')}</small>`:''}</span><select data-assign="${esc(p.id)}" data-pcol="${p._c}" aria-label="Kamer voor ${esc(p.naam)}">${opts(sel,p._c)}</select></div>`};
+  const groups={};rooms.forEach(k=>{const l=nameOf('locaties',k.locatie)||'';(groups[l]=groups[l]||[]).push(k)});
+  const dln=tz.dln;
+  const tzPanel=rooms.length&&dln.length?(tz.mons.length?`<div class="panel tzpanel" style="margin-bottom:14px"><div class="head" style="margin:0 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">Toezicht en douchen</h3><button class="btn small" data-briefprint="1">🖨 Afdrukken</button></div>
+    <p class="hint" style="margin:0 0 8px">Elke begeleider checkt zijn of haar deelnemers ('s avonds, 's ochtends) en houdt toezicht bij het douchen. De verdeling volgt de kamers vanzelf${dln.some(d=>d.geslacht)&&tz.mons.some(m=>m.geslacht)?', jongens bij een man en meisjes bij een vrouw waar dat kan':''}.</p>
+    ${dln.length/tz.mons.length>3?`<div class="banner" style="margin:0 0 8px"><p>Te weinig begeleiders voor 2 à 3 deelnemers elk: ${tz.mons.length} begeleiders voor ${dln.length} deelnemers, dus tot ${tz.cap} per begeleider.</p></div>`:''}
+    <div class="tzgrid">${tz.mons.map(m=>{const ds=dln.filter(d=>tz.out.get(d.id)?.m===m.id).sort((a,b)=>(nameOf('kamers',a.kamer)||'').localeCompare(nameOf('kamers',b.kamer)||'')||byName(a,b));const n=ds.length;
+      const mk=monKamers(tz,m.id);return `<div class="tzkaart" style="${mk[0]?'border-left:5px solid '+kamerHex(mk[0]):''}"><div class="tzkop"><b>${mk.map(kDot).join('')}${esc(m.naam)}</b><span class="chip ${n>3?'r':n>=2?'k':''}">${n}</span></div>${m.kamer?`<small class="hint">slaapt in ${esc(nameOf('kamers',m.kamer)||'')}</small>`:''}<ul>${ds.map(d=>`<li>${kDot(get('kamers',d.kamer))}${esc(d.naam)} <small>${esc(nameOf('kamers',d.kamer)||'geen kamer')}${tz.out.get(d.id).zelf?' · vast':''}</small></li>`).join('')||'<li class="hint">niemand</li>'}</ul></div>`}).join('')}</div>
+    <details class="tzzelf"><summary>Toezicht zelf aanpassen</summary><div class="list" style="gap:4px;margin-top:6px">${[...dln].sort(byName).map(d=>{const t=tz.out.get(d.id);return `<div class="bed"><span>${pTag(d)}${esc(d.naam)}</span><select data-toezicht="${esc(d.id)}" aria-label="Begeleider voor ${esc(d.naam)}"><option value="">Automatisch${t&&!t.zelf?' ('+esc(monNaam(t.m))+')':''}</option>${tz.mons.map(m=>`<option value="${esc(m.id)}" ${d.toezicht===m.id?'selected':''}>${esc(m.naam)}</option>`).join('')}</select></div>`}).join('')}</div></details>
+    <div class="letters bsprint"><article class="letter"><div class="ftitel">Toezicht en douchen</div><b>${esc(K().naam||'')}</b>${tz.mons.map(m=>{const ds=dln.filter(d=>tz.out.get(d.id)?.m===m.id).sort(byName);const mk2=monKamers(tz,m.id);return `<div class="fsub">${mk2.map(kDot).join('')}${esc(m.naam)}${mk2.length?' · kleur '+esc(mk2.map(kamerKleurNaam).join(' + ')):''}${m.kamer?' · slaapt in '+esc(nameOf('kamers',m.kamer)||''):''}</div><ul class="bspl">${ds.map(d=>`<li>☐ ${esc(d.naam)} <small>(${esc(nameOf('kamers',d.kamer)||'geen kamer')})</small></li>`).join('')}</ul>`}).join('')}</article></div></div>`
+    :`<div class="banner" style="margin-bottom:14px"><p>Voeg monitoren toe: dan krijgt elke begeleider meteen 2 à 3 deelnemers om te checken en bij het douchen.</p></div>`):'';
+  const autoPanel=rooms.length&&free.length?`<div class="panel" style="margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>${free.length} ${free.length===1?'persoon':'personen'} zonder kamer</b><div class="hint">Monitoren gaan naar de kamers voor begeleiding, deelnemers naar de andere kamers${ppl.some(p=>p.geslacht)?' (jongens en meisjes apart)':''}.</div></div><button class="btn primary" data-kamerauto="1">🛏 Verdeel automatisch</button></div>`:'';
+  return header('Kamerverdeling','kamers')+autoPanel+tzPanel+
+  (free.length&&rooms.length?`<div class="panel" style="margin-bottom:14px"><h3>Nog zonder kamer <span class="lbl">${free.length}</span></h3><div class="list" style="gap:4px">${free.map(p=>row(p,'')).join('')}</div></div>`:'')+
+  (rooms.length?Object.entries(groups).map(([loc,ks])=>`<div class="group">${loc?`<span class="lbl">${esc(loc)}</span>`:''}<div class="grid">${[...ks].sort((a,b)=>(kamerBeg(a)?1:0)-(kamerBeg(b)?1:0)||byName(a,b)).map(k=>{
+    const occ=ppl.filter(p=>p.kamer===k.id).sort((a,b)=>(a._c==='monitoren'?0:1)-(b._c==='monitoren'?0:1)||byName(a,b));const b=num(k.bedden);
+    const st=b?(occ.length>b?'over':occ.length===b?'full':''):'';const fout=kamerBeg(k)?occ.filter(p=>p._c==='deelnemers').length:occ.filter(p=>p._c==='monitoren').length;
+    const kmons=kamerBeg(k)?[]:tz.mons.filter(m=>dln.some(d=>d.kamer===k.id&&tz.out.get(d.id)?.m===m.id));
+    return `<div class="card room${kamerBeg(k)?' begk':''}" style="${kamerBeg(k)?'':'border-top:6px solid '+kamerHex(k)}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><div class="t">${kamerBeg(k)?'':kDot(k)}${esc(k.naam)}</div><button class="btn small" data-edit="kamers" data-id="${esc(k.id)}">Wijzig</button></div>
+    <div class="m"><span class="num ${st}">${occ.length}${b?' / '+b:''} bedden</span>${k.type?' · '+esc(k.type):''} · <button class="linkbtn kvoor" data-kamervoor="${esc(k.id)}" title="Tik om te wisselen">${kamerBeg(k)?'🧑‍🏫 Begeleiding':'🧒 Deelnemers'}</button></div>
+    ${kmons.length?`<div class="m kmon">Begeleiding: ${kmons.map(m=>`<span class="kchip" style="--kc:${kamerHex(monKamers(tz,m.id)[0]||k)}">${esc(m.naam)}</span>`).join(' ')}</div>`:''}${fout?`<div class="m neg">${kamerBeg(k)?'Hier slapen deelnemers in een kamer voor begeleiding':'Hier slaapt een monitor in een kamer voor deelnemers'}</div>`:''}
+    <div class="beds">${occ.map(p=>row(p,k.id)).join('')}${Array.from({length:Math.max(0,b-occ.length)},()=>`<div class="bed free"><span>Vrij bed</span></div>`).join('')}</div>${k.notities?`<div class="m">${esc(k.notities)}</div>`:''}</div>`}).join('')}</div></div>`).join('')
+  :empty('Nog geen kamers','Voeg kamers toe en verdeel daarna deelnemers en monitoren.'));
+}
 
 /* ---------- boodschappenlijst ---------- */
 let boodVerberg=false,bsCatLaatst=BOOD_CAT[0];
@@ -3027,7 +3110,11 @@ document.addEventListener('click',async e=>{
   if(ds.xattall){kampDagOf();attSel=ds.xattall==='1'?null:new Set();render();return}
   if(ds.dbdocx){t.disabled=true;try{await dbDownload()}finally{t.disabled=false}return}
   if(ds.kpzoek){kpLaatst='';kpZoek();return}
+  if(ds.webzoek){webLaatst='';webZoek();return}
   if(ds.kpkies!==undefined&&ds.kpkies!==''){kpKies(+ds.kpkies);return}
+  if(ds.progprijs){const k=K();if(!k.id)return;try{await patchRec('kampen',k.id,{bijdrage:num(ds.progprijs)});progTest=0;toast('Prijs kamp aangepast')}catch(err){toast('Bewaren lukte niet')}return}
+  if(ds.kamerauto){t.disabled=true;try{await kamersAuto()}catch(err){toast('Verdelen lukte niet');render()}return}
+  if(ds.kamervoor){const k=get('kamers',ds.kamervoor);if(k)try{await patchRec('kamers',k.id,{voor:kamerBeg(k)?'Deelnemers':'Begeleiding'})}catch(err){toast('Bewaren lukte niet')}return}
   if(ds.bsvink){const b=get('boodschappen',ds.bsvink);if(b)try{await patchRec('boodschappen',b.id,{gekocht:b.gekocht==='Ja'?'Nee':'Ja'})}catch(err){toast('Bewaren lukte niet')}return}
   if(ds.bsadd){const inp=$('#bsIn');const v=(inp&&inp.value||'').trim();if(!v){inp&&inp.focus();return}const m=v.match(/^([\d.,½¼]+\s*(?:kg|g|gr|l|liter|cl|ml|st|stuks?|pakken?|pak|dozen|doos|zakken?|zak|flessen?|fles|blikken?|blik|potten?|pot|bakken?|bak|x)?\.?)\s+(.+)$/i);
     try{await saveRec('boodschappen',null,{naam:m?m[2]:v,hoeveelheid:m?m[1]:'',categorie:$('#bsCat').value,gekocht:'Nee'});drafts.bsIn='';const i2=$('#bsIn');if(i2){i2.value='';i2.focus()}}catch(err){toast('Toevoegen lukte niet')}return}
@@ -3183,7 +3270,8 @@ monitoren(){
    <div class="m">${esc([r.gsm,deelsMee(r)?'Mee op: '+monAanw(r):r.aanwezig?'':r.beschikbaar].filter(Boolean).join(' · '))}</div>${r.taken?`<div class="m">${esc(r.taken)}</div>`:''}${r.dieet?`<div class="m">Dieet: ${esc(r.dieet)}</div>`:''}</button>`).join('')}</div>`
   :empty('Nog geen monitoren','Voeg de begeleiders toe met hun functie, brevet en taken.'));
 },
-kamers(){
+kamers(){return kamerView()},
+kamersOud(){
   const rooms=cur('kamers').sort(byName);
   const ppl=[...cur('deelnemers').map(p=>({...p,_c:'deelnemers'})),...cur('monitoren').map(p=>({...p,_c:'monitoren'}))];
   const free=ppl.filter(r=>!r.kamer||!get('kamers',r.kamer)).sort(byName);
@@ -3333,19 +3421,43 @@ medicatie(){
 },
 boekhouding(){
   const m=money();const bk=cur('boekhouding');const list=[...bk].sort((a,b)=>(b.datum||'').localeCompare(a.datum||'')||(b.aangemaakt||0)-(a.aangemaakt||0));
-  const begr=K().begroting||{};const all=cats();
+  const begr=K().begroting||{};const prog=K().prognose||{};const all=cats();const nProg=num(K().prognoseAantal)||m.nDeel;const prijs=num(K().bijdrage);
   const spent={},cnt={};bk.forEach(r=>{const [g,n]=bkCat(r);const key=g+'|'+n;spent[key]=(spent[key]||0)+num(r.bedrag);cnt[key]=(cnt[key]||0)+1});
   const rowsOf=g=>{const names=all.filter(c=>c.soort===g).map(c=>c.naam);Object.keys(spent).forEach(k=>{const [gg,n]=k.split('|');if(gg===g&&!names.includes(n))names.push(n)});return names};
-  const sub={};
-  const grpTable=g=>{const isIn=g==='Opbrengsten';let tb=0,tw=0;
-    const rows=rowsOf(g).map(n=>{const b=num(begr[n]),w=spent[g+'|'+n]||0;tb+=b;tw+=w;const c=all.find(x=>x.naam===n);const diff=isIn?w-b:b-w;
-      const nb=cnt[g+'|'+n]||0;return `<tr class="${!b&&!w?'idle':''}"><td><button type="button" class="linkbtn catopen" data-catopen="${esc(g+'|'+n)}" title="Toon de boekingen en documenten">${esc(n)}${nb?` <span class="cnt">${nb}</span>`:''}</button>${c&&c.id?` <button class="linkbtn delcat" data-delcat="${esc(c.id)}" aria-label="Verwijder categorie ${esc(n)}">×</button>`:''}</td><td><input class="bud num" inputmode="decimal" data-cat="${esc(n)}" value="${b?esc(String(b).replace('.',',')):''}" placeholder="0" aria-label="Begroot voor ${esc(n)}"></td><td class="num">${w?esc(eur(w)):'—'}</td><td class="num ${b||w?(diff<0?'neg':'pos'):''}">${b||w?esc(eur(diff)):''}</td></tr>`}).join('');
-    if(isIn){const bijB=m.verwacht,bijW=m.bijdr;tb+=bijB;tw+=bijW;sub[g]=[tb,tw];
-      return `<tbody><tr class="ghead"><th colspan="4">${g}</th></tr><tr><td><b>Prijs kamp</b><div class="prijsrow">€ <input class="prijs num" id="prijsKamp" inputmode="decimal" value="${K().bijdrage?esc(String(K().bijdrage).replace('.',',')):''}" placeholder="0" aria-label="Prijs kamp per deelnemer"> × ${m.nDeel} deelnemer${m.nDeel===1?'':'s'}</div></td><td class="num">${esc(eur(bijB))}</td><td class="num">${esc(eur(bijW))}</td><td class="num ${bijW-bijB<0?'neg':'pos'}">${esc(eur(bijW-bijB))}</td></tr>${rows}<tr class="gsub"><td>Totaal ${g.toLowerCase()}</td><td class="num">${esc(eur(tb))}</td><td class="num">${esc(eur(tw))}</td><td class="num ${tw-tb<0?'neg':'pos'}">${esc(eur(tw-tb))}</td></tr></tbody>`}
-    sub[g]=[tb,tw];
-    return `<tbody><tr class="ghead"><th colspan="4">${g}</th></tr>${rows}<tr class="gsub"><td>Totaal ${g.toLowerCase()}</td><td class="num">${esc(eur(tb))}</td><td class="num">${esc(eur(tw))}</td><td class="num ${tb-tw<0?'neg':'pos'}">${esc(eur(tb-tw))}</td></tr></tbody>`};
+  const sub={},subP={},catP=[];const pv=(n,b,w)=>prog[n]!=null&&prog[n]!==''?num(prog[n]):Math.max(b,w);
+  const grpTable=g=>{const isIn=g==='Opbrengsten';let tb=0,tw=0,tp=0;
+    const rows=rowsOf(g).map(n=>{const b=num(begr[n]),w=spent[g+'|'+n]||0;tb+=b;tw+=w;const p=pv(n,b,w);tp+=p;if(p)catP.push({g,n,p});const pZelf=prog[n]!=null&&prog[n]!=='';const c=all.find(x=>x.naam===n);const diff=isIn?w-b:b-w;
+      const nb=cnt[g+'|'+n]||0;return `<tr class="${!b&&!w?'idle':''}"><td><button type="button" class="linkbtn catopen" data-catopen="${esc(g+'|'+n)}" title="Toon de boekingen en documenten">${esc(n)}${nb?` <span class="cnt">${nb}</span>`:''}</button>${c&&c.id?` <button class="linkbtn delcat" data-delcat="${esc(c.id)}" aria-label="Verwijder categorie ${esc(n)}">×</button>`:''}</td><td><input class="bud num" inputmode="decimal" data-cat="${esc(n)}" value="${b?esc(String(b).replace('.',',')):''}" placeholder="0" aria-label="Begroot voor ${esc(n)}"></td><td class="progc"><input class="prog num${pZelf?' zelf':''}" inputmode="decimal" data-cat="${esc(n)}" value="${pZelf?esc(String(num(prog[n])).replace('.',',')):''}" placeholder="${p?esc(String(Math.round(p*100)/100).replace('.',',')):'0'}" aria-label="Prognose voor ${esc(n)}"></td><td class="num">${w?esc(eur(w)):'—'}</td><td class="num ${b||w?(diff<0?'neg':'pos'):''}">${b||w?esc(eur(diff)):''}</td></tr>`}).join('');
+    if(isIn){const bijB=m.verwacht,bijW=m.bijdr,bijP=prijs*nProg;subP.andere=tp;tb+=bijB;tw+=bijW;tp+=bijP;sub[g]=[tb,tw];subP[g]=tp;
+      return `<tbody><tr class="ghead"><th colspan="5">${g}</th></tr><tr><td><b>Prijs kamp</b><div class="prijsrow">€ <input class="prijs num" id="prijsKamp" inputmode="decimal" value="${K().bijdrage?esc(String(K().bijdrage).replace('.',',')):''}" placeholder="0" aria-label="Prijs kamp per deelnemer"> × ${m.nDeel} deelnemer${m.nDeel===1?'':'s'}</div></td><td class="num">${esc(eur(bijB))}</td><td class="progc"><div class="prijsrow"><input class="num" id="progAantal" inputmode="numeric" value="${K().prognoseAantal?esc(String(K().prognoseAantal)):''}" placeholder="${m.nDeel}" aria-label="Verwacht aantal deelnemers" style="width:52px"> deeln.</div><div class="num hint" style="margin-top:2px">${esc(eur(bijP))}</div></td><td class="num">${esc(eur(bijW))}</td><td class="num ${bijW-bijB<0?'neg':'pos'}">${esc(eur(bijW-bijB))}</td></tr>${rows}<tr class="gsub"><td>Totaal ${g.toLowerCase()}</td><td class="num">${esc(eur(tb))}</td><td class="num progt">${esc(eur(tp))}</td><td class="num">${esc(eur(tw))}</td><td class="num ${tw-tb<0?'neg':'pos'}">${esc(eur(tw-tb))}</td></tr></tbody>`}
+    sub[g]=[tb,tw];subP[g]=tp;
+    return `<tbody><tr class="ghead"><th colspan="5">${g}</th></tr>${rows}<tr class="gsub"><td>Totaal ${g.toLowerCase()}</td><td class="num">${esc(eur(tb))}</td><td class="num progt">${esc(eur(tp))}</td><td class="num">${esc(eur(tw))}</td><td class="num ${tb-tw<0?'neg':'pos'}">${esc(eur(tb-tw))}</td></tr></tbody>`};
   const tables=CAT_GROUPS.map(grpTable).join('');
   const kb=sub['Vaste kosten'][0]+sub['Variabele kosten'][0],kw=sub['Vaste kosten'][1]+sub['Variabele kosten'][1];
+  const kp=subP['Vaste kosten']+subP['Variabele kosten'],opP=subP['Opbrengsten'],resP=opP-kp;
+  const progPanel=(()=>{const F=subP['Vaste kosten'],V=subP['Variabele kosten'],O=subP.andere||0,N=nProg;
+    if(!kp&&!O)return `<div class="panel" style="margin-top:14px"><h3>Prognose: hoe verdeel je kosten en opbrengsten?</h3><p class="hint" style="margin:0">Vul in de kolom <b>Prognose</b> in wat je verwacht dat elke post uiteindelijk zal kosten of opbrengen. Laat je een vak leeg, dan rekent de app met het hoogste van begroot en werkelijk (grijs). Daarna zie je hier welke prijs per deelnemer je nodig hebt.</p></div>`;
+    const v=N?V/N:0,be=N?(kp-O)/N:0,beN=prijs>v?(F-O)/(prijs-v):Infinity;const tp=progTest||prijs;const resT=tp*N+O-kp;
+    const pct=x=>kp?Math.round(x/kp*100):0;const top=[...catP.filter(x=>x.g!=='Opbrengsten')].sort((a,b)=>b.p-a.p);const kl=['#da002f','#f76b15','#f5b400','#30a46c','#12a594','#0090ff','#8e4ec6','#e93d82','#a0703c','#80838d'];
+    return `<div class="panel progpanel" style="margin-top:14px"><h3>Prognose: hoe verdeel je kosten en opbrengsten?</h3>
+     <div class="stats" style="margin-top:6px">
+      <div class="stat"><div class="lbl">Kosten (prognose)</div><div class="v num">${esc(eur(kp))}</div><div class="hint num">vast ${esc(eur(F))} · variabel ${esc(eur(V))}</div></div>
+      <div class="stat"><div class="lbl">Opbrengsten (prognose)</div><div class="v num">${esc(eur(opP))}</div><div class="hint num">prijs kamp ${esc(eur(prijs*N))} · andere ${esc(eur(O))}</div></div>
+      <div class="stat"><div class="lbl">Resultaat (prognose)</div><div class="v num ${resP<0?'neg':'pos'}">${esc(eur(resP))}</div><div class="hint">${resP<0?'tekort':'overschot'} bij ${N} deelnemers</div></div>
+      <div class="stat"><div class="lbl">Nodige prijs per deelnemer</div><div class="v num ${prijs&&prijs<be?'neg':''}">${N?esc(eur(be)):'—'}</div><div class="hint">${N?(prijs?(prijs>=be?'je prijs dekt de kosten':'je prijs is '+esc(eur(be-prijs))+' te laag'):'om break-even te draaien'):'vul het verwacht aantal in'}</div></div></div>
+     <div class="progkaders">
+      <div><span class="lbl">Per deelnemer</span><table class="vt progtab"><tbody>
+        <tr><td>Vaste kosten per deelnemer</td><td class="num">${N?esc(eur(F/N)):'—'}</td></tr>
+        <tr><td>Variabele kosten per deelnemer</td><td class="num">${N?esc(eur(v)):'—'}</td></tr>
+        <tr><td>Andere opbrengsten per deelnemer</td><td class="num">${N?'− '+esc(eur(O/N)):'—'}</td></tr>
+        <tr class="gsub"><td>Nodig per deelnemer</td><td class="num">${N?esc(eur(be)):'—'}</td></tr>
+        <tr><td>Minimum aantal deelnemers bij ${esc(eur(prijs))}</td><td class="num">${prijs?(isFinite(beN)?Math.max(0,Math.ceil(beN)):'nooit: prijs lager dan variabele kosten'):'—'}</td></tr></tbody></table></div>
+      <div><span class="lbl">Test een andere prijs</span><div class="row" style="gap:6px;align-items:center;margin:6px 0">€ <input class="num" id="progTest" inputmode="decimal" value="${progTest?esc(String(progTest).replace('.',',')):''}" placeholder="${esc(String(prijs||Math.ceil(be)||0))}" style="width:90px" aria-label="Test prijs per deelnemer"><span class="hint">per deelnemer</span></div>
+        <div>Resultaat bij ${esc(eur(tp))} × ${N}: <b class="num ${resT<0?'neg':'pos'}">${esc(eur(resT))}</b></div>
+        ${progTest&&progTest!==prijs?`<button class="btn small" data-progprijs="${esc(String(progTest))}" style="margin-top:8px">Gebruik ${esc(eur(progTest))} als prijs kamp</button>`:''}</div></div>
+     ${top.length?`<span class="lbl" style="display:block;margin-top:12px">Waar gaat het geld naartoe?</span><div class="progbar">${top.map((x,i)=>`<i style="width:${(x.p/kp*100).toFixed(2)}%;background:${kl[i%kl.length]}" title="${esc(x.n)}: ${esc(eur(x.p))} (${pct(x.p)}%)"></i>`).join('')}</div>
+      <div class="proglegend">${top.map((x,i)=>`<span><i style="background:${kl[i%kl.length]}"></i>${esc(x.n)} <b class="num">${pct(x.p)}%</b> <small class="num">${esc(eur(x.p))}${N?' · '+esc(eur(x.p/N))+' p.p.':''}</small></span>`).join('')}</div>`:''}
+    </div>`})();
   const budget=num(K().budget)||kb;
   const perPers={};bk.filter(r=>(r.betaalwijze||'').startsWith('Voorgeschoten')).forEach(r=>{const k=r.betaaldDoor||'Onbekend';perPers[k]=(perPers[k]||0)+num(r.bedrag)});
   return header('Balans','boekhouding',`<button class="btn" id="csv">Exporteer CSV</button>`)+
@@ -3354,12 +3466,12 @@ boekhouding(){
     <div class="stat"><div class="lbl">Andere opbrengsten</div><div class="v num pos">${esc(eur(m.inn))}</div></div>
     <div class="stat"><div class="lbl">Uitgaven</div><div class="v num">${esc(eur(m.uit))}</div>${budget?`<div class="hint num">budget ${esc(eur(budget))}</div>`:''}</div>
     <div class="stat"><div class="lbl">Saldo</div><div class="v num ${m.saldo<0?'neg':'pos'}">${esc(eur(m.saldo))}</div></div></div>
-  <div class="panel" style="margin-top:14px"><h3>Begroting en werkelijk</h3><p class="hint" style="margin-top:0">Vul per categorie in wat je verwacht uit te geven. De kolom Werkelijk telt de boekingen op. Klik op een categorie om de boekingen en tickets te zien.</p>
-    <div style="overflow-x:auto"><table class="vt bal"><thead><tr><th>Categorie</th><th>Begroot</th><th>Werkelijk</th><th>Verschil</th></tr></thead>${tables}
-    <tbody><tr class="gtot"><td>Totaal kosten</td><td class="num">${esc(eur(kb))}</td><td class="num">${esc(eur(kw))}</td><td class="num ${kb-kw<0?'neg':'pos'}">${esc(eur(kb-kw))}</td></tr>
-    <tr class="gtot"><td>Resultaat (opbrengsten − kosten)</td><td class="num ${sub['Opbrengsten'][0]-kb<0?'neg':'pos'}">${esc(eur(sub['Opbrengsten'][0]-kb))}</td><td class="num ${sub['Opbrengsten'][1]-kw<0?'neg':'pos'}">${esc(eur(sub['Opbrengsten'][1]-kw))}</td><td></td></tr></tbody></table></div>
+  <div class="panel" style="margin-top:14px"><h3>Begroting en werkelijk</h3><p class="hint" style="margin-top:0">Vul per categorie in wat je verwacht uit te geven. In <b>Prognose</b> zet je wat je nu denkt dat het uiteindelijk wordt (leeg = het hoogste van begroot en werkelijk). De kolom Werkelijk telt de boekingen op. Klik op een categorie om de boekingen en tickets te zien.</p>
+    <div style="overflow-x:auto"><table class="vt bal"><thead><tr><th>Categorie</th><th>Begroot</th><th class="progc">Prognose</th><th>Werkelijk</th><th>Verschil</th></tr></thead>${tables}
+    <tbody><tr class="gtot"><td>Totaal kosten</td><td class="num">${esc(eur(kb))}</td><td class="num progt">${esc(eur(kp))}</td><td class="num">${esc(eur(kw))}</td><td class="num ${kb-kw<0?'neg':'pos'}">${esc(eur(kb-kw))}</td></tr>
+    <tr class="gtot"><td>Resultaat (opbrengsten − kosten)</td><td class="num ${sub['Opbrengsten'][0]-kb<0?'neg':'pos'}">${esc(eur(sub['Opbrengsten'][0]-kb))}</td><td class="num progt ${resP<0?'neg':'pos'}">${esc(eur(resP))}</td><td class="num ${sub['Opbrengsten'][1]-kw<0?'neg':'pos'}">${esc(eur(sub['Opbrengsten'][1]-kw))}</td><td></td></tr></tbody></table></div>
     <div class="addcat"><span class="lbl">Categorie toevoegen</span><div class="row" style="align-items:center"><input class="search" id="newCat" placeholder="bv. Verzekering, Fietshuur, T-shirts" style="max-width:260px"><select class="kampsel" id="newCatSoort" aria-label="Soort categorie">${CAT_GROUPS.map(g=>`<option ${g==='Variabele kosten'?'selected':''}>${g}</option>`).join('')}</select><button class="btn small primary" id="addCat">Voeg toe</button></div><span class="hint">Eigen categorieën gelden voor alle kampen. Verwijderen kan met ×; bestaande boekingen houden hun categorie.</span></div>
-  </div>
+  </div>${progPanel}
   <div class="two">
     <div class="panel">
     ${budget?`<div class="catrow" style="margin-top:8px"><b>Budget gebruikt</b><b class="num ${m.uit>budget?'neg':''}">${Math.round(m.uit/budget*100)}%</b><div class="bar" style="grid-column:1/-1"><i style="width:${Math.min(100,m.uit/budget*100).toFixed(1)}%;background:${m.uit>budget?'var(--red)':'var(--gold)'}"></i></div></div>`:''}
@@ -3691,6 +3803,79 @@ function kpToon(){const msg=$('#kpMsg'),box=$('#kpRes');if(!box)return;
   if(!kpRes.length){if(msg)msg.textContent='Niets gevonden. Probeer met de gemeente erbij, bv. "De Kluis Oostende".';box.innerHTML='';return}
   if(msg)msg.textContent='Tik op de juiste plek om de gegevens over te nemen:';
   box.innerHTML=kpRes.map((x,i)=>`<button type="button" class="kpopt" data-kpkies="${i}"><b>${esc(x.naam)}</b><small>${esc(x.adres)}</small>${x.tel||x.web?`<small>${esc([x.tel?'☎ '+x.tel:'',x.web?'website':''].filter(Boolean).join(' · '))}</small>`:''}</button>`).join('')+'<p class="hint" style="margin:4px 0 0;font-size:11px">Gegevens: © OpenStreetMap-bijdragers. Kijk ze even na.</p>'}
+/* gegevens van een website halen */
+let webLaatst='';
+function webZoekVeld(){if(!form||form.col!=='locaties')return;const w=$('#f_website');if(!w)return;const fld=w.closest('.fld')||w.parentElement;
+  const d=document.createElement('div');d.className='kpzoek';d.innerHTML=`<div class="row" style="gap:6px;align-items:center"><button type="button" class="btn small" data-webzoek="1">🌐 Haal alle gegevens van de website</button><span class="hint" id="webMsg" style="margin:0">Plak de website: de app zoekt naam, soort, adres, telefoon, uren en kamers zelf op.</span></div>`;
+  fld.appendChild(d);w.addEventListener('change',()=>{if(webUrl(w.value))webZoek()});w.addEventListener('paste',()=>setTimeout(()=>{if(webUrl(w.value))webZoek()},50))}
+const webUrl=v=>{v=String(v||'').trim();if(!v)return '';if(!/^https?:\/\//i.test(v)){if(!/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(v))return '';v='https://'+v}try{const u=new URL(v);return /\./.test(u.hostname)?u.href:''}catch(e){return ''}};
+const telNet=x=>{let d=String(x).replace(/\(0\)/,'').replace(/[^\d+]/g,'');if(d.startsWith('00'))d='+'+d.slice(2);if(d.startsWith('+32')){d='0'+d.slice(3)}else if(d.startsWith('+'))return d.replace(/^(\+\d{2})(\d)/,'$1 $2');if(/^04\d{8}$/.test(d))return d.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})$/,'$1 $2 $3 $4');if(/^0[2349]\d{7}$/.test(d))return d.replace(/^(\d{2})(\d{3})(\d{2})(\d{2})$/,'$1 $2 $3 $4');if(/^0\d{8}$/.test(d))return d.replace(/^(\d{3})(\d{2})(\d{2})(\d{2})$/,'$1 $2 $3 $4');return d};
+const WEB_SOORT=[['Jeugdherberg',/jeugdherberg|hostel|auberge de jeunesse/gi],['Kampplaats',/kampplaats|kamphuis|jeugdverblijf|groepsverblijf|groepshuis|jeugdlokaal|kampterrein|gîte de groupe|bivak/gi],['Camping',/camping|kampeer/gi],['B&B',/\bB&B\b|bed (?:and|&) breakfast|chambres? d'hôtes/gi],['Vakantiehuis',/vakantiehuis|vakantiewoning|gîte|vakantiepark|bungalow|chalet/gi],['Sporthal',/sporthal|sportcentrum|sportcomplex|centre sportif/gi],['Hotel',/\bhotel\b|hôtel/gi]];
+function webUitTekst(txt,meta){
+  const r={};const t=String(txt||'').replace(/\]\([^)]*\)/g,']').replace(/!\[[^\]]*\]/g,'').replace(/[*_#>|]+/g,' ');
+  // telefoon
+  const tels=(t.match(/(?:\+|00)\s?3[12]\s?(?:\(0\))?[\s./-]?\d(?:[\s./-]?\d){7,9}|\b0\d{1,3}[\s./-]?\d{2,3}(?:[\s./-]?\d{2}){2,3}\b/g)||[]).map(x=>x.replace(/\(0\)/,'').replace(/\s+/g,' ').trim()).filter(x=>x.replace(/\D/g,'').length>=9&&x.replace(/\D/g,'').length<=13);
+  if(tels.length){const c={};tels.forEach(x=>{const k=telNet(x);c[k]=(c[k]||0)+1});r.tel=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]}
+  const em=t.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/);if(em&&!/\.(png|jpe?g|gif|webp)$/i.test(em[0]))r.email=em[0];
+  // adres: straat + nr, postcode gemeente
+  const ADRE=/([A-ZÀ-Ý][\wÀ-ÿ'.\- ]{2,40}?(?:straat|laan|weg|plein|dreef|lei|kaai|steenweg|baan|hof|dijk|pad|markt|Straße|strasse|Weg)\s*\d{1,4}\s?[a-zA-Z]?(?:\s?(?:bus|boîte|bte)\s?\d+)?)[\s,–-]+(?:B-|BE-|NL-|F-)?(\d{4}(?:\s?[A-Z]{2})?|\d{5})\s+([A-ZÀ-Ý][\wÀ-ÿ'\-]+(?:[ -][A-ZÀ-Ý][\wÀ-ÿ'\-]+){0,2})/g;
+  const ADRE2=/((?:rue|avenue|chaussée|place|route|chemin|boulevard|allée|drève)\s[\wÀ-ÿ'.\- ]{2,40}?\s\d{1,4}\s?[a-zA-Z]?)[\s,–-]+(?:B-)?(\d{4})\s+([A-ZÀ-Ý][\wÀ-ÿ'\-]+)/gi;
+  const PART=/^(de|den|der|van|het|sint|st\.?|oude|nieuwe|grote|kleine|korte|lange|hoge|lage|onze|lieve|vrouw|o\.?-?l\.?-?v\.?)$/i;
+  const straatKort=x=>{const w=x.replace(/\s+/g,' ').trim().split(' ');let i=w.findIndex(y=>/(straat|laan|weg|plein|dreef|lei|kaai|steenweg|baan|hof|dijk|pad|markt|strasse|straße)$/i.test(y)||/^(rue|avenue|chaussée|place|route|chemin|boulevard|allée|drève)$/i.test(y));if(i<0)return w.join(' ');while(i>0&&PART.test(w[i-1]))i--;return w.slice(i).join(' ')};
+  const kand=[...t.matchAll(ADRE),...t.matchAll(ADRE2)].map(m=>({adres:`${straatKort(m[1])}, ${m[2]} ${m[3]}`,gem:m[3].toLowerCase(),pos:m.index}));
+  const hint=(meta.hint||'').toLowerCase();
+  kand.forEach(k=>{k.score=(hint&&hint.includes(k.gem.split(/[ -]/)[0])?5:0)+(k.pos<t.length*0.6?1:0)});kand.sort((x,y)=>y.score-x.score||x.pos-y.pos);
+  if(kand.length){r.adres=kand[0].adres;r.adresZeker=kand[0].score>=5||kand.length===1&&!hint}
+  // uren
+  const uur=(re)=>{const m=t.match(re);if(!m)return '';const h=+m[1],mi=m[2]?+m[2]:0;return h<24&&mi<60?String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0'):''};
+  r.in=uur(/(?:check[\s-]?in|inchecken|aankomst|arrivée)[^\d\n]{0,25}(\d{1,2})(?:[:.hu]\s?(\d{2}))?\s*(?:u|h|uur)?/i);
+  r.uit=uur(/(?:check[\s-]?out|uitchecken|vertrek|départ)[^\d\n]{0,25}(\d{1,2})(?:[:.hu]\s?(\d{2}))?\s*(?:u|h|uur)?/i);
+  const km=t.match(/(\d{1,3})\s*(?:slaap)?kamers\b|(\d{1,3})\s*chambres\b/i);if(km)r.kamers=+(km[1]||km[2]);
+  const pk=t.match(/(\d{1,2})[\s-]*(?:persoons|pers\.)[\s-]*kamers?/i);if(pk)r.bpk=+pk[1];
+  const bd=t.match(/(\d{1,4})\s*(?:bedden|slaapplaatsen|lits|couchages)\b/i);if(bd)r.bedden=+bd[1];
+  // soort
+  let best=null,bn=0;WEB_SOORT.forEach(([s,re])=>{const n=(t.match(re)?.length||0)+3*((String(meta.hint||'')).match(re)?.length||0);if(n>bn){bn=n;best=s}});if(best)r.soort=best;
+  return r;
+}
+async function webAI(d){
+  if(!sampleFn)return null;
+  try{return await sampleFn.json(`Je haalt de gegevens van een verblijfplaats (hotel, jeugdherberg, kampplaats, camping…) uit de tekst van haar website, voor de planning van een groepskamp. Geef ALLEEN JSON: {"naam":"naam van de plaats","soort":een van ${JSON.stringify(SCHEMA.locaties.fields.find(f=>f.k==='soort').o)} of null,"adres":"straat nr, postcode gemeente" of null,"telefoon":string of null,"email":string of null,"inchecken":"HH:MM" of null,"uitchecken":"HH:MM" of null,"kamers":getal of null,"beddenPerKamer":getal of null,"capaciteit":totaal aantal slaapplaatsen of null,"info":"max 3 korte zinnen met praktische info voor een groep (parking, keuken, wifi, sportterrein…)" of null}. Niets verzinnen: wat niet in de tekst staat is null.\n\nTITEL: ${d.title||''}\nURL: ${d.url||''}\nTEKST:\n${String(d.content||'').slice(0,14000)}`,{modelTier:'quick'})}catch(err){return null}
+}
+async function webNominatim(q){const res=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&limit=1&accept-language=nl&q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}});if(!res.ok)return null;const js=await res.json();return Array.isArray(js)&&js[0]||null}
+async function webZoek(){
+  const w=$('#f_website');const url=webUrl(w&&w.value);const msg=$('#webMsg');const say=x=>{const m=$('#webMsg');if(m)m.textContent=x};
+  if(!url){say('Plak eerst een geldige website, bv. www.dekluis.be');w&&w.focus();return}
+  if(url===webLaatst)return;webLaatst=url;if(w&&w.value!==url)w.value=url;
+  const knop=document.querySelector('[data-webzoek]');if(knop)knop.disabled=true;say('Website lezen…');
+  try{
+    let d=null;try{const res=await fetch('https://r.jina.ai/'+url,{headers:{'Accept':'application/json'}});if(res.ok){const js=await res.json();d=js&&js.data}}catch(e){}
+    if(!form||form.col!=='locaties')return;
+    const meta=d?{titel:d.title||'',site:(d.metadata&&(d.metadata['og:site_name']||d.metadata['application-name']))||'',hint:[d.title,d.description,decodeURIComponent(new URL(url).pathname).replace(/[-_/]/g,' ')].join(' ')}:{titel:'',site:'',hint:''};
+    const g=d?webUitTekst((d.title||'')+'\n'+(d.description||'')+'\n'+(d.content||''),meta):{};
+    if(d){say('Gegevens zoeken…');const ai=await webAI(d);if(ai&&typeof ai==='object'){if(ai.naam)g.naam=ai.naam;if(ai.soort)g.soort=ai.soort;if(ai.adres)g.adres=ai.adres;if(ai.telefoon)g.tel=ai.telefoon;if(ai.email)g.email=ai.email;if(/^\d{1,2}:\d{2}$/.test(ai.inchecken||''))g.in=ai.inchecken.padStart(5,'0');if(/^\d{1,2}:\d{2}$/.test(ai.uitchecken||''))g.uit=ai.uitchecken.padStart(5,'0');if(+ai.kamers)g.kamers=+ai.kamers;if(+ai.beddenPerKamer)g.bpk=+ai.beddenPerKamer;if(+ai.capaciteit)g.bedden=+ai.capaciteit;if(ai.info)g.info=ai.info}}
+    // naam uit titel / site
+    const titelNaam=String(meta.site||(d&&d.title)||'').split(/\s[|–—-]\s|\s·\s/)[0].trim();
+    const u=new URL(url);const dom=u.hostname.replace(/^www\./,'').split('.')[0].replace(/[-_]/g,' ');const pad=u.pathname.split('/').filter(x=>x&&!/^(nl|fr|en|de|be|index|home|[a-z]{2}-[a-z]{2})(\.\w+)?$/i.test(x)).slice(-1)[0]||'';const padW=decodeURIComponent(pad).replace(/\.\w+$/,'').replace(/[-_]/g,' ');
+    // op de kaart zoeken
+    say('Adres opzoeken op de kaart…');let osm=null,osmPlaats=null;const tried=new Set();const plek=o=>o&&!/^(city|town|village|municipality|administrative|postcode|road|residential|house|suburb|county|state)$/.test(o.type||'')&&!['boundary','place','highway'].includes(o.category);const domEnk=dom.replace(/(herbergen|en|s)$/,m=>m==='herbergen'?'herberg':'');
+    const qs=g.adres&&(g.adresZeker||!padW)?[g.adres]:[];if(padW)qs.push([g.naam&&!new RegExp(padW,'i').test(g.naam)?g.naam:'',dom,padW].filter(Boolean).join(' '),[dom,padW].join(' '));if(g.adres&&!qs.includes(g.adres))qs.push(g.adres);if(padW&&domEnk!==dom)qs.splice(1,0,[domEnk,padW].join(' '));{const hs=(dom+' '+titelNaam+' '+(g.soort||'')).toLowerCase();const tq=/jeugdherberg|hostel/.test(hs)?'hostel':/camping/.test(hs)?'camping':/hotel/.test(hs)?'hotel':/b&b|bed and breakfast/.test(hs)?'guest house':'';if(tq&&padW)qs.push(tq+' '+padW)}
+    for(const q of [...qs,[g.naam,padW].filter(Boolean).join(' '),titelNaam,$('#f_naam')?.value.trim()].filter(x=>x&&x.length>2)){if(tried.has(q.toLowerCase()))continue;tried.add(q.toLowerCase());let o=null;try{o=await webNominatim(q)}catch(e){o=null}if(plek(o)){osm=o;break}if(o&&!osmPlaats)osmPlaats=o;await new Promise(r=>setTimeout(r,1100))}
+    if(!osm&&osmPlaats&&g.adres)osm=null;
+    if(!form||form.col!=='locaties')return;
+    if(osm){const e=osm.extratags||{};const on=(osm.namedetails&&osm.namedetails.name)||osm.name||'';const isPlek=plek(osm);const w1=(titelNaam||dom).split(/\s+/)[0].toLowerCase();
+      if(!g.adres||isPlek||!g.adresZeker)g.adres=kpAdres(osm.address)||g.adres;if(!g.tel&&(e.phone||e['contact:phone']))g.tel=e.phone||e['contact:phone'];if(isPlek&&on&&!g.naam&&(on.toLowerCase().includes(w1)||on.toLowerCase().includes(domEnk)||!titelNaam))g.naam=on;
+      if(!g.soort){const tp=osm.type||'';g.soort=tp==='hostel'?'Jeugdherberg':tp==='hotel'?'Hotel':tp==='camp_site'?'Camping':tp==='guest_house'?'B&B':tp==='chalet'?'Vakantiehuis':tp==='sports_centre'?'Sporthal':''}}
+    if(!g.naam)g.naam=titelNaam||(dom?dom.replace(/\b\w/g,c=>c.toUpperCase()):'');
+    // invullen (alleen lege velden)
+    const gezet=[];const zet=(id,v,lab)=>{const el=$('#'+id);if(!el||v==null||v==='')return;if(String(el.value||'').trim())return;if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v||o.text===v))return;el.value=String(v);el.dispatchEvent(new Event('input',{bubbles:true}));gezet.push(lab)};
+    zet('f_naam',g.naam,'naam');zet('f_soort',g.soort,'soort');zet('f_adres',g.adres,'adres');zet('f_telefoon',g.tel,'telefoon');zet('f_inchecken',g.in,'inchecken');zet('f_uitchecken',g.uit,'uitchecken');zet('f_kamers',g.kamers&&String(g.kamers),'kamers');
+    zet('f_beddenPerKamer',g.bpk?String(g.bpk):g.bedden&&g.kamers?String(Math.round(g.bedden/g.kamers)):'','bedden per kamer');
+    const extra=[g.email?'E-mail: '+g.email:'',g.bedden?'Capaciteit: '+g.bedden+' slaapplaatsen':'',g.info||(d&&d.description?String(d.description).slice(0,300):'')].filter(Boolean).join('\n');zet('f_notities',extra,'notities');
+    const nT=$('#f_naam');if(nT&&gezet.includes('adres'))kpLaatst=nT.value.trim();
+    say(gezet.length?`${d?'':'De website zelf kon niet gelezen worden; gegevens van de kaart (OpenStreetMap). '}Ingevuld: ${gezet.join(', ')}. Kijk alles even na en vul aan wat ontbreekt.`:d||osm?'Niets nieuws gevonden: de velden die al ingevuld waren, heb ik laten staan.':'Deze website kon niet gelezen worden. Vul de gegevens zelf in of zoek op naam.');
+  }catch(err){say('Opzoeken lukte niet (geen internet?). Vul de gegevens zelf in.')}
+  finally{const k2=document.querySelector('[data-webzoek]');if(k2)k2.disabled=false}
+}
 function kpKies(i){const x=kpRes[i];if(!x||!form)return;const zet=(id,v)=>{const el=$('#'+id);if(el&&v)el.value=v};
   zet('f_adres',x.adres);zet('f_telefoon',x.tel);zet('f_website',x.web);const n=$('#f_naam');if(n&&x.naam&&n.value.trim().length<x.naam.length)n.value=x.naam;
   const box=$('#kpRes');if(box)box.innerHTML='';const msg=$('#kpMsg');if(msg)msg.textContent='Overgenomen'+(x.tel?'':' (geen telefoon gevonden: vul die zelf in)')+'. Vergeet niet te bewaren.'}
@@ -3735,7 +3920,7 @@ function openForm(col,id,preset={}){
    ${col==='mails'&&sampleFn?'<div class="row" style="align-items:center"><button type="button" class="btn small" id="mailAI">Laat Claude de mail schrijven</button><span class="hint">Vul eerst onderwerp en eventueel een paar steekwoorden in het tekstvak in.</span></div>':''}
    <div class="actions"><div>${id?`<button type="button" class="btn danger" id="shDel">${col==='kampen'?'Verwijder kamp':'Verwijder'}</button>`:''}</div><div style="display:flex;gap:8px"><button type="button" class="btn" id="shC">Annuleer</button><button class="btn primary" id="shS">Bewaar</button></div></div></form></div>`;
   form.scan={};form.newScans=[];form.pages={};SCHEMA[col].fields.filter(f=>f.t==='pages').forEach(f=>form.pages[f.k]=Array.isArray(vals[f.k])?[...vals[f.k]]:[]);if(col==='maaltijden'&&!form.pages.receptpaginas.length&&vals.receptfoto)form.pages.receptpaginas=[vals.receptfoto];if(col==='maaltijden'){form.receptPers=vals.receptPers?String(vals.receptPers):'';form.ingr=ingRijen(vals).map(x=>({...x}));if(!form.ingr.length)form.ingr.push({h:'',e:'',naam:'',pp:false,cat:''})}SCHEMA[col].fields.filter(f=>f.t==='scan').forEach(f=>form.scan[f.k]=vals[f.k]||null);
-  photoBox();scanBoxes();pagesBoxes();mediaBox();syncDagen();medsBox();ingrBox();kpZoekVeld();
+  photoBox();scanBoxes();pagesBoxes();mediaBox();syncDagen();medsBox();ingrBox();kpZoekVeld();webZoekVeld();
   document.querySelectorAll('.sheet.groot textarea').forEach(groei);
   if(preset._blob&&sampleFn&&col==='boekhouding')readBon(preset._blob);
   const first=$('#sheet input,#sheet select,#sheet textarea');if(first&&!id)first.focus();
@@ -3765,6 +3950,7 @@ function readForm(){
     if(f.t==='num')v=v===''?'':num(v);
     if(f.req&&(v===''||v==null)){el&&el.focus();toast(`Vul "${f.l}" in`);return null}
     out[f.k]=v}
+  if(form.col==='locaties'&&out.website&&!/^https?:\/\//i.test(out.website)&&webUrl(out.website))out.website=webUrl(out.website);
   if(form.col==='monitoren'&&out.aanwezig==='Enkele dagen'&&kampDagen().length&&!out.dagen.length){toast('Duid aan op welke dagen de monitor meegaat');return null}
   if(form.col==='leden')out.medicatie=form.meds.filter(m=>String(m.middel||'').trim()).map(m=>{const v={};MED_F.forEach(([k])=>v[k]=String(m[k]||'').trim());return v});
   if(form.col==='deelnemers'||form.col==='leden'){const bad=form.meds.findIndex(m=>!String(m.middel||'').trim()&&MED_F.some(([k])=>String(m[k]||'').trim()));if(bad>=0){toast('Vul de naam van medicijn '+(bad+1)+' in, of verwijder het');const el=$('#md_'+bad+'_middel');if(el)el.focus();return null}}
@@ -3961,6 +4147,7 @@ document.addEventListener('change',async e=>{
   if(t.dataset&&t.dataset.beeldset){patchRec('deelnemers',t.dataset.beeldset,{beeld:t.value}).catch(()=>toast('Bewaren lukte niet'));return}
   if(t.id==='noodKamp'){setKamp(t.value);render();return}
   if(t.id==='kampSel'){if(t.value==='__new'){t.value=curKamp;openForm('kampen');return}setKamp(t.value);render();return}
+  if(t.dataset.toezicht){try{await patchRec('deelnemers',t.dataset.toezicht,{toezicht:t.value})}catch(err){toast('Bewaren lukte niet')}return}
   if(t.dataset.assign){try{await patchRec(t.dataset.pcol||'deelnemers',t.dataset.assign,{kamer:t.value})}catch(err){toast('Kamer wijzigen lukte niet')}return}
   if((t.id==='scanIn'||t.id==='scanPick')&&t.files[0]){
     if(!K().id){toast('Kies eerst een kamp');return}
@@ -3968,6 +4155,10 @@ document.addEventListener('change',async e=>{
     try{const {ph,blob}=await upload(f);openForm('boekhouding',null,{soort:'Uitgave',datum:sampleFn?'':iso(new Date()),bon:ph,_blob:blob})}catch(err){toast(err&&err.message?err.message:'Opladen lukte niet')}return}
   if(t.id==='restoreIn'&&t.files[0]){const f=t.files[0];t.value='';readBackup(f);return}
   if(t.id==='prijsKamp'){const k=K();if(!k.id)return;try{await patchRec('kampen',k.id,{bijdrage:t.value.trim()===''?'':num(t.value)});toast('Prijs kamp bewaard')}catch(err){toast('Prijs bewaren lukte niet')}return}
+  if(t.classList.contains('prog')){const k=K();if(!k.id)return;const b={...(k.prognose||{})};if(t.value.trim()==='')delete b[t.dataset.cat];else b[t.dataset.cat]=num(t.value);
+    try{await patchRec('kampen',k.id,{prognose:b})}catch(err){toast('Prognose bewaren lukte niet')}return}
+  if(t.id==='progAantal'){const k=K();if(!k.id)return;try{await patchRec('kampen',k.id,{prognoseAantal:t.value.trim()===''?'':Math.round(num(t.value))})}catch(err){toast('Bewaren lukte niet')}return}
+  if(t.id==='progTest'){progTest=num(t.value);render();return}
   if(t.classList.contains('bud')){const k=K();if(!k.id)return;const b={...(k.begroting||{})};const v=num(t.value);if(v)b[t.dataset.cat]=v;else delete b[t.dataset.cat];
     try{await patchRec('kampen',k.id,{begroting:b})}catch(err){toast('Begroting bewaren lukte niet')}return}
   if(t.id==='f_categorie'&&form)form.catAuto=false;
@@ -4009,6 +4200,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261203-0715 -->
+<!-- versie 20261203-2124 -->
 </body>
 </html>
