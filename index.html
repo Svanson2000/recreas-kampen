@@ -2344,7 +2344,7 @@ function receptBronnen(){const eigen=form&&form.id;return data.maaltijden.filter
 function ingrBox(){
   const b=$('#ingrBox');if(!b||!form||!form.ingr)return;const pers=ingPers({aantal:$('#f_aantal')?.value});const bron=receptBronnen();
   const eopt=x=>ING_EENHEDEN.map(o=>`<option value="${o}" ${o===(x.e||'')?'selected':''}>${ING_ELAB[o]||o}</option>`).join('')+(x.e&&!ING_EENHEDEN.includes(x.e)?`<option selected>${esc(x.e)}</option>`:'');
-  b.innerHTML=(bron.length||1?`<div class="ingtools">${bron.length?`<select id="ingBron" class="kampsel" aria-label="Recept overnemen van een ander gerecht"><option value="">📖 Neem over van een ander gerecht…</option>${bron.map(x=>`<option value="${esc(x.r.id)}">${esc(gerechtNaam(x.r))}${x.r.kamp&&x.r.kamp!==curKamp?' ('+esc(nameOf('kampen',x.r.kamp)||'ander kamp')+')':''}</option>`).join('')}</select>`:''}<button type="button" class="btn small" data-ingrecept="1">📋 Haal uit recept</button></div>`:'')+
+  b.innerHTML=(bron.length||1?`<div class="ingtools">${bron.length?`<select id="ingBron" class="kampsel" aria-label="Recept overnemen van een ander gerecht"><option value="">📖 Neem over van een ander gerecht…</option>${bron.map(x=>`<option value="${esc(x.r.id)}">${esc(gerechtNaam(x.r))}${x.r.kamp&&x.r.kamp!==curKamp?' ('+esc(nameOf('kampen',x.r.kamp)||'ander kamp')+')':''}</option>`).join('')}</select>`:''}<button type="button" class="btn small" data-ingrecept="1">📋 Haal uit recepttekst</button>${(form.pages&&(form.pages.receptpaginas||[]).some(m=>isPdf(m)||sampleFn))?`<button type="button" class="btn small" data-ingpdf="1">📄 Haal uit ${(form.pages.receptpaginas||[]).every(isPdf)?'PDF':"receptpagina's"}</button>`:''}</div><span class="ai" id="ingPdfMsg"></span>`:'')+
    form.ingr.map((x,i)=>`<div class="ingrij" data-ii="${i}"><span class="inr num">${i+1}</span><input class="in" data-ik="naam" id="ing_${i}" list="ingLijst" value="${esc(x.naam||'')}" placeholder="Product, bv. spaghetti" aria-label="Ingrediënt ${i+1}" autocomplete="off"><button type="button" class="irm" data-ingrm="${i}" aria-label="Verwijder ingrediënt ${i+1}">×</button>
    <label class="isub ih"><span>Hoeveel</span><input data-ik="h" inputmode="decimal" value="${esc(x.h||'')}" placeholder="bv. 1,5"></label><label class="isub ie"><span>Eenheid</span><select data-ik="e">${eopt(x)}</select></label><label class="isub ic"><span>Afdeling</span><select data-ik="cat">${BOOD_CAT.map(c=>`<option ${c===(x.cat||ingCat(x.naam||''))?'selected':''}>${esc(c)}</option>`).join('')}</select></label><label class="ipp" title="Hoeveelheid per persoon: wordt vermenigvuldigd met het aantal personen"><input type="checkbox" data-ik="pp" ${x.pp?'checked':''}> per persoon</label></div>`).join('')+
    `<datalist id="ingLijst">${[...ingBekend().values()].map(x=>`<option value="${esc(x.naam)}">`).join('')}</datalist><div class="row" style="gap:8px;align-items:center;margin-top:2px"><button type="button" class="btn small primary" data-ingadd="1">+ Ingrediënt</button><span class="hint">Enter voegt meteen een volgend ingrediënt toe. "Per persoon" rekent × ${pers}.</span></div>`;
@@ -2354,6 +2354,46 @@ function ingrBox(){
   b.onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.ik){e.preventDefault();const i=+e.target.closest('.ingrij').dataset.ii;if(i===form.ingr.length-1){if(!String(form.ingr[i].naam||'').trim()){$('#ing_'+i).focus();return}form.ingr.push({h:'',e:'',naam:'',pp:false,cat:''});ingrBox()}const el=$('#ing_'+(i+1));el&&el.focus()}};
 }
 function ingVoegToe(rijen){const leeg=form.ingr.filter(x=>!String(x.naam||'').trim()).length===form.ingr.length;if(leeg)form.ingr=[];const er=new Set(form.ingr.map(x=>String(x.naam||'').trim().toLowerCase()));let n=0;rijen.forEach(x=>{const k=String(x.naam||'').trim().toLowerCase();if(k&&!er.has(k)){form.ingr.push({h:x.h||'',e:x.e||'',naam:x.naam,pp:!!x.pp,cat:x.cat||''});er.add(k);n++}});if(!form.ingr.length)form.ingr.push({h:'',e:'',naam:'',pp:false,cat:''});ingrBox();return n}
+let pdfjsP=null;
+function laadPdfjs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(pdfjsP)return pdfjsP;
+  pdfjsP=new Promise((ok,nok)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=()=>{const L=window.pdfjsLib;if(!L){nok(new Error('PDF-lezer laadde niet'));return}L.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(L)};sc.onerror=()=>{pdfjsP=null;nok(new Error('De PDF-lezer kon niet laden. Ben je online?'))};document.head.appendChild(sc)});return pdfjsP}
+async function pdfOpen(blob){const L=await laadPdfjs();return L.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise}
+async function pdfLijnen(pdf){const out=[];
+  for(let i=1;i<=Math.min(pdf.numPages,20);i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();const rijen=[];
+    tc.items.forEach(it=>{if(!it.str||!it.str.trim()&&!it.hasEOL)return;const y=Math.round(it.transform[5]),x=it.transform[4];let r=rijen.find(r=>Math.abs(r.y-y)<=3);if(!r){r={y,d:[]};rijen.push(r)}r.d.push({x,t:it.str})});
+    rijen.sort((a,b)=>b.y-a.y).forEach(r=>out.push(r.d.sort((a,b)=>a.x-b.x).map(d=>d.t).join(' ').replace(/\s+/g,' ').trim()));out.push('')}
+  return out}
+async function pdfBeelden(pdf,max=4){const bl=[];for(let i=1;i<=Math.min(pdf.numPages,max);i++){const pg=await pdf.getPage(i);const vp=pg.getViewport({scale:1});const sc=Math.min(2,1600/Math.max(vp.width,vp.height));const v=pg.getViewport({scale:sc});const c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;bl.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.85)))}return bl}
+function ingUitLijnen(lijnen){
+  const k=lijnen.findIndex(l=>/^\s*(ingredi[eë]nt(en)?|benodigdheden|je hebt nodig|wat heb je nodig|nodig)\b/i.test(l)||/^ingredi[eë]nt(en)?\s*:?\s*$/i.test(l.trim()));
+  let deel=lijnen;
+  if(k>=0){const rest=lijnen.slice(k+1);const e=rest.findIndex(l=>/^\s*(bereiding|werkwijze|instructies?|zo maak je|aan de slag|methode|recept|stappen|voorbereiding)\b/i.test(l));deel=e>0?rest.slice(0,e):rest.slice(0,40)}
+  const viaBlok=k>=0?ingTekstRijen(deel.map(l=>l.replace(/^\s*[-–•*·]\s*/,'- ')).filter(l=>l.trim()).map(l=>/^\s*[-\d½¼¾]/.test(l)?l:'- '+l).filter(l=>l.replace(/^- /,'').split(/\s+/).length<=8),true):[];
+  return viaBlok.length?viaBlok:ingTekstRijen(lijnen,true);
+}
+async function ingUitBeelden(blobs){
+  if(!sampleFn)throw new Error('geen-ai');const lim=await sampleFn.limits();if(!lim.images)throw new Error('geen-ai');
+  const res=await sampleFn.json(`Je leest de pagina's van een recept voor een groepskamp. Geef ALLEEN JSON terug: {"ingredienten":[{"hoeveel":"getal als tekst, bv. 1,5 of leeg","eenheid":"een van ${JSON.stringify(ING_EENHEDEN.filter(Boolean))} of leeg","product":"naam van het ingrediënt, kort"}],"bereiding":"de bereidingsstappen als tekst, met een nieuwe lijn per stap"}. Neem de ingrediënten exact over uit het recept, niets verzinnen.`,{images:blobs.slice(0,4),modelTier:'default'});
+  const ing=Array.isArray(res&&res.ingredienten)?res.ingredienten:[];
+  return {rijen:ing.map(x=>({h:String(x.hoeveel??'').trim(),e:ING_EENHEDEN.includes(String(x.eenheid||'').toLowerCase())?String(x.eenheid).toLowerCase():'',naam:String(x.product||'').trim().slice(0,60),pp:false,cat:''})).filter(x=>x.naam),tekst:typeof (res&&res.bereiding)==='string'?res.bereiding:''};
+}
+async function ingUitPaginas(knop){
+  const ps=(form&&form.pages&&form.pages.receptpaginas)||[];if(!ps.length)return;const say=t=>{const m=$('#ingPdfMsg');if(m)m.textContent=t};
+  knop.disabled=true;let rijen=[],tekst='',scans=[];
+  try{
+    for(let i=0;i<ps.length;i++){const m=ps[i];say(`Pagina ${i+1} van ${ps.length} lezen…`);const blob=await (await fetch(phSrc(m))).blob();
+      if(isPdf(m)){const pdf=await pdfOpen(blob);const lijnen=await pdfLijnen(pdf);const echt=lijnen.filter(l=>l.trim());
+        if(echt.join(' ').length>40){rijen.push(...ingUitLijnen(lijnen));tekst+=(tekst?'\n\n':'')+lijnen.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+        else scans.push(...await pdfBeelden(pdf))}
+      else if((m.type||'').startsWith('image/'))scans.push(blob)}
+    if(scans.length){if(sampleFn){say('Claude leest de gescande pagina\'s…');try{const r=await ingUitBeelden(scans);rijen.push(...r.rijen);if(r.tekst)tekst+=(tekst?'\n\n':'')+r.tekst}catch(err){if(err.message!=='geen-ai')throw err;if(!rijen.length){say('');toast('Deze PDF is een scan of foto: daar staat geen leesbare tekst in. Typ de ingrediënten in, of plak de tekst in het receptvak.');return}}}
+      else if(!rijen.length){say('');toast('Deze PDF is een scan of foto: daar staat geen leesbare tekst in. Typ de ingrediënten in, of plak de tekst in het receptvak.');return}}
+    if(!form)return;const rec=$('#f_recept');if(rec&&!rec.value.trim()&&tekst)rec.value=tekst.slice(0,8000);
+    const n=ingVoegToe(rijen);say('');
+    toast(n?`${n} ingrediënt${n===1?'':'en'} uit het recept gehaald. Kijk ze even na.`:rijen.length?'Die ingrediënten staan er al.':'Geen ingrediënten gevonden. Staat de hoeveelheid vooraan, bv. "200 g bloem"?');
+  }catch(err){say('');toast(err&&err.message?err.message:'Lezen lukte niet')}
+  finally{const b=document.querySelector('[data-ingpdf]');if(b)b.disabled=false}
+}
 function receptOver(id){const r=get('maaltijden',id);if(!r||!form)return;const n=ingVoegToe(ingRijen(r).map(x=>({...x})));
   const rec=$('#f_recept');if(rec&&r.recept&&!rec.value.trim())rec.value=r.recept;const mn=$('#f_menu');if(mn&&!mn.value.trim())mn.value=r.menu||'';
   const rp=receptPaginas(r);if(rp.length&&form.pages&&!(form.pages.receptpaginas||[]).length){form.pages.receptpaginas=[...rp];pagesBoxes()}
@@ -3638,10 +3678,10 @@ function kpKies(i){const x=kpRes[i];if(!x||!form)return;const zet=(id,v)=>{const
   zet('f_adres',x.adres);zet('f_telefoon',x.tel);zet('f_website',x.web);const n=$('#f_naam');if(n&&x.naam&&n.value.trim().length<x.naam.length)n.value=x.naam;
   const box=$('#kpRes');if(box)box.innerHTML='';const msg=$('#kpMsg');if(msg)msg.textContent='Overgenomen'+(x.tel?'':' (geen telefoon gevonden: vul die zelf in)')+'. Vergeet niet te bewaren.'}
 function pagesBoxes(){
-  if(!form||!form.pages)return;const canUp=mode==='lokaal'||!!assets;
+  if(!form||!form.pages)return;if(form.ingr)ingrBox();const canUp=mode==='lokaal'||!!assets;
   document.querySelectorAll('[data-pagesbox]').forEach(b=>{const k=b.dataset.pagesbox,ps=form.pages[k]||[];
     b.innerHTML=(ps.length?`<div class="pgthumbs">${ps.map((m,i)=>`<div class="pgthumb"><a href="${esc(phSrc(m))}" target="_blank" rel="noopener" aria-label="Open pagina ${i+1}">${isPdf(m)?'<span class="pgpdf">PDF</span>':`<img src="${esc(phSrc(m))}" alt="Pagina ${i+1}">`}</a><span class="pgnr">${i+1}</span><div class="pgknop"><button type="button" data-pgmove="${k}" data-i="${i}" data-dir="-1" ${i?'':'disabled'} aria-label="Pagina ${i+1} naar voren">◀</button><button type="button" data-pgmove="${k}" data-i="${i}" data-dir="1" ${i<ps.length-1?'':'disabled'} aria-label="Pagina ${i+1} naar achteren">▶</button><button type="button" class="pgrm" data-pgrm="${k}" data-i="${i}" aria-label="Verwijder pagina ${i+1}">×</button></div></div>`).join('')}</div>`:'')+
-    `<div class="row" style="gap:8px;align-items:center">${canUp?`<label class="btn small">📷 ${ps.length?"Pagina's toevoegen":"Foto's of PDF toevoegen"}<input type="file" data-pagesin="${k}" accept="image/*,application/pdf" multiple hidden></label><span class="hint">Kies meerdere foto's tegelijk. ${ps.length>1?'Met ◀ ▶ zet je ze in de juiste volgorde.':''}</span>`:'<span class="hint">Toevoegen vraagt bewerkrechten.</span>'}<span class="ai" data-pagesmsg="${k}"></span></div>`})
+    `<div class="row" style="gap:8px;align-items:center">${canUp?`<label class="btn small">📷 ${ps.length?"Pagina's toevoegen":"Foto's of PDF toevoegen"}<input type="file" data-pagesin="${k}" accept="image/*,application/pdf" multiple hidden></label><span class="hint">Kies meerdere foto's tegelijk. ${ps.length>1?'Met ◀ ▶ zet je ze in de juiste volgorde. ':''}${ps.some(isPdf)?'Met 📄 bij Ingrediënten haal je de ingrediënten uit de PDF.':''}</span>`:'<span class="hint">Toevoegen vraagt bewerkrechten.</span>'}<span class="ai" data-pagesmsg="${k}"></span></div>`})
 }
 function scanBoxes(){
   if(!form)return;const canUp=mode==='lokaal'||!!assets;
@@ -3776,6 +3816,7 @@ document.addEventListener('click',async e=>{
       if(!l){const v={};LID_KEYS.forEach(x=>{if(r[x])v[x]=r[x]});if(r.fietstype)v.fietstype=r.fietstype;const md=data.medicatie.filter(m=>m.deelnemer===r.id);if(md.length)v.medicatie=md.map(m=>{const o={};MED_F.forEach(([x])=>o[x]=m[x]||'');return o});const id=await saveRec('leden',null,v);l={id,...v};have.set(normN(r.naam),l);n++}
       if(!r.lid)await patchRec('deelnemers',r.id,{lid:l.id}).catch(()=>{})}
     t.disabled=false;toast(n?n+(n===1?' nieuwe persoon':' nieuwe personen')+' in de algemene lijst':'Iedereen uit de kampen stond al in de lijst');return}
+  if(ds.ingpdf&&form&&form.ingr){ingUitPaginas(t);return}
   if(ds.ingrecept&&form&&form.ingr){const rec=$('#f_recept');const txt=rec?rec.value:'';if(!txt.trim()){toast('Plak of typ eerst het recept in het vak Recept / bereiding');rec&&rec.focus();return}const n=ingVoegToe(ingTekstRijen(txt.split('\n'),true));toast(n?n+' ingrediënt'+(n===1?'':'en')+' uit het recept gehaald, kijk ze even na':'Geen ingrediënten gevonden: zet in het recept de hoeveelheid vooraan, bv. "200 g bloem"');return}
   if(ds.ingadd&&form&&form.ingr){form.ingr.push({h:'',e:'',naam:'',pp:false,cat:''});ingrBox();const el=document.querySelectorAll('#ingrBox .ih');el.length&&el[el.length-1].focus();return}
   if(ds.ingrm!=null&&form&&form.ingr){form.ingr.splice(+ds.ingrm,1);if(!form.ingr.length)form.ingr.push({h:'',e:'',naam:'',pp:false,cat:''});ingrBox();return}
@@ -3949,6 +3990,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261203-0654 -->
+<!-- versie 20261203-0704 -->
 </body>
 </html>
