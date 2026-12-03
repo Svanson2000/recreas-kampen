@@ -798,6 +798,7 @@ const SCHEMA={
     {k:'bedden',l:'Aantal bedden',t:'num'},
     {k:'voor',l:'Kamer voor',t:'select',o:['Deelnemers','Begeleiding']},
     {k:'kleur',l:'Kleur van de kamer',t:'select',o:['Automatisch',...PLOEG_KLEUREN.map(x=>x[0])]},
+    {k:'monitoren',l:'Welke monitor kijkt voor deze kamer? (toezicht en douchen)',t:'multi',ref:'monitoren',w:1},
     {k:'type',l:'Type',t:'select',o:['Eenpersoons','Tweepersoons','Twin','Meerpersoons','Tent / chalet']},
     {k:'locatie',l:'Locatie',t:'ref',ref:'locaties'},
     {k:'notities',l:'Notities',t:'area',w:1}]},
@@ -2294,10 +2295,13 @@ function monKamers(tz,mid){const c=new Map();tz.dln.forEach(d=>{if(tz.out.get(d.
 const GESL={Jongen:'m',Man:'m',Meisje:'v',Vrouw:'v'};
 const toezichtMons=()=>{const ms=cur('monitoren').filter(m=>!['Kok / keuken','Chauffeur'].includes(m.functie));const hk=ms.filter(m=>m.aanwezig!=='Enkele dagen');return (hk.length?hk:ms).sort(byName)};
 function toezichtVerdeling(){
-  const mons=toezichtMons(),dln=cur('deelnemers').filter(actief);const out=new Map();const tel=new Map(mons.map(m=>[m.id,0]));const kamerVan=new Map();
+  const mons=toezichtMons(),dln=cur('deelnemers').filter(actief);
+  cur('kamers').forEach(k=>(Array.isArray(k.monitoren)?k.monitoren:[]).forEach(id=>{const m=get('monitoren',id);if(m&&!mons.includes(m))mons.push(m)}));mons.sort(byName);const out=new Map();const tel=new Map(mons.map(m=>[m.id,0]));const kamerVan=new Map();
   if(!mons.length)return {mons,out,tel,cap:0,dln};
   const cap=Math.max(3,Math.ceil(dln.length/mons.length));
   dln.forEach(d=>{if(d.toezicht&&tel.has(d.toezicht)){out.set(d.id,{m:d.toezicht,zelf:true});tel.set(d.toezicht,tel.get(d.toezicht)+1)}});
+  dln.forEach(d=>{if(out.has(d.id)||!d.kamer)return;const k=get('kamers',d.kamer);const km=(k&&Array.isArray(k.monitoren)?k.monitoren:[]).filter(id=>tel.has(id));if(!km.length)return;
+    const g=GESL[d.geslacht];let kand=km.filter(id=>g&&GESL[get('monitoren',id)?.geslacht]===g);if(!kand.length)kand=km;const id=[...kand].sort((a,b)=>tel.get(a)-tel.get(b))[0];out.set(d.id,{m:id,zelf:false,kamer:true});tel.set(id,tel.get(id)+1)});
   const rooms=cur('kamers').sort(byName).map(k=>k.id);const ri=id=>{const i=rooms.indexOf(id);return i<0?999:i};
   const rest=dln.filter(d=>!out.has(d.id)).sort((a,b)=>ri(a.kamer)-ri(b.kamer)||String(GESL[a.geslacht]||'').localeCompare(String(GESL[b.geslacht]||''))||byName(a,b));
   const kamerMons=new Map();out.forEach((v,id)=>{const d=dln.find(x=>x.id===id);if(d&&d.kamer){const s=kamerMons.get(d.kamer)||new Set();s.add(v.m);kamerMons.set(d.kamer,s)}});
@@ -2340,10 +2344,10 @@ function kamerView(){
   const groups={};rooms.forEach(k=>{const l=nameOf('locaties',k.locatie)||'';(groups[l]=groups[l]||[]).push(k)});
   const dln=tz.dln;
   const tzPanel=rooms.length&&dln.length?(tz.mons.length?`<div class="panel tzpanel" style="margin-bottom:14px"><div class="head" style="margin:0 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">Toezicht en douchen</h3><button class="btn small" data-briefprint="1">🖨 Afdrukken</button></div>
-    <p class="hint" style="margin:0 0 8px">Elke begeleider checkt zijn of haar deelnemers ('s avonds, 's ochtends) en houdt toezicht bij het douchen. De verdeling volgt de kamers vanzelf${dln.some(d=>d.geslacht)&&tz.mons.some(m=>m.geslacht)?', jongens bij een man en meisjes bij een vrouw waar dat kan':''}.</p>
+    <p class="hint" style="margin:0 0 8px">Elke begeleider checkt zijn of haar deelnemers ('s avonds, 's ochtends) en houdt toezicht bij het douchen. Heb je bij een kamer gekozen welke monitor ervoor kijkt (Wijzig › monitor), dan krijgt die monitor de deelnemers van die kamer. De rest verdeelt de app vanzelf volgens de kamers${dln.some(d=>d.geslacht)&&tz.mons.some(m=>m.geslacht)?', jongens bij een man en meisjes bij een vrouw waar dat kan':''}.</p>
     ${dln.length/tz.mons.length>3?`<div class="banner" style="margin:0 0 8px"><p>Te weinig begeleiders voor 2 à 3 deelnemers elk: ${tz.mons.length} begeleiders voor ${dln.length} deelnemers, dus tot ${tz.cap} per begeleider.</p></div>`:''}
     <div class="tzgrid">${tz.mons.map(m=>{const ds=dln.filter(d=>tz.out.get(d.id)?.m===m.id).sort((a,b)=>(nameOf('kamers',a.kamer)||'').localeCompare(nameOf('kamers',b.kamer)||'')||byName(a,b));const n=ds.length;
-      const mk=monKamers(tz,m.id);return `<div class="tzkaart" style="${mk[0]?'border-left:5px solid '+kamerHex(mk[0]):''}"><div class="tzkop"><b>${mk.map(kDot).join('')}${esc(m.naam)}</b><span class="chip ${n>3?'r':n>=2?'k':''}">${n}</span></div>${m.kamer?`<small class="hint">slaapt in ${esc(nameOf('kamers',m.kamer)||'')}</small>`:''}<ul>${ds.map(d=>`<li>${kDot(get('kamers',d.kamer))}${esc(d.naam)} <small>${esc(nameOf('kamers',d.kamer)||'geen kamer')}${tz.out.get(d.id).zelf?' · vast':''}</small></li>`).join('')||'<li class="hint">niemand</li>'}</ul></div>`}).join('')}</div>
+      const mk=monKamers(tz,m.id);return `<div class="tzkaart" style="${mk[0]?'border-left:5px solid '+kamerHex(mk[0]):''}"><div class="tzkop"><b>${mk.map(kDot).join('')}${esc(m.naam)}</b><span class="chip ${n>3?'r':n>=2?'k':''}">${n}</span></div>${m.kamer?`<small class="hint">slaapt in ${esc(nameOf('kamers',m.kamer)||'')}</small>`:''}<ul>${ds.map(d=>`<li>${kDot(get('kamers',d.kamer))}${esc(d.naam)} <small>${esc(nameOf('kamers',d.kamer)||'geen kamer')}${tz.out.get(d.id).zelf?' · vast':tz.out.get(d.id).kamer?' · kamermonitor':''}</small></li>`).join('')||'<li class="hint">niemand</li>'}</ul></div>`}).join('')}</div>
     <details class="tzzelf"><summary>Toezicht zelf aanpassen</summary><div class="list" style="gap:4px;margin-top:6px">${[...dln].sort(byName).map(d=>{const t=tz.out.get(d.id);return `<div class="bed"><span>${pTag(d)}${esc(d.naam)}</span><select data-toezicht="${esc(d.id)}" aria-label="Begeleider voor ${esc(d.naam)}"><option value="">Automatisch${t&&!t.zelf?' ('+esc(monNaam(t.m))+')':''}</option>${tz.mons.map(m=>`<option value="${esc(m.id)}" ${d.toezicht===m.id?'selected':''}>${esc(m.naam)}</option>`).join('')}</select></div>`}).join('')}</div></details>
     <div class="letters bsprint"><article class="letter"><div class="ftitel">Toezicht en douchen</div><b>${esc(K().naam||'')}</b>${tz.mons.map(m=>{const ds=dln.filter(d=>tz.out.get(d.id)?.m===m.id).sort(byName);const mk2=monKamers(tz,m.id);return `<div class="fsub">${mk2.map(kDot).join('')}${esc(m.naam)}${mk2.length?' · kleur '+esc(mk2.map(kamerKleurNaam).join(' + ')):''}${m.kamer?' · slaapt in '+esc(nameOf('kamers',m.kamer)||''):''}</div><ul class="bspl">${ds.map(d=>`<li>☐ ${esc(d.naam)} <small>(${esc(nameOf('kamers',d.kamer)||'geen kamer')})</small></li>`).join('')}</ul>`}).join('')}</article></div></div>`
     :`<div class="banner" style="margin-bottom:14px"><p>Voeg monitoren toe: dan krijgt elke begeleider meteen 2 à 3 deelnemers om te checken en bij het douchen.</p></div>`):'';
@@ -4200,6 +4204,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261203-2124 -->
+<!-- versie 20261203-2133 -->
 </body>
 </html>
