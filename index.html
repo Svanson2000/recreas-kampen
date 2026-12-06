@@ -674,7 +674,7 @@ nav.tabs a.hometab{font-size:13.5px;padding:8px 14px}
     <div class="brand">
       <a class="home" href="#overzicht" aria-label="Naar de startpagina"><svg class="kflogo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#da002f"/><path d="M47 24L83 80H11Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M47 50L59 80H35Z" fill="#da002f"/><path d="M78 15V33M69 24H87" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg><div class="grow"><h1 class="wm kfw" aria-label="Kamp Help">Kamp<b>Help</b></h1><div class="tag" id="kampType">Kamp regelen? Zo gepiept!</div></div></a>
       <div class="sync" id="sync"><i></i><span>Laden</span></div>
-      <button type="button" class="btn small primary savebtn" data-backup="1" title="Bewaar alle gegevens en foto's als bestand op deze computer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/></svg><span>Opslaan</span></button>
+      <button type="button" class="btn small primary savebtn" data-backup="1" title="Bewaar alle gegevens en foto's als bestand in iCloud › recreas kampen app"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/></svg><span>Opslaan</span></button>
     </div>
     <div class="kamprow"><select class="kampsel" id="kampSel" aria-label="Kies een kamp"></select><span class="sub" id="tripSub"></span></div>
     <nav class="tabs" id="tabs" aria-label="Menu"></nav>
@@ -1074,10 +1074,20 @@ const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LKEY)||'null')}catch
 let saveT=0;const lsSet=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{idbDo('kv','readwrite',st=>st.put({data,bewaard:Date.now()},'data')).catch(()=>{try{localStorage.setItem(LKEY,JSON.stringify({data}))}catch(e){toast('Opslaan op dit toestel lukt niet')}})},150)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 /* back-up (versie op het toestel) */
-let lastBackup=0,pendingRestore=null;
+let lastBackup=0,pendingRestore=null,bewaarMap=null,deelKlaar=null;
+const BMAP_NAAM='recreas kampen app';
+const BMAP_OK=()=>STANDALONE&&typeof window.showDirectoryPicker==='function';
+const IS_TOUCH=()=>(navigator.maxTouchPoints||0)>1&&/iPhone|iPad|Android|Macintosh/.test(navigator.userAgent)&&!!navigator.canShare;
+async function bmapToegang(){if(!bewaarMap)return false;const o={mode:'readwrite'};try{if(await bewaarMap.queryPermission(o)==='granted')return true;return await bewaarMap.requestPermission(o)==='granted'}catch(e){return false}}
+async function bmapKies(){const h=await window.showDirectoryPicker({id:'recreas-backup',mode:'readwrite',startIn:'documents'});bewaarMap=h;try{await idbDo('kv','readwrite',st=>st.put(h,'bewaarmap'))}catch(e){}return h}
+async function bmapSchrijf(fn,blob){const fh=await bewaarMap.getFileHandle(fn,{create:true});const w=await fh.createWritable();await w.write(blob);await w.close()}
+async function deelBestand(file){try{await navigator.share({files:[file],title:file.name});return 'ok'}catch(e){return e&&e.name==='AbortError'?'stop':'nee'}}
 function saveFile(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 const blobToDataURL=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(b)});
-async function makeBackup(){
+async function makeBackup(andereMap){
+  // op de Mac (Chrome, Edge): kies één keer de iCloud-map, daarna komt elke back-up daar
+  let viaMap=false;
+  if(BMAP_OK()){try{if(!bewaarMap||andereMap){toast('Kies in iCloud Drive de map “'+BMAP_NAAM+'”');await bmapKies()}viaMap=await bmapToegang()}catch(e){if(e&&e.name==='AbortError')return;viaMap=false}}
   toast('Alles wordt opgeslagen…');
   const media={};try{for(const [k,blob] of await idbAll('media'))media[k]=await blobToDataURL(blob)}catch(e){}
   // in de gedeelde versie staan foto's online: haal ze op en stop ze mee in het bestand
@@ -1089,9 +1099,21 @@ async function makeBackup(){
   if(mode!=='lokaal')await walk(kopie);
   const blob=new Blob([JSON.stringify({app:'recreas-kampen',versie:1,gemaakt:new Date().toISOString(),data:kopie,media})],{type:'application/json'});
   const nu=new Date(),fn='recreas-kampen-'+iso(nu)+'-'+String(nu.getHours()).padStart(2,'0')+'u'+String(nu.getMinutes()).padStart(2,'0')+'.json';
-  if(downloads){try{await downloads.save({filename:fn,data:blob})}catch(e){if(e&&e.code==='declined')return;toast('Opslaan lukte niet');return}}else saveFile(fn,blob);
-  lastBackup=Date.now();idbDo('kv','readwrite',st=>st.put(lastBackup,'backup')).catch(()=>{});render();
-  setTimeout(()=>toast('Opgeslagen als '+fn+' (map Downloads)'+(mis?' · '+mis+' foto(\'s) niet meegekomen':'')),300);
+  const extra=mis?' · '+mis+' foto(\'s) niet meegekomen':'';let waar='map Downloads';
+  if(viaMap){try{await bmapSchrijf(fn,blob);waar='map '+bewaarMap.name}catch(e){viaMap=false;toast('Schrijven in de map lukte niet: het bestand gaat naar Downloads')}}
+  if(!viaMap&&STANDALONE&&IS_TOUCH()){const file=new File([blob],fn,{type:'application/json'});
+    // iPhone/iPad: deelmenu → Bewaar in Bestanden → iCloud Drive → recreas kampen app
+    const u=await deelBestand(file);if(u==='stop')return;if(u==='nee'){deelKlaar=file;render();toast('Tik op “Bewaar in iCloud” bovenaan');return}
+    backupKlaar();setTimeout(()=>toast('Kies Bewaar in Bestanden › iCloud Drive › '+BMAP_NAAM+extra),300);return}
+  if(!viaMap){if(downloads){try{await downloads.save({filename:fn,data:blob})}catch(e){if(e&&e.code==='declined')return;toast('Opslaan lukte niet');return}}else saveFile(fn,blob)}
+  backupKlaar();
+  setTimeout(()=>toast('Opgeslagen als '+fn+' ('+waar+')'+extra),300);
+}
+function backupKlaar(){lastBackup=Date.now();deelKlaar=null;idbDo('kv','readwrite',st=>st.put(lastBackup,'backup')).catch(()=>{});render()}
+function backupWaar(){
+  if(BMAP_OK())return bewaarMap?`Elke back-up komt in de map <b>${esc(bewaarMap.name)}</b>.`:`De eerste keer kies je de map: iCloud Drive › <b>${BMAP_NAAM}</b>. Daarna komt elke back-up daar vanzelf.`;
+  if(STANDALONE&&IS_TOUCH())return `Kies in het deelmenu <b>Bewaar in Bestanden</b> › iCloud Drive › <b>${BMAP_NAAM}</b>. De volgende keer staat die map al klaar.`;
+  return `Het bestand komt in je map Downloads. Wil je het meteen in iCloud › <b>${BMAP_NAAM}</b>? Open de app in Chrome op de Mac, of zet in Safari › Instellingen › Algemeen de bewaarlocatie voor downloads op die map.`;
 }
 async function readBackup(file){try{const o=JSON.parse(await file.text());if(o.app!=='recreas-kampen'||!o.data)throw 0;pendingRestore=o;render()}catch(e){toast('Dit is geen geldig back-upbestand van deze app')}}
 async function restoreBackup(){
@@ -1103,8 +1125,8 @@ async function restoreBackup(){
 }
 function backupPanel(){
   if(mode!=='lokaal')return '';const r=pendingRestore;
-  return `<div class="panel" style="margin-top:22px"><h3>Back-up</h3><p class="hint" style="margin-top:0">Alles staat alleen op dit toestel. Druk geregeld op <b>Opslaan</b> (rechtsboven): dan komt er een bestand met alle gegevens en foto's in je map Downloads. Bewaar het ook in iCloud of je mail. Met hetzelfde bestand zet je alles over naar een ander toestel.${lastBackup?' Laatste back-up: '+esc(fdl(iso(new Date(lastBackup))))+'.':''}</p>
-  <div class="row"><button class="btn small primary" data-backup="1">Download back-up</button><label class="btn small">Zet back-up terug<input type="file" id="restoreIn" accept="application/json,.json" hidden></label></div>
+  return `<div class="panel" style="margin-top:22px"><h3>Back-up</h3><p class="hint" style="margin-top:0">Alles staat alleen op dit toestel. Druk geregeld op <b>Opslaan</b> (rechtsboven): dan komt er een bestand met alle gegevens en foto's. ${backupWaar()} Met hetzelfde bestand zet je alles over naar een ander toestel.${lastBackup?' Laatste back-up: '+esc(fdl(iso(new Date(lastBackup))))+'.':''}</p>
+  <div class="row"><button class="btn small primary" data-backup="1">Opslaan</button>${BMAP_OK()&&bewaarMap?'<button class="btn small" data-backupmap="1">Andere map kiezen</button>':''}<label class="btn small">Zet back-up terug<input type="file" id="restoreIn" accept="application/json,.json" hidden></label></div>
   ${r?`<div class="banner" style="margin:12px 0 0"><p>Back-up van ${esc(r.gemaakt?fdl(String(r.gemaakt).slice(0,10)):'onbekende datum')} met ${(r.data.kampen||[]).length} kamp(en). <b>Alles wat nu op dit toestel staat, wordt vervangen.</b></p><button class="btn small danger" data-restore="1">Vervang alles</button><button class="btn small" data-restorecancel="1">Annuleer</button></div>`:''}</div>`;
 }
 /* iconen */
@@ -1175,6 +1197,7 @@ async function startLocal(){
   if(!s)s=lsGet();
   try{for(const [k,blob] of await idbAll('media'))MEDIA[k]=URL.createObjectURL(blob)}catch(e){}
   try{lastBackup=(await idbDo('kv','readonly',st=>st.get('backup')))||0}catch(e){}
+  if(BMAP_OK()){try{bewaarMap=(await idbDo('kv','readonly',st=>st.get('bewaarmap')))||null}catch(e){}}
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   await syncLaad();
   mode='laden';startLocalSync(s);syncNaStart();
@@ -1295,6 +1318,7 @@ function render(){
   if(mode==='laden') h=`<div class="empty"><b>Gegevens laden…</b>Even geduld, de gedeelde kampgegevens worden opgehaald.</div>`;
   else {
     if(mode==='lokaal'&&!STANDALONE) h+=`<div class="banner"><p>Deze app bewaart nu alleen op dit toestel. Open hem via je claude.ai-link (aangemeld) om alles te delen met de andere monitoren.</p></div>`;
+    if(deelKlaar) h+=`<div class="banner"><p>Je back-up <b>${esc(deelKlaar.name)}</b> is klaar. Tik op de knop en kies <b>Bewaar in Bestanden</b> › iCloud Drive › <b>${BMAP_NAAM}</b>.</p><button class="btn small primary" data-deelklaar="1">Bewaar in iCloud</button></div>`;
     if(mode==='lokaal'&&STANDALONE&&(!lastBackup||Date.now()-lastBackup>7*864e5)&&COLS.some(c=>data[c].length)) h+=`<div class="banner"><p>Je gegevens staan alleen op dit toestel. ${lastBackup?'Je laatste back-up is meer dan een week oud.':'Je hebt nog geen back-up gemaakt.'}</p><button class="btn small" data-backup="1">Maak back-up</button></div>`;
     const nVb=COLS.reduce((s,c)=>s+data[c].filter(r=>r.voorbeeld).length,0);
     if(nVb) h+=`<div class="banner"><p><b>${nVb} voorbeeldregels</b> tonen hoe alles werkt. Wis ze zodra je je eigen kamp invult.</p><button class="btn small danger" id="wipeVb">Wis voorbeelden</button></div>`;
@@ -4060,6 +4084,8 @@ document.addEventListener('click',async e=>{
     try{if(ds.douche==='all'){await patchRec('kampen',k.id,{doucheStd:pos,douche:{}});toast('Douchemoment staat nu elke dag op deze plek')}
       else{const np=Math.max(0,Math.min(BLOKKEN.length,pos+(ds.douche==='up'?-1:1)));await patchRec('kampen',k.id,{douche:{...(k.douche||{}),[selDay]:np}})}}catch(err){toast('Verplaatsen lukte niet')}return}
   if(ds.backup){t.disabled=true;await makeBackup();t.disabled=false;return}
+  if(ds.backupmap){t.disabled=true;await makeBackup(true);t.disabled=false;return}
+  if(ds.deelklaar){if(!deelKlaar)return;const u=await deelBestand(deelKlaar);if(u==='ok'){backupKlaar();toast('Opgeslagen')}else if(u==='nee'){saveFile(deelKlaar.name,deelKlaar);backupKlaar()}return}
   if(ds.restore){if(!await armed(t,'Zeker? Alles wordt vervangen'))return;t.disabled=true;await restoreBackup();return}
   if(ds.restorecancel){pendingRestore=null;render();return}
   if(t.id==='addCat'){const inp=$('#newCat');const naam=(inp.value||'').trim().replace(/\s+/g,' ');const soort=$('#newCatSoort').value;
@@ -4225,6 +4251,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261206-2000 -->
+<!-- versie 20261206-2010 -->
 </body>
 </html>
