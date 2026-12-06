@@ -1077,6 +1077,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let lastBackup=0,pendingRestore=null,bewaarMap=null,deelKlaar=null;
 const BMAP_NAAM='recreas kampen app';
 const BMAP_OK=()=>STANDALONE&&typeof window.showDirectoryPicker==='function';
+const MAC_SAFARI=()=>STANDALONE&&!BMAP_OK()&&!IS_TOUCH()&&/Macintosh/.test(navigator.userAgent);
 const IS_TOUCH=()=>(navigator.maxTouchPoints||0)>1&&/iPhone|iPad|Android|Macintosh/.test(navigator.userAgent)&&!!navigator.canShare;
 async function bmapToegang(){if(!bewaarMap)return false;const o={mode:'readwrite'};try{if(await bewaarMap.queryPermission(o)==='granted')return true;return await bewaarMap.requestPermission(o)==='granted'}catch(e){return false}}
 async function bmapKies(){const h=await window.showDirectoryPicker({id:'recreas-backup',mode:'readwrite',startIn:'documents'});bewaarMap=h;try{await idbDo('kv','readwrite',st=>st.put(h,'bewaarmap'))}catch(e){}return h}
@@ -1099,7 +1100,7 @@ async function makeBackup(andereMap){
   if(mode!=='lokaal')await walk(kopie);
   const blob=new Blob([JSON.stringify({app:'recreas-kampen',versie:1,gemaakt:new Date().toISOString(),data:kopie,media})],{type:'application/json'});
   const nu=new Date(),fn='recreas-kampen-'+iso(nu)+'-'+String(nu.getHours()).padStart(2,'0')+'u'+String(nu.getMinutes()).padStart(2,'0')+'.json';
-  const extra=mis?' · '+mis+' foto(\'s) niet meegekomen':'';let waar='map Downloads';
+  const extra=mis?' · '+mis+' foto(\'s) niet meegekomen':'';let waar=MAC_SAFARI()?'gaat naar iCloud › '+BMAP_NAAM:'map Downloads';
   if(viaMap){try{await bmapSchrijf(fn,blob);waar='map '+bewaarMap.name}catch(e){viaMap=false;toast('Schrijven in de map lukte niet: het bestand gaat naar Downloads')}}
   if(!viaMap&&STANDALONE&&IS_TOUCH()){const file=new File([blob],fn,{type:'application/json'});
     // iPhone/iPad: deelmenu → Bewaar in Bestanden → iCloud Drive → recreas kampen app
@@ -1113,7 +1114,8 @@ function backupKlaar(){lastBackup=Date.now();deelKlaar=null;idbDo('kv','readwrit
 function backupWaar(){
   if(BMAP_OK())return bewaarMap?`Elke back-up komt in de map <b>${esc(bewaarMap.name)}</b>.`:`De eerste keer kies je de map: iCloud Drive › <b>${BMAP_NAAM}</b>. Daarna komt elke back-up daar vanzelf.`;
   if(STANDALONE&&IS_TOUCH())return `Kies in het deelmenu <b>Bewaar in Bestanden</b> › iCloud Drive › <b>${BMAP_NAAM}</b>. De volgende keer staat die map al klaar.`;
-  return `Het bestand komt in je map Downloads. Wil je het meteen in iCloud › <b>${BMAP_NAAM}</b>? Open de app in Chrome op de Mac, of zet in Safari › Instellingen › Algemeen de bewaarlocatie voor downloads op die map.`;
+  if(MAC_SAFARI())return `Het bestand komt eerst in Downloads. Op je Mac zet het hulpje <b>Back-up naar iCloud</b> het binnen enkele seconden in iCloud Drive › <b>${BMAP_NAAM}</b>, zolang de app open staat.`;
+  return `Het bestand komt in je map Downloads.`;
 }
 async function readBackup(file){try{const o=JSON.parse(await file.text());if(o.app!=='recreas-kampen'||!o.data)throw 0;pendingRestore=o;render()}catch(e){toast('Dit is geen geldig back-upbestand van deze app')}}
 async function restoreBackup(){
@@ -4251,6 +4253,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261206-2010 -->
+<!-- versie 20261206-2016 -->
 </body>
 </html>
