@@ -941,7 +941,7 @@ SCHEMA.documenten={one:'document',fields:[
   {k:'titel',l:'Naam van het document',req:1,w:1},
   {k:'soort',l:'Groep',t:'select',o:['Medisch & persoonlijk','Administratie & groep','Verzekering & juridisch','Terugbetaling & attesten','Andere']},
   {k:'vervalt',l:'Geldig tot (optioneel)',t:'date'},
-  {k:'bestand',l:'Bestand (foto of pdf)',t:'photo',pdf:1,w:1},
+  {k:'bestanden',l:"Bestanden: foto's of pdf (meerdere mogelijk)",t:'pages',knop:'Bestanden',w:1},
   {k:'notities',l:'Notities',t:'area',w:1}]};
 // EHBO- en ongevallenlogboek
 SCHEMA.ongevallen={one:'notitie',fields:[
@@ -1163,7 +1163,7 @@ async function delRec(col,id){
   if(r&&pk&&r[pk]) delMedia(r[pk],r);
   if(r)(SCHEMA[col]?.fields||[]).filter(f=>f.t==='scan'&&r[f.k]).forEach(f=>delMedia(r[f.k],r));
   if(r&&Array.isArray(r.media)) r.media.forEach(m=>delMedia(m,r));
-  if(r)(SCHEMA[col]?.fields||[]).filter(f=>f.t==='pages'&&Array.isArray(r[f.k])).forEach(f=>r[f.k].forEach(m=>delMedia(m,r)));if(r&&r.receptfoto)delMedia(r.receptfoto,r);
+  if(r)(SCHEMA[col]?.fields||[]).filter(f=>f.t==='pages'&&Array.isArray(r[f.k])).forEach(f=>r[f.k].forEach(m=>delMedia(m,r)));if(r&&r.receptfoto)delMedia(r.receptfoto,r);if(r&&col==='documenten'&&r.bestand&&!(r.bestanden||[]).includes(r.bestand))delMedia(r.bestand,r);
 }
 
 function setSync(cls,txt){const s=$('#sync');s.className='sync '+cls;s.querySelector('span').textContent=txt}
@@ -2256,8 +2256,8 @@ function kmSecties(){
   // 10 geld
   const bk=kmSorteer(cur('boekhouding'));if(bk.length){const m=money();add('boekhouding','Boekhouding',[{t:'p',x:`Saldo: ${eur(m.saldo)}`},kmTabel('boekhouding',bk,['datum','soort','omschrijving','categorie','bedrag','betaaldDoor','betaalwijze'])])}
   // 11 documenten en toestemming
-  const ds=cur('documenten');const docRows=DOC_STD.map(([g,titel,,link])=>{const mine=ds.filter(d=>normN(d.titel)===normN(titel));return [g,titel,mine.length?(mine.some(d=>d.bestand)?'In orde':'Zonder bestand'):link?'In de app':'Ontbreekt']});
-  add('documenten','Belangrijke documenten',[{t:'tbl',head:['Groep','Document','Stand'],rows:[...docRows,...ds.filter(d=>!DOC_STD.some(x=>normN(x[1])===normN(d.titel))).map(d=>[d.soort||'Andere',d.titel,d.bestand?'In orde':'Zonder bestand'])]}]);
+  const ds=cur('documenten');const docRows=DOC_STD.map(([g,titel,,link])=>{const mine=ds.filter(d=>normN(d.titel)===normN(titel));return [g,titel,mine.length?(mine.some(d=>docBestanden(d).length)?'In orde':'Zonder bestand'):link?'In de app':'Ontbreekt']});
+  add('documenten','Belangrijke documenten',[{t:'tbl',head:['Groep','Document','Stand'],rows:[...docRows,...ds.filter(d=>!DOC_STD.some(x=>normN(x[1])===normN(d.titel))).map(d=>[d.soort||'Andere',d.titel,docBestanden(d).length?'In orde':'Zonder bestand'])]}]);
   if(ps.length)add('beeld',"Toestemming foto's en video's",[{t:'tbl',head:['Deelnemer','Toestemming'],rows:ps.map(p=>[p.naam,p.beeld||'Nog niet ontvangen'])}]);
   // 12 draaiboek en logboek
   const dm=dbModel();add('draaiboek','Draaiboek noodsituaties',[{t:'h',x:'Gouden regels'},{t:'ol',x:DB_REGELS},{t:'h',x:'Belangrijke nummers'},{t:'tbl',head:['Wat','Wie','Nummer'],rows:dm.nummers.map(([a,b,t])=>[a,b||'',t||''])},{t:'h',x:'Wie doet wat en waar'},{t:'tbl',head:['',''],kv:1,rows:dm.taken.map(([a,b])=>[a,b||''])},...DB_SCEN.flatMap(([t,st],i)=>[{t:'h',x:(i+1)+'. '+t},{t:'ol',x:st}])]);
@@ -3579,11 +3579,13 @@ const DOC_STD=[
 
 const DOC_INFO={'Medisch & persoonlijk':['✚','Medische fiches, attesten, identiteitskaarten, noodfiche'],'Administratie & groep':['☰','Aanwezigheden, monitoren, toestemming beeld'],'Verzekering & juridisch':['§','Polissen, aangiftes, strafregister, huurcontract'],'Terugbetaling & attesten':['€','Mutualiteit en fiscale attesten'],'Andere':['…','Eigen documenten']};
 let docGroep=null;
+const docBestanden=d=>Array.isArray(d&&d.bestanden)&&d.bestanden.length?d.bestanden:(d&&d.bestand?[d.bestand]:[]);
 function docsData(){
   const today=iso(new Date());const ds=cur('documenten');const std=new Set(DOC_STD.map(x=>normN(x[1])));
-  const docRij=d=>{const src=phSrc(d.bestand);const verl=d.vervalt&&d.vervalt<today;
-    return `<div class="li doc"><span class="docico ok" aria-hidden="true">${d.bestand?(isPdf(d.bestand)?'PDF':'IMG'):'—'}</span><div class="x"><b>${esc(d.titel)}</b><small>${esc([d.vervalt?'geldig tot '+fd(d.vervalt)+' '+d.vervalt.slice(0,4):'',d.notities].filter(Boolean).join(' · '))}</small>${verl?' <span class="chip r">Verlopen</span>':''}</div>
-    <div class="row" style="gap:6px;flex:none">${src?`<a class="btn small" href="${esc(src)}" target="_blank" rel="noopener">Open</a>`:'<span class="chip g">Geen bestand</span>'}<button class="btn small" data-edit="documenten" data-id="${esc(d.id)}">Wijzig</button></div></div>`};
+  const docRij=d=>{const bs=docBestanden(d),n=bs.length;const verl=d.vervalt&&d.vervalt<today;
+    const open=bs.map((m,i)=>{const u=phSrc(m);return u?`<a class="btn small" href="${esc(u)}" target="_blank" rel="noopener" aria-label="Open bestand ${i+1} van ${esc(d.titel)}">${n>1?(isPdf(m)?'PDF ':'')+(i+1):'Open'}</a>`:''}).join('');
+    return `<div class="li doc"><span class="docico ok" aria-hidden="true">${n>1?n+'×':n?(isPdf(bs[0])?'PDF':'IMG'):'—'}</span><div class="x"><b>${esc(d.titel)}</b><small>${esc([n>1?n+' bestanden':'',d.vervalt?'geldig tot '+fd(d.vervalt)+' '+d.vervalt.slice(0,4):'',d.notities].filter(Boolean).join(' · '))}</small>${verl?' <span class="chip r">Verlopen</span>':''}</div>
+    <div class="row" style="gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end">${open||'<span class="chip g">Geen bestand</span>'}<button class="btn small" data-edit="documenten" data-id="${esc(d.id)}">Wijzig</button></div></div>`};
   return DOC_GROEPEN.map(g=>{let klaar=0,totaal=0,verlopen=0;
     const rijen=DOC_STD.filter(x=>x[0]===g).map(([,titel,uitleg,link])=>{totaal++;
       const mine=ds.filter(d=>normN(d.titel)===normN(titel));
@@ -3894,11 +3896,12 @@ async function webZoek(){
 function kpKies(i){const x=kpRes[i];if(!x||!form)return;const zet=(id,v)=>{const el=$('#'+id);if(el&&v)el.value=v};
   zet('f_adres',x.adres);zet('f_telefoon',x.tel);zet('f_website',x.web);const n=$('#f_naam');if(n&&x.naam&&n.value.trim().length<x.naam.length)n.value=x.naam;
   const box=$('#kpRes');if(box)box.innerHTML='';const msg=$('#kpMsg');if(msg)msg.textContent='Overgenomen'+(x.tel?'':' (geen telefoon gevonden: vul die zelf in)')+'. Vergeet niet te bewaren.'}
+const pgVeld=k=>(SCHEMA[form.col].fields.find(f=>f.k===k)||{});
 function pagesBoxes(){
   if(!form||!form.pages)return;if(form.ingr)ingrBox();const canUp=mode==='lokaal'||!!assets;
   document.querySelectorAll('[data-pagesbox]').forEach(b=>{const k=b.dataset.pagesbox,ps=form.pages[k]||[];
     b.innerHTML=(ps.length?`<div class="pgthumbs">${ps.map((m,i)=>`<div class="pgthumb"><a href="${esc(phSrc(m))}" target="_blank" rel="noopener" aria-label="Open pagina ${i+1}">${isPdf(m)?'<span class="pgpdf">PDF</span>':`<img src="${esc(phSrc(m))}" alt="Pagina ${i+1}">`}</a><span class="pgnr">${i+1}</span><div class="pgknop"><button type="button" data-pgmove="${k}" data-i="${i}" data-dir="-1" ${i?'':'disabled'} aria-label="Pagina ${i+1} naar voren">◀</button><button type="button" data-pgmove="${k}" data-i="${i}" data-dir="1" ${i<ps.length-1?'':'disabled'} aria-label="Pagina ${i+1} naar achteren">▶</button><button type="button" class="pgrm" data-pgrm="${k}" data-i="${i}" aria-label="Verwijder pagina ${i+1}">×</button></div></div>`).join('')}</div>`:'')+
-    `<div class="row" style="gap:8px;align-items:center">${canUp?`<label class="btn small">📷 ${ps.length?"Pagina's toevoegen":"Foto's of PDF toevoegen"}<input type="file" data-pagesin="${k}" accept="image/*,application/pdf" multiple hidden></label><span class="hint">Kies meerdere foto's tegelijk. ${ps.length>1?'Met ◀ ▶ zet je ze in de juiste volgorde. ':''}${ps.some(isPdf)?'Met 📄 bij Ingrediënten haal je de ingrediënten uit de PDF.':''}</span>`:'<span class="hint">Toevoegen vraagt bewerkrechten.</span>'}<span class="ai" data-pagesmsg="${k}"></span></div>`})
+    `<div class="row" style="gap:8px;align-items:center">${canUp?`<label class="btn small">📷 ${pgVeld(k).knop?(ps.length?'Meer bestanden toevoegen':"Foto's of pdf's toevoegen"):ps.length?"Pagina's toevoegen":"Foto's of PDF toevoegen"}<input type="file" data-pagesin="${k}" accept="image/*,application/pdf" multiple hidden></label><span class="hint">Kies meerdere foto's tegelijk. ${ps.length>1?'Met ◀ ▶ zet je ze in de juiste volgorde. ':''}${form.col==='maaltijden'&&ps.some(isPdf)?'Met 📄 bij Ingrediënten haal je de ingrediënten uit de PDF.':''}</span>`:'<span class="hint">Toevoegen vraagt bewerkrechten.</span>'}<span class="ai" data-pagesmsg="${k}"></span></div>`})
 }
 function scanBoxes(){
   if(!form)return;const canUp=mode==='lokaal'||!!assets;
@@ -3934,7 +3937,7 @@ function openForm(col,id,preset={}){
    ${col==='kampen'?'<p class="hint" style="margin:0">Bij "Automatisch" verschijnen Fietsritten en Fietsen enkel bij een fietsvakantie.</p>':''}
    ${col==='mails'&&sampleFn?'<div class="row" style="align-items:center"><button type="button" class="btn small" id="mailAI">Laat Claude de mail schrijven</button><span class="hint">Vul eerst onderwerp en eventueel een paar steekwoorden in het tekstvak in.</span></div>':''}
    <div class="actions"><div>${id?`<button type="button" class="btn danger" id="shDel">${col==='kampen'?'Verwijder kamp':'Verwijder'}</button>`:''}</div><div style="display:flex;gap:8px"><button type="button" class="btn" id="shC">Annuleer</button><button class="btn primary" id="shS">Bewaar</button></div></div></form></div>`;
-  form.scan={};form.newScans=[];form.pages={};SCHEMA[col].fields.filter(f=>f.t==='pages').forEach(f=>form.pages[f.k]=Array.isArray(vals[f.k])?[...vals[f.k]]:[]);if(col==='maaltijden'&&!form.pages.receptpaginas.length&&vals.receptfoto)form.pages.receptpaginas=[vals.receptfoto];if(col==='maaltijden'){form.receptPers=vals.receptPers?String(vals.receptPers):'';form.ingr=ingRijen(vals).map(x=>({...x}));if(!form.ingr.length)form.ingr.push({h:'',e:'',naam:'',pp:false,cat:''})}SCHEMA[col].fields.filter(f=>f.t==='scan').forEach(f=>form.scan[f.k]=vals[f.k]||null);
+  form.scan={};form.newScans=[];form.pages={};SCHEMA[col].fields.filter(f=>f.t==='pages').forEach(f=>form.pages[f.k]=Array.isArray(vals[f.k])?[...vals[f.k]]:[]);if(col==='maaltijden'&&!form.pages.receptpaginas.length&&vals.receptfoto)form.pages.receptpaginas=[vals.receptfoto];if(col==='documenten'&&!form.pages.bestanden.length&&vals.bestand)form.pages.bestanden=[vals.bestand];if(col==='maaltijden'){form.receptPers=vals.receptPers?String(vals.receptPers):'';form.ingr=ingRijen(vals).map(x=>({...x}));if(!form.ingr.length)form.ingr.push({h:'',e:'',naam:'',pp:false,cat:''})}SCHEMA[col].fields.filter(f=>f.t==='scan').forEach(f=>form.scan[f.k]=vals[f.k]||null);
   photoBox();scanBoxes();pagesBoxes();mediaBox();document.querySelectorAll('#sheet .ddsel').forEach(ddTel);syncDagen();medsBox();ingrBox();kpZoekVeld();webZoekVeld();
   document.querySelectorAll('.sheet.groot textarea').forEach(groei);
   if(preset._blob&&sampleFn&&col==='boekhouding')readBon(preset._blob);
@@ -3962,7 +3965,7 @@ function readForm(){
     if(f.t==='multi'){out[f.k]=[...document.querySelectorAll('#f_'+f.k+' input:checked')].map(i=>i.value);continue}
     if(f.t==='media'){out[f.k]=form.media||[];continue}
     if(f.t==='bewoners'){form.bewoners=$('#f_'+f.k)?[...document.querySelectorAll('#f_'+f.k+' input:checked')].map(i=>i.value):null;continue}
-    if(f.t==='pages'){out[f.k]=(form.pages||{})[f.k]||[];if(form.col==='maaltijden'&&f.k==='receptpaginas')out.receptfoto=null;continue}
+    if(f.t==='pages'){out[f.k]=(form.pages||{})[f.k]||[];if(form.col==='maaltijden'&&f.k==='receptpaginas')out.receptfoto=null;if(form.col==='documenten'&&f.k==='bestanden')out.bestand=null;continue}
     if(f.t==='ingr'){const heeft=(form.ingr||[]).some(x=>String(x.naam||'').trim()&&String(x.h||'').trim()&&!x.pp);const rp=num(form.receptPers);
       if(heeft&&!(rp>0)){toast('Vul in voor hoeveel personen het recept is');const pb=$('#ingPersBox');if(pb){pb.classList.add('need');pb.scrollIntoView({block:'center',behavior:'smooth'})}const ip=$('#ingRecPers');ip&&setTimeout(()=>ip.focus(),300);return null}
       out.receptPers=rp>0?rp:'';out[f.k]=(form.ingr||[]).filter(x=>String(x.naam||'').trim()).map(x=>({h:String(x.h||'').trim(),e:x.e||'',naam:String(x.naam).trim(),pp:!!x.pp,cat:x.cat||''}));out.ingredienten='';continue}
@@ -4222,6 +4225,6 @@ route();boot();
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
-<!-- versie 20261203-2142 -->
+<!-- versie 20261206-2000 -->
 </body>
 </html>
